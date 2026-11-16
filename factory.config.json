@@ -6,18 +6,18 @@
   "lead_agent": "technical-lead",
 
   "commands": {
-    "build": "",
-    "test_unit": "",
-    "test_integration": "",
-    "lint": "",
-    "security_scan": ""
+    "build": "bash infra/scripts/ensure-env.sh && docker compose -f compose.yaml build && docker compose run --rm -T --build --no-deps backend python manage.py check --fail-level WARNING && docker compose run --rm -T --no-deps backend python manage.py makemigrations --check --dry-run",
+    "test_unit": "bash infra/scripts/ensure-env.sh && docker compose run --rm -T --build backend pytest && docker compose run --rm -T --build --no-deps frontend npm run test:unit",
+    "test_integration": "bash infra/scripts/ensure-env.sh && docker compose --profile test run --rm -T --build integration-tests",
+    "lint": "bash infra/scripts/ensure-env.sh && docker compose config --quiet && docker compose run --rm -T --build --no-deps backend sh -c \"ruff check . && ruff format --check . && mypy . && lint-imports\" && docker compose run --rm -T --build --no-deps frontend npm run lint",
+    "security_scan": "bash infra/scripts/ensure-env.sh && docker compose run --rm -T --build --no-deps backend sh -c \"pip-audit --skip-editable && ruff check --select S . && python manage.py check --deploy --settings=config.settings.production --fail-level WARNING\" && docker compose run --rm -T --build --no-deps frontend npm audit --audit-level=high && docker compose --profile tools run --rm -T secret-scan"
   },
 
   "paths": {
     "backend": ["src/backend/*"],
     "frontend": ["src/frontend/*"],
-    "database": ["src/database/*", "docs/database/*"],
-    "infra": ["infra/*", ".github/*", "Dockerfile*", "docker-compose*", ".dockerignore", ".gitignore", ".gitattributes", ".env.example"],
+    "database": ["src/backend/apps/*/models.py", "src/backend/apps/*/models/*", "src/backend/apps/*/migrations/*", "src/database/*", "docs/database/*"],
+    "infra": ["infra/*", "compose.yaml", "compose.*.yaml", ".github/*", ".dockerignore", ".gitignore", ".gitattributes", ".env.example"],
     "data": ["src/data/*"],
     "tests": ["tests/*"]
   },
