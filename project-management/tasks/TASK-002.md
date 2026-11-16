@@ -2,11 +2,11 @@
 id: TASK-002
 title: Fase 1: análisis de requerimientos, reglas de negocio, casos de uso y criterios de aceptación
 kind: analysis
-status: IN_PROGRESS
+status: IN_REVIEW
 risk: R2
 milestone: MILESTONE-01
 owner: requirements-analyst
-specialists: software-architect
+specialists: software-architect,test-analyst
 depends_on: 
 branch:
 worktree:
@@ -1380,3 +1380,6 @@ _(technical-lead: ISSUE-NNN abiertos por esta tarea)_
 | 2026-11-16 12:13 | — → PLANNED | creada |
 | 2026-11-16 12:14 | PLANNED → IN_PROGRESS | iniciada |
 | 2026-11-16 12:16 | especialistas [] → especialistas [software-architect] | - |
+| 2026-11-16 13:32 | IN_PROGRESS → IMPLEMENTED | evidencia comprobada por state.sh |
+| 2026-11-16 13:32 | especialistas [software-architect] → especialistas [software-architect,test-analyst] | - |
+| 2026-11-16 13:32 | IMPLEMENTED → IN_REVIEW | evidencia comprobada por state.sh |
