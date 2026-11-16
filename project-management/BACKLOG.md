@@ -11,4 +11,8 @@
 
 ## Tablero
 <!-- GENERATED:START -->
+| Prioridad | Tarea | Título | Tipo | Estado | Riesgo | Dueño | Hito | Depende de |
+|---|---|---|---|---|---|---|---|---|
+
+_Actualizado: 2026-11-16 11:54_
 <!-- GENERATED:END -->
