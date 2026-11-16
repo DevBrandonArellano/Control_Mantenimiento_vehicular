@@ -12,22 +12,21 @@ MILESTONE-01
 TASK-001 (IN_PROGRESS)
 TASK-002 (IN_PROGRESS)
 TASK-004 (IN_PROGRESS)
-TASK-005 (IN_REVIEW)
 
 ## Last Completed Task
-TASK-003
+TASK-005
 
 ## Current Objective
 Dejar aprobables el stack del proyecto (ADR-001 en PROPOSED), las reglas de stack, los comandos y rutas de factory.config.json y docs/ARCHITECTURE.md, incluidos el diagrama de arquitectura, la estructura de carpetas, la estrategia de alertas automáticas y los riesgos técnicos y operativos (entregables 7 a 10 de la Fase 1).
 
 ## Completed
 - [x] Guardar la especificación original del usuario en docs (TASK-003)
+- [x] Fase 1: plan de implementación por fases y hitos del roadmap (TASK-005)
 
 ## In Progress
 - [ ] Definir stack y reglas del proyecto (TASK-001 · IN_PROGRESS)
 - [ ] Fase 1: análisis de requerimientos, reglas de negocio, casos de uso y criterios de aceptación (TASK-002 · IN_PROGRESS)
 - [ ] Fase 1: modelo entidad-relación y propuesta de tablas PostgreSQL (TASK-004 · IN_PROGRESS)
-- [ ] Fase 1: plan de implementación por fases y hitos del roadmap (TASK-005 · IN_REVIEW)
 
 ## Blocked
 - None
@@ -48,8 +47,6 @@ _TASK-004_
 - Documentation: PENDING
 - Review code-reviewer: PENDING
 - Review documentation-engineer: PENDING
-_TASK-005_
-- Review requirements-analyst: PENDING
 
 ## Next Actions
 1. Abrir la sesión dentro de la carpeta del proyecto con `claude --continue`, que conserva la conversación con la especificación del usuario (si se abre una sesión nueva, pedirle que vuelva a pegarla), y confirmar que el modelo de la sesión es Fable 5.2. TASK-ID: ninguno.
