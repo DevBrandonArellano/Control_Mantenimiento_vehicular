@@ -1,0 +1,19 @@
+# Worktrees de tareas (los crea scripts/state.sh start)
+.worktrees/
+
+# Secretos: nunca al repositorio
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Configuración local de Claude Code (personal)
+.claude/settings.local.json
+CLAUDE.local.md
+
+# Temporales
+*.tmp
+*.log.tmp
+.DS_Store
+Thumbs.db

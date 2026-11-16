@@ -1,0 +1,11 @@
+# Fin de línea LF en todo el repositorio: los scripts Bash fallan con CRLF
+# (core.autocrlf=true en Windows los convertiría al hacer checkout en un worktree).
+* text=auto eol=lf
+*.sh text eol=lf
+*.md text eol=lf
+*.json text eol=lf
+*.yaml text eol=lf
+*.yml text eol=lf
+*.png binary
+*.jpg binary
+*.ico binary

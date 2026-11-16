@@ -1,0 +1,9 @@
+# Contrato único de la API. Lo mantiene api-architect (ver docs/API.md).
+openapi: 3.1.0
+info:
+  title: Project API
+  version: 0.0.0
+  description: Contrato inicial vacío. Se define en la primera tarea de api-architect.
+paths: {}
+components:
+  schemas: {}

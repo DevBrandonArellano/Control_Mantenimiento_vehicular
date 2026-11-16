@@ -1,0 +1,151 @@
+{
+  "factory_version": "1.0.0",
+  "template_mode": false,
+  "main_branch": "main",
+  "worktrees_dir": ".worktrees",
+  "lead_agent": "technical-lead",
+
+  "commands": {
+    "build": "",
+    "test_unit": "",
+    "test_integration": "",
+    "lint": "",
+    "security_scan": ""
+  },
+
+  "paths": {
+    "backend": ["src/backend/*"],
+    "frontend": ["src/frontend/*"],
+    "database": ["src/database/*", "docs/database/*"],
+    "infra": ["infra/*", ".github/*", "Dockerfile*", "docker-compose*", ".dockerignore", ".gitignore", ".gitattributes", ".env.example"],
+    "data": ["src/data/*"],
+    "tests": ["tests/*"]
+  },
+
+  "main_only": [
+    "project-management/*",
+    "docs/PROJECT.md",
+    "docs/ROADMAP.md",
+    "docs/DECISIONS.md",
+    "docs/decisions/*"
+  ],
+
+  "generated": [
+    "project-management/PROJECT_STATE.md",
+    "project-management/TEST_REPORT.md",
+    "project-management/APPROVALS.md",
+    "project-management/evidence/*",
+    "project-management/reports/*"
+  ],
+
+  "protected": [
+    ".claude/*",
+    "CLAUDE.md",
+    "factory.config.json",
+    "FACTORY_VERSION",
+    "scripts/*",
+    "docs/FACTORY.md",
+    "docs/AGENT_TEAMS.md",
+    "docs/templates/*"
+  ],
+
+  "agents": {
+    "technical-lead": {
+      "write": ["project-management/tasks/*", "project-management/KNOWN_ISSUES.md"]
+    },
+    "project-manager": {
+      "write": ["project-management/BACKLOG.md", "project-management/SESSION_LOG.md", "docs/ROADMAP.md"]
+    },
+    "software-architect": {
+      "write": ["docs/ARCHITECTURE.md", "docs/DECISIONS.md", "docs/decisions/*"],
+      "ask": [".claude/rules/stack/*", "factory.config.json"]
+    },
+    "backend-developer":      { "write": ["@backend"] },
+    "frontend-developer":     { "write": ["@frontend"] },
+    "database-engineer":      { "write": ["@database"] },
+    "devops-engineer":        { "write": ["@infra"] },
+    "requirements-analyst": {
+      "write": ["project-management/tasks/*"],
+      "ask": ["docs/PROJECT.md"]
+    },
+    "ux-ui-designer":         { "write": ["docs/ux/*"] },
+    "api-architect":          { "write": ["docs/api/*", "docs/API.md"] },
+    "qa-automation":          { "write": ["@tests"] },
+    "code-reviewer":          { "write": [] },
+    "security-engineer":      { "write": [] },
+    "performance-engineer":   { "write": [] },
+    "test-analyst":           { "write": ["project-management/tasks/*"] },
+    "documentation-engineer": {
+      "write": ["docs/*", "README.md"],
+      "deny": ["docs/DECISIONS.md", "docs/decisions/*", "docs/ARCHITECTURE.md", "docs/api/*", "docs/API.md", "docs/PROJECT.md", "docs/ROADMAP.md", "docs/database/*", "docs/ux/*"]
+    },
+    "refactoring-specialist": { "write": [] },
+    "integration-engineer":   { "write": ["tests/integration/*"] },
+    "release-manager":        { "write": ["project-management/CHANGELOG.md"] },
+    "data-engineer":          { "write": ["@data"] },
+    "accessibility-specialist": { "write": [] },
+    "reliability-engineer":   { "write": [] }
+  },
+
+  "risk_policy": {
+    "R1": {
+      "code":     { "criteria": ["implementation", "build", "test_unit", "documentation"], "reports": ["code-reviewer"] },
+      "docs":     { "criteria": ["implementation", "documentation"], "reports": ["code-reviewer"] },
+      "analysis": { "criteria": [], "reports": [] }
+    },
+    "R2": {
+      "code":     { "criteria": ["implementation", "build", "test_unit", "test_integration", "documentation"], "reports": ["code-reviewer", "test-analyst", "qa-automation", "integration-engineer", "documentation-engineer"] },
+      "docs":     { "criteria": ["implementation", "documentation"], "reports": ["code-reviewer", "documentation-engineer"] },
+      "analysis": { "criteria": [], "reports": [] }
+    },
+    "R3": {
+      "code":     { "criteria": ["implementation", "build", "test_unit", "test_integration", "security_scan", "documentation"], "reports": ["code-reviewer", "test-analyst", "qa-automation", "integration-engineer", "documentation-engineer", "security-engineer", "software-architect"] },
+      "docs":     { "criteria": ["implementation", "documentation"], "reports": ["code-reviewer", "documentation-engineer", "software-architect"] },
+      "analysis": { "criteria": [], "reports": ["software-architect"] }
+    }
+  },
+
+  "stale_sensitive_reports": [
+    "code-reviewer",
+    "security-engineer",
+    "software-architect",
+    "performance-engineer",
+    "accessibility-specialist",
+    "reliability-engineer",
+    "refactoring-specialist"
+  ],
+
+  "approval_required_commands": [
+    "git push",
+    "git merge",
+    "git rebase",
+    "git reset --hard",
+    "git branch -D",
+    "git clean",
+    "git tag",
+    "rm -rf",
+    "rm -fr",
+    "Remove-Item -Recurse",
+    "scripts/state.sh integrate",
+    "npm publish",
+    "docker push",
+    "kubectl apply",
+    "kubectl delete",
+    "terraform apply",
+    "terraform destroy",
+    "vercel --prod",
+    "vercel deploy",
+    "supabase db push",
+    "supabase db reset"
+  ],
+
+  "lead_only_commands": [
+    "git merge",
+    "git push",
+    "git rebase",
+    "git worktree",
+    "git checkout main",
+    "git switch main",
+    "scripts/approve.sh"
+  ]
+}
