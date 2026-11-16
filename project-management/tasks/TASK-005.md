@@ -2,7 +2,7 @@
 id: TASK-005
 title: Fase 1: plan de implementación por fases y hitos del roadmap
 kind: analysis
-status: IN_PROGRESS
+status: IN_REVIEW
 risk: R1
 milestone: MILESTONE-01
 owner: project-manager
@@ -45,3 +45,5 @@ _(technical-lead: ISSUE-NNN abiertos por esta tarea)_
 | 2026-11-16 12:13 | — → PLANNED | creada |
 | 2026-11-16 12:14 | PLANNED → IN_PROGRESS | iniciada |
 | 2026-11-16 12:16 | especialistas [] → especialistas [requirements-analyst] | - |
+| 2026-11-16 13:10 | IN_PROGRESS → IMPLEMENTED | evidencia comprobada por state.sh |
+| 2026-11-16 13:10 | IMPLEMENTED → IN_REVIEW | evidencia comprobada por state.sh |

@@ -1,0 +1,13 @@
+# TASK-003 — implementación
+# rama: task/TASK-003-guardar-la-especificaci-on-original-del  head: eb97acfda13e1b1253b340aba1e3a31d89ba525e
+# fecha: 2026-11-16 13:07
+
+## Commits
+eb97acf TASK-003: guardar la especificación original del usuario
+
+## Archivos cambiados
+docs/SPEC_ORIGINAL.md
+
+## Diffstat
+ docs/SPEC_ORIGINAL.md | 639 ++++++++++++++++++++++++++++++++++++++++++++++++++
+ 1 file changed, 639 insertions(+)

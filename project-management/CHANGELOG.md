@@ -8,3 +8,4 @@ Formato [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y [SemVer](h
 > - Nadie más lo edita.
 
 ## [Unreleased]
+- TASK-003: Guardar la especificación original del usuario en docs

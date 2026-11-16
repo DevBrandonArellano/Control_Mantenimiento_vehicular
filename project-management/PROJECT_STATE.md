@@ -11,25 +11,23 @@ MILESTONE-01
 ## Active Task
 TASK-001 (IN_PROGRESS)
 TASK-002 (IN_PROGRESS)
-TASK-003 (IN_PROGRESS)
 TASK-004 (IN_PROGRESS)
-TASK-005 (IN_PROGRESS)
+TASK-005 (IN_REVIEW)
 
 ## Last Completed Task
-None
+TASK-003
 
 ## Current Objective
-Definir stack y reglas del proyecto
+Dejar aprobables el stack del proyecto (ADR-001 en PROPOSED), las reglas de stack, los comandos y rutas de factory.config.json y docs/ARCHITECTURE.md, incluidos el diagrama de arquitectura, la estructura de carpetas, la estrategia de alertas automáticas y los riesgos técnicos y operativos (entregables 7 a 10 de la Fase 1).
 
 ## Completed
-- None
+- [x] Guardar la especificación original del usuario en docs (TASK-003)
 
 ## In Progress
 - [ ] Definir stack y reglas del proyecto (TASK-001 · IN_PROGRESS)
 - [ ] Fase 1: análisis de requerimientos, reglas de negocio, casos de uso y criterios de aceptación (TASK-002 · IN_PROGRESS)
-- [ ] Guardar la especificación original del usuario en docs (TASK-003 · IN_PROGRESS)
 - [ ] Fase 1: modelo entidad-relación y propuesta de tablas PostgreSQL (TASK-004 · IN_PROGRESS)
-- [ ] Fase 1: plan de implementación por fases y hitos del roadmap (TASK-005 · IN_PROGRESS)
+- [ ] Fase 1: plan de implementación por fases y hitos del roadmap (TASK-005 · IN_REVIEW)
 
 ## Blocked
 - None
@@ -45,10 +43,6 @@ _TASK-001_
 - Review documentation-engineer: PENDING
 _TASK-002_
 - Review software-architect: PENDING
-_TASK-003_
-- Implementation: PENDING
-- Documentation: PENDING
-- Review code-reviewer: PENDING
 _TASK-004_
 - Implementation: PENDING
 - Documentation: PENDING

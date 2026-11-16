@@ -2,16 +2,16 @@
 id: TASK-003
 title: Guardar la especificación original del usuario en docs
 kind: docs
-status: IN_PROGRESS
+status: VERIFIED
 risk: R1
 milestone: MILESTONE-01
 owner: documentation-engineer
 specialists: 
 depends_on: 
 branch: task/TASK-003-guardar-la-especificaci-on-original-del
-worktree: .worktrees/TASK-003
-integrated:
-verified_at:
+worktree: 
+integrated: 2026-11-16
+verified_at: 2026-11-16 13:10:20
 blocked_from:
 blocked_reason:
 risks: 
@@ -678,3 +678,7 @@ _(technical-lead: ISSUE-NNN abiertos por esta tarea)_
 |---|---|---|
 | 2026-11-16 12:13 | — → PLANNED | creada |
 | 2026-11-16 12:14 | PLANNED → IN_PROGRESS | iniciada |
+| 2026-11-16 13:07 | IN_PROGRESS → IMPLEMENTED | evidencia comprobada por state.sh |
+| 2026-11-16 13:07 | IMPLEMENTED → IN_REVIEW | evidencia comprobada por state.sh |
+| 2026-11-16 13:10 | IN_REVIEW → VERIFIED | evidencia comprobada por state.sh |
+| 2026-11-16 13:10 | VERIFIED → VERIFIED (integrada en main) | merge aprobado por el usuario |
