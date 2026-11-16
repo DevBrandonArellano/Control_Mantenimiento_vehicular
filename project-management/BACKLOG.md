@@ -7,12 +7,22 @@
 
 ## Prioridad
 <!-- PRIORITY:START -->
+- TASK-001
+- TASK-002
+- TASK-003
+- TASK-004
+- TASK-005
 <!-- PRIORITY:END -->
 
 ## Tablero
 <!-- GENERATED:START -->
 | Prioridad | Tarea | Título | Tipo | Estado | Riesgo | Dueño | Hito | Depende de |
 |---|---|---|---|---|---|---|---|---|
+| 1 | TASK-001 | Definir stack y reglas del proyecto | docs | IN_PROGRESS | R3 | software-architect | MILESTONE-01 |  |
+| 2 | TASK-002 | Fase 1: análisis de requerimientos, reglas de negocio, casos de uso y criterios de aceptación | analysis | IN_PROGRESS | R2 | requirements-analyst | MILESTONE-01 |  |
+| 3 | TASK-003 | Guardar la especificación original del usuario en docs | docs | IN_PROGRESS | R1 | documentation-engineer | MILESTONE-01 |  |
+| 4 | TASK-004 | Fase 1: modelo entidad-relación y propuesta de tablas PostgreSQL | docs | IN_PROGRESS | R2 | database-engineer | MILESTONE-01 |  |
+| 5 | TASK-005 | Fase 1: plan de implementación por fases y hitos del roadmap | analysis | IN_PROGRESS | R1 | project-manager | MILESTONE-01 |  |
 
-_Actualizado: 2026-11-16 12:06_
+_Actualizado: 2026-11-16 12:16_
 <!-- GENERATED:END -->

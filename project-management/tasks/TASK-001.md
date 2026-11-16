@@ -1,0 +1,46 @@
+---
+id: TASK-001
+title: Definir stack y reglas del proyecto
+kind: docs
+status: IN_PROGRESS
+risk: R3
+milestone: MILESTONE-01
+owner: software-architect
+specialists: 
+depends_on: 
+branch: task/TASK-001-definir-stack-y-reglas-del-proyecto
+worktree: .worktrees/TASK-001
+integrated:
+verified_at:
+blocked_from:
+blocked_reason:
+risks: 
+created: 2026-11-16
+updated: 2026-11-16
+---
+
+# TASK-001: Definir stack y reglas del proyecto
+
+## Objetivo
+Dejar aprobables el stack del proyecto (ADR-001 en PROPOSED), las reglas de stack, los comandos y rutas de factory.config.json y docs/ARCHITECTURE.md, incluidos el diagrama de arquitectura, la estructura de carpetas, la estrategia de alertas automáticas y los riesgos técnicos y operativos (entregables 7 a 10 de la Fase 1).
+
+## Justificación del riesgo
+R3: fija la arquitectura y cambia archivos protegidos (.claude/rules/stack/, factory.config.json).
+
+## Requisitos
+_(requirements-analyst o technical-lead: requisitos funcionales, reglas de negocio y ambigüedades pendientes)_
+
+## Criterios de aceptación
+_(test-analyst o technical-lead: escenarios Dado/Cuando/Entonces y casos límite)_
+
+## Contrato
+_(si cambia la API: referencia a docs/api/openapi.yaml y a la tarea de api-architect)_
+
+## Hallazgos
+_(technical-lead: ISSUE-NNN abiertos por esta tarea)_
+
+## Historial de estados
+| Fecha | Transición | Motivo |
+|---|---|---|
+| 2026-11-16 12:13 | — → PLANNED | creada |
+| 2026-11-16 12:14 | PLANNED → IN_PROGRESS | iniciada |

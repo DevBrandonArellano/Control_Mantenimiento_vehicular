@@ -1,0 +1,46 @@
+---
+id: TASK-004
+title: Fase 1: modelo entidad-relación y propuesta de tablas PostgreSQL
+kind: docs
+status: IN_PROGRESS
+risk: R2
+milestone: MILESTONE-01
+owner: database-engineer
+specialists: 
+depends_on: 
+branch: task/TASK-004-fase-1-modelo-entidad-relaci-on-y-propue
+worktree: .worktrees/TASK-004
+integrated:
+verified_at:
+blocked_from:
+blocked_reason:
+risks: Se diseña en paralelo al análisis de requerimientos; habrá que reconciliarlo con las respuestas del usuario
+created: 2026-11-16
+updated: 2026-11-16
+---
+
+# TASK-004: Fase 1: modelo entidad-relación y propuesta de tablas PostgreSQL
+
+## Objetivo
+Entregar en docs/database/ el modelo entidad-relación (Mermaid) y la propuesta de tablas, campos, relaciones, índices y restricciones de PostgreSQL (entregables 5 y 6 de la Fase 1), sin migraciones ni código.
+
+## Justificación del riesgo
+R2: diseño de esquema que afecta a todos los módulos; solo documentación, sin migraciones.
+
+## Requisitos
+_(requirements-analyst o technical-lead: requisitos funcionales, reglas de negocio y ambigüedades pendientes)_
+
+## Criterios de aceptación
+_(test-analyst o technical-lead: escenarios Dado/Cuando/Entonces y casos límite)_
+
+## Contrato
+_(si cambia la API: referencia a docs/api/openapi.yaml y a la tarea de api-architect)_
+
+## Hallazgos
+_(technical-lead: ISSUE-NNN abiertos por esta tarea)_
+
+## Historial de estados
+| Fecha | Transición | Motivo |
+|---|---|---|
+| 2026-11-16 12:13 | — → PLANNED | creada |
+| 2026-11-16 12:14 | PLANNED → IN_PROGRESS | iniciada |

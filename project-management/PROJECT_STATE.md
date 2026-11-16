@@ -3,34 +3,59 @@
 > Generado por `scripts/state.sh render`. No editar a mano: cualquier cambio se sobrescribe.
 
 ## Current Status
-IDLE
+IN_PROGRESS
 
 ## Current Milestone
 MILESTONE-01
 
 ## Active Task
-None
+TASK-001 (IN_PROGRESS)
+TASK-002 (IN_PROGRESS)
+TASK-003 (IN_PROGRESS)
+TASK-004 (IN_PROGRESS)
+TASK-005 (IN_PROGRESS)
 
 ## Last Completed Task
 None
 
 ## Current Objective
-None
+Definir stack y reglas del proyecto
 
 ## Completed
 - None
 
 ## In Progress
-- None
+- [ ] Definir stack y reglas del proyecto (TASK-001 · IN_PROGRESS)
+- [ ] Fase 1: análisis de requerimientos, reglas de negocio, casos de uso y criterios de aceptación (TASK-002 · IN_PROGRESS)
+- [ ] Guardar la especificación original del usuario en docs (TASK-003 · IN_PROGRESS)
+- [ ] Fase 1: modelo entidad-relación y propuesta de tablas PostgreSQL (TASK-004 · IN_PROGRESS)
+- [ ] Fase 1: plan de implementación por fases y hitos del roadmap (TASK-005 · IN_PROGRESS)
 
 ## Blocked
 - None
 
 ## Known Risks
-- None
+- TASK-004: Se diseña en paralelo al análisis de requerimientos; habrá que reconciliarlo con las respuestas del usuario
 
 ## Last Validation
-- None
+_TASK-001_
+- Implementation: PENDING
+- Documentation: PENDING
+- Review code-reviewer: PENDING
+- Review documentation-engineer: PENDING
+_TASK-002_
+- Review software-architect: PENDING
+_TASK-003_
+- Implementation: PENDING
+- Documentation: PENDING
+- Review code-reviewer: PENDING
+_TASK-004_
+- Implementation: PENDING
+- Documentation: PENDING
+- Review code-reviewer: PENDING
+- Review documentation-engineer: PENDING
+_TASK-005_
+- Review requirements-analyst: PENDING
 
 ## Next Actions
 1. Abrir la sesión dentro de la carpeta del proyecto con `claude --continue`, que conserva la conversación con la especificación del usuario (si se abre una sesión nueva, pedirle que vuelva a pegarla), y confirmar que el modelo de la sesión es Fable 5.2. TASK-ID: ninguno.
