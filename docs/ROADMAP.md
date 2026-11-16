@@ -5,7 +5,8 @@
 > **Formato** (lo leen los scripts): cada hito es un encabezado `## MILESTONE-NN — Nombre`. El hito actual es el primero que tiene tareas sin verificar (o ninguna tarea todavía). Las tareas se asocian con `--milestone MILESTONE-NN` en `state.sh new`.
 
 > **Plan vigente**: los hitos MILESTONE-01 a MILESTONE-08 reproducen las 8 fases de la sección 16 de la especificación del usuario, en su orden original. La regla 9 de la sección 17 ("no avances a una fase nueva sin verificar la anterior") rige entre hitos.
-> **Propuestas**: al final del documento, en el apartado **PROPUESTA — pendiente de aprobación del usuario**. No forman parte del plan vigente hasta que el usuario las apruebe.
+> **Cambios aprobados**: C1, C2 y C3 están incorporados al plan vigente (aprobado el 2026-11-16, `CHANGE:roadmap-c1-c3`); se marcan en los hitos 03, 04, 05 y 07 y se resumen en el registro del final.
+> **Propuestas**: al final del documento, en el apartado **PROPUESTA — pendiente de aprobación del usuario** (C4, renombrado del MILESTONE-01 y otras propuestas). No forman parte del plan vigente hasta que el usuario las apruebe.
 > **Fechas**: el usuario no ha dado plazos; todas las fechas están "por definir". No hay estimaciones de duración.
 > **Tareas**: las descomposiciones y los niveles de riesgo son orientativos; las tareas las crea technical-lead y el riesgo final lo fija `state.sh`. Convención de tipos: API = contrato `docs/api/openapi.yaml`; BD = esquema y migración; BE = backend; FE = frontend; UX = diseño; QA = pruebas; INFRA = infraestructura.
 
@@ -29,27 +30,30 @@
 
 ## MILESTONE-03 — Usuarios y vehículos (Fase 3)
 - Objetivo: acceso autenticado con permisos por rol y gestión de vehículos con kilometraje.
-- Alcance (sección 16, Fase 3): autenticación; roles y permisos; CRUD de vehículos; registro de kilometraje; dashboard inicial. La sección 7 menciona además corrección de kilometraje auditada (ver C1).
+- Alcance (sección 16, Fase 3): autenticación; roles y permisos; CRUD de vehículos; registro de kilometraje; dashboard inicial. La sección 7 menciona además corrección de kilometraje auditada.
+  - Incorporado por C1 (aprobado el 2026-11-16, `CHANGE:roadmap-c1-c3`, opción B): infraestructura mínima de auditoría, es decir, tabla de registro con los campos de la especificación, servicio de escritura reutilizable y registro de las operaciones de las Fases 3 y 5 (incluida la corrección de kilometraje auditada). La consulta, filtros, retención y cobertura del resto de operaciones quedan en la Fase 7.
+  - Incorporado por C3 (aprobado el 2026-11-16, `CHANGE:roadmap-c1-c3`, opción A): el dashboard inicial muestra indicadores solo de usuarios, vehículos y kilometraje. Los indicadores concretos NO están definidos (decisión pendiente del usuario).
 - Dependencias: MILESTONE-02 verificado.
-- Criterio de salida: autenticación y RBAC VERIFIED con `security_scan` y revisión de security-engineer y software-architect; CRUD de vehículos y registro de kilometraje VERIFIED con pruebas de reglas de negocio; contrato de API de los módulos en `docs/api/openapi.yaml` VERIFIED antes de implementarlos; dashboard inicial según el alcance aprobado (ver C3); todo integrado.
-- Decisiones del usuario necesarias antes de empezar: mecanismo de autenticación, política de contraseñas, 2FA y directorio corporativo (P25); roles fijos o configurables y roles múltiples (P24); estados del vehículo, quién los cambia y transiciones (P4); definición de kilometraje "confirmado", fuentes y quién autoriza la corrección a la baja (P5); horómetro (P6); alcance de vehículos (P1, P2); resolución de C1 y C3.
-- Tareas orientativas: API (auth, usuarios, vehículos, kilometraje); BD (usuarios, roles, vehículos, historial de kilometraje); BE (autenticación, RBAC, vehículos, kilometraje); FE (login, administración, vehículos, dashboard inicial); UX (flujos y sistema visual); QA (reglas de kilometraje, permisos). Riesgo probable: R3 en autenticación y RBAC; R2 en vehículos y kilometraje; R2 en dashboard.
+- Criterio de salida: autenticación y RBAC VERIFIED con `security_scan` y revisión de security-engineer y software-architect; CRUD de vehículos y registro de kilometraje VERIFIED con pruebas de reglas de negocio; contrato de API de los módulos en `docs/api/openapi.yaml` VERIFIED antes de implementarlos; infraestructura mínima de auditoría VERIFIED y registrando la corrección de kilometraje (C1, aprobado el 2026-11-16, `CHANGE:roadmap-c1-c3`); dashboard inicial VERIFIED con indicadores solo de usuarios, vehículos y kilometraje, una vez definidos por el usuario (C3, aprobado el 2026-11-16, `CHANGE:roadmap-c1-c3`); todo integrado.
+- Decisiones del usuario necesarias antes de empezar: mecanismo de autenticación, política de contraseñas, 2FA y directorio corporativo (P25); roles fijos o configurables y roles múltiples (P24); estados del vehículo, quién los cambia y transiciones (P4); definición de kilometraje "confirmado", fuentes y quién autoriza la corrección a la baja (P5); horómetro (P6); alcance de vehículos (P1, P2); qué operaciones son críticas y deben auditarse (P26, requerida antes de la Fase 3 por C1, aprobado el 2026-11-16, `CHANGE:roadmap-c1-c3`); qué indicadores concretos lleva el dashboard inicial (pendiente de definición por el usuario, C3).
+- Tareas orientativas: API (auth, usuarios, vehículos, kilometraje); BD (usuarios, roles, vehículos, historial de kilometraje, tabla de auditoría); BE (autenticación, RBAC, vehículos, kilometraje, servicio de escritura de auditoría); FE (login, administración, vehículos, dashboard inicial); UX (flujos y sistema visual); QA (reglas de kilometraje, permisos, registro de auditoría). Riesgo probable: R3 en autenticación y RBAC y en la auditoría (IP y datos de usuarios); R2 en vehículos y kilometraje; R2 en dashboard.
 - Fecha objetivo: por definir.
 
 ## MILESTONE-04 — Mantenimientos y llantas (Fase 4)
 - Objetivo: planes de mantenimiento configurables, historial, garantías, llantas y su vida útil, con alertas por kilometraje.
-- Alcance (sección 16, Fase 4): planes preventivos; historial de mantenimientos; control de garantías; gestión de llantas; cálculo de vida útil; alertas por kilometraje (ver C2).
+- Alcance (sección 16, Fase 4): planes preventivos; historial de mantenimientos; control de garantías; gestión de llantas; cálculo de vida útil; alertas por kilometraje.
+  - Incorporado por C2 (aprobado el 2026-11-16, `CHANGE:roadmap-c1-c3`, opción B): núcleo del motor de alertas (entidad de alerta, evaluación programada, tipos y prioridades que la especificación define, alertas visibles en la aplicación), con las alertas por kilometraje como primer uso. El envío por correo, destinatarios, escalamiento y demás tipos de alerta quedan en la Fase 7.
 - Dependencias: MILESTONE-03 verificado (vehículos y kilometraje).
-- Criterio de salida: planes, historial, garantías, llantas y vida útil VERIFIED; intervalos y vida útil configurables, sin valores de ejemplo como definitivos (sección 17.3 y 17.4); alertas por kilometraje según el alcance aprobado (ver C2); todo integrado.
-- Decisiones del usuario necesarias antes de empezar: planes por kilometraje, tiempo u horas y precedencia vehículo/modelo (P8); definición de próximo, pendiente y vencido y si bloquea asignación (P9); flujo de estados del mantenimiento, talleres, repuestos (P11); garantía por fecha o kilometraje, IVA, adjuntos (P12); esquema de posiciones de llantas, repuestos y bodega (P13); vida útil de llantas, reencauche y bloqueos (P14); valores reales de intervalos de mantenimiento; resolución de C2.
-- Tareas orientativas: API (mantenimientos, garantías, llantas); BD (planes, mantenimientos, garantías, llantas, posiciones, adjuntos); BE (cálculo de kilometraje restante, vida útil, garantías vigentes, alertas por kilometraje); FE (módulo de mantenimiento, llantas); UX; QA (reglas de negocio de intervalos y vida útil). Riesgo probable: R2; R3 si el almacenamiento de adjuntos o algún bloqueo de seguridad lo exige.
+- Criterio de salida: planes, historial, garantías, llantas y vida útil VERIFIED; intervalos y vida útil configurables, sin valores de ejemplo como definitivos (sección 17.3 y 17.4); núcleo del motor de alertas VERIFIED con las alertas por kilometraje visibles en la aplicación (C2, aprobado el 2026-11-16, `CHANGE:roadmap-c1-c3`); todo integrado.
+- Decisiones del usuario necesarias antes de empezar: planes por kilometraje, tiempo u horas y precedencia vehículo/modelo (P8); definición de próximo, pendiente y vencido y si bloquea asignación (P9); flujo de estados del mantenimiento, talleres, repuestos (P11); garantía por fecha o kilometraje, IVA, adjuntos (P12); esquema de posiciones de llantas, repuestos y bodega (P13); vida útil de llantas, reencauche y bloqueos (P14); valores reales de intervalos de mantenimiento; estados de la alerta, responsable y frecuencia de evaluación (P23, requerida antes de la Fase 4 por C2, aprobado el 2026-11-16, `CHANGE:roadmap-c1-c3`).
+- Tareas orientativas: API (mantenimientos, garantías, llantas, alertas); BD (planes, mantenimientos, garantías, llantas, posiciones, adjuntos, alertas); BE (cálculo de kilometraje restante, vida útil, garantías vigentes, núcleo del motor de alertas y evaluación programada, alertas por kilometraje; C2); FE (módulo de mantenimiento, llantas); UX; QA (reglas de negocio de intervalos y vida útil). Riesgo probable: R2; R3 si el almacenamiento de adjuntos o algún bloqueo de seguridad lo exige.
 - Fecha objetivo: por definir.
 
 ## MILESTONE-05 — Conductores e inspecciones (Fase 5)
 - Objetivo: gestión de conductores y licencias e inspección semanal con registro fotográfico y reporte de novedades.
-- Alcance (sección 16, Fase 5): gestión de conductores; control de licencias; protocolo semanal; registro fotográfico; reporte de novedades. La sección 6 menciona modificación de inspecciones con trazabilidad (ver C1).
-- Dependencias: MILESTONE-03 (usuarios, vehículos); MILESTONE-04 para vincular defectos con mantenimiento si el usuario así lo define.
-- Criterio de salida: conductores, licencias, plantilla y registro de inspección semanal, fotos y novedades VERIFIED; datos personales tratados conforme a `security-policy.md`; revisión de security-engineer; todo integrado.
+- Alcance (sección 16, Fase 5): gestión de conductores; control de licencias; protocolo semanal; registro fotográfico; reporte de novedades. La sección 6 menciona modificación de inspecciones con trazabilidad: se registra con la infraestructura de auditoría de la Fase 3 (C1, aprobado el 2026-11-16, `CHANGE:roadmap-c1-c3`).
+- Dependencias: MILESTONE-03 (usuarios, vehículos, infraestructura de auditoría); MILESTONE-04 para vincular defectos con mantenimiento si el usuario así lo define.
+- Criterio de salida: conductores, licencias, plantilla y registro de inspección semanal, fotos y novedades VERIFIED; modificación de inspecciones registrada en la auditoría (C1, aprobado el 2026-11-16, `CHANGE:roadmap-c1-c3`); datos personales tratados conforme a `security-policy.md`; revisión de security-engineer; todo integrado.
 - Decisiones del usuario necesarias antes de empezar: conductor como usuario del sistema, varias licencias, estado laboral (P19); correspondencia de categoría de licencia y vehículo (P7); quién inspecciona (conductor o camión) (P15); semana calendario o móvil (P16); qué es "crítico" y si bloquea automáticamente (P10); inspección crítica pendiente (P17); fotos obligatorias, conectividad, versionado de plantillas (P18); definición de "novedades" e "incidencias" (P21); formatos y retención de fotos (P12, P28).
 - Tareas orientativas: API; BD (conductores, licencias, plantillas, inspecciones, fotos, novedades); BE; FE (formulario de inspección apto para uso en campo, conductores); UX; QA; revisión de seguridad por almacenamiento de archivos. Riesgo probable: R3 en datos personales de conductores (identificación, teléfono, correo, licencia); R2 en inspecciones y novedades.
 - Fecha objetivo: por definir.
@@ -64,12 +68,15 @@
 - Fecha objetivo: por definir.
 
 ## MILESTONE-07 — Reportes y alertas (Fase 7)
-- Objetivo: visión gerencial, reportes de costos, notificaciones automáticas y auditoría.
-- Alcance (sección 16, Fase 7): dashboard gerencial; indicadores; reportes de costos; notificaciones automáticas; auditoría.
-- Dependencias: MILESTONE-03 a MILESTONE-06 verificados (datos a reportar y eventos a notificar). Ver C1 a C3 sobre qué partes se adelantan.
-- Criterio de salida: dashboard gerencial, indicadores, reportes de costos, notificaciones automáticas y auditoría VERIFIED; registro de auditoría con los campos de la especificación; envío de notificaciones según lo que apruebe el usuario; todo integrado.
-- Decisiones del usuario necesarias antes de empezar: cálculo de disponibilidad de flota y reportes concretos con formato de exportación (P27); estados, responsables, escalamiento y destinatarios de alertas, frecuencia de evaluación (P23); envío real por correo y servidor SMTP (P22); operaciones críticas auditadas, retención y quién consulta (P26); resolución de C1 a C3.
-- Tareas orientativas: API; BD (alertas, auditoría); BE (agregaciones, motor de notificaciones, tareas programadas, auditoría); FE (dashboard, reportes, consulta de auditoría); UX; INFRA (servicio de tareas programadas, SMTP); QA. Riesgo probable: R3 en auditoría (IP y datos de usuarios) y en secretos de correo; R2 en dashboard y reportes.
+- Objetivo: visión gerencial, reportes de costos, notificaciones automáticas y auditoría completa, sobre lo adelantado en las Fases 3 y 4.
+- Alcance (sección 16, Fase 7): dashboard gerencial; indicadores; reportes de costos; notificaciones automáticas; auditoría. Aprobado el 2026-11-16 (`CHANGE:roadmap-c1-c3`), este hito amplía lo anterior en lugar de crearlo:
+  - C1 (opción B): consulta de auditoría, filtros, retención y cobertura del resto de operaciones críticas, sobre la infraestructura de la Fase 3.
+  - C2 (opción B): envío de notificaciones por correo, destinatarios, escalamiento y demás tipos de alerta, sobre el núcleo del motor de la Fase 4.
+  - C3 (opción A): el dashboard gerencial amplía el dashboard inicial de la Fase 3 con todos los módulos, costos y disponibilidad de flota.
+- Dependencias: MILESTONE-03 a MILESTONE-06 verificados (datos a reportar y eventos a notificar); infraestructura de auditoría (Fase 3), núcleo del motor de alertas (Fase 4) y dashboard inicial (Fase 3).
+- Criterio de salida: dashboard gerencial (ampliación del inicial), indicadores, reportes de costos, notificaciones automáticas y auditoría completa VERIFIED; registro de auditoría con los campos de la especificación, con consulta, filtros, retención y cobertura de las operaciones críticas; envío de notificaciones según lo que apruebe el usuario, reutilizando el motor de alertas de la Fase 4 sin duplicar lógica; todo integrado.
+- Decisiones del usuario necesarias antes de empezar: cálculo de disponibilidad de flota y reportes concretos con formato de exportación (P27); destinatarios y escalamiento de alertas, y los demás tipos de alerta (P23; estados, responsable y frecuencia ya decididos para la Fase 4); envío real por correo y servidor SMTP (P22); retención y quién consulta la auditoría (P26; las operaciones críticas ya decididas para la Fase 3).
+- Tareas orientativas: API; BD (ampliaciones de alertas y auditoría); BE (agregaciones, envío de notificaciones sobre el motor existente, tareas programadas, consulta y retención de auditoría); FE (ampliación del dashboard, reportes, consulta de auditoría); UX; INFRA (servicio de tareas programadas, SMTP); QA. Riesgo probable: R3 en auditoría (IP y datos de usuarios) y en secretos de correo; R2 en dashboard y reportes.
 - Fecha objetivo: por definir.
 
 ## MILESTONE-08 — Pruebas y despliegue (Fase 8)
@@ -95,33 +102,26 @@
 
 ---
 
+# Registro de decisiones aprobadas
+
+## APROBADO el 2026-11-16 (`CHANGE:roadmap-c1-c3`)
+Incorporado al plan vigente en MILESTONE-03, 04, 05 y 07. Este registro solo conserva qué se decidió.
+- **C1 — Auditoría**: APROBADO, opción B. Infraestructura mínima de auditoría en la Fase 3 (registro con los campos de la especificación, servicio de escritura reutilizable, registro de las operaciones de las Fases 3 y 5). Consulta, filtros, retención y cobertura del resto de operaciones en la Fase 7. Exige decidir P26 antes de la Fase 3.
+- **C2 — Alertas por kilometraje**: APROBADO, opción B. Núcleo del motor de alertas en la Fase 4, con las alertas por kilometraje como primer uso. Envío por correo, destinatarios, escalamiento y demás tipos en la Fase 7. Exige decidir P23 (estados, responsable, frecuencia) antes de la Fase 4.
+- **C3 — Dashboards**: APROBADO, opción A. Dashboard inicial (Fase 3) con indicadores solo de usuarios, vehículos y kilometraje; dashboard gerencial (Fase 7) lo amplía con todos los módulos, costos y disponibilidad. DECISIÓN PENDIENTE del usuario: qué indicadores concretos lleva el dashboard inicial (no se asume ninguno).
+
+---
+
 # PROPUESTA — pendiente de aprobación del usuario
 
 > Nada de este apartado forma parte del plan vigente. Cambiar el orden o el alcance de las fases requiere `approve.sh CHANGE:roadmap-<slug>`. El plan vigente sigue como arriba hasta entonces.
 
-## C1 — Auditoría en la Fase 7, pero necesaria antes
-- **Problema**: la corrección de kilometraje "auditada" (Fase 3) y la modificación de inspecciones con trazabilidad (Fase 5) necesitan un registro de auditoría que, según el plan vigente, no existe hasta la Fase 7.
-- **Opciones**:
-  - A. Sin cambios: las correcciones de las Fases 3 y 5 se implementan sin auditoría y se completan en la Fase 7. Incumple "auditada" y "trazabilidad" cuando se entregan esas fases.
-  - B. Adelantar a la Fase 3 la infraestructura mínima de auditoría (tabla de registro con los campos de la especificación, servicio de escritura reutilizable y registro de las operaciones de las Fases 3 y 5). Dejar en la Fase 7 la consulta, filtros, retención y la cobertura del resto de operaciones.
-  - C. Retirar de las Fases 3 y 5 las funciones que exigen auditoría y moverlas a la Fase 7. Reduce el alcance de esas fases.
-- **Recomendación**: B. Respeta la regla 9 y la integridad de la información (sección 17.8) sin reordenar fases. Requiere decidir P26 (qué operaciones son críticas) antes de la Fase 3.
+## C4 — Método de trabajo (PENDIENTE)
+- La especificación (sección 1) pide un único asistente arquitecto y desarrollador; el proyecto se construye con la fábrica de agentes. Pendiente de que el usuario confirme que la fábrica sustituye a ese método. Hasta entonces el plan mapea las 8 fases a hitos sin cambio de alcance.
 
-## C2 — Alertas por kilometraje (Fase 4) y motor de alertas (Fase 7)
-- **Problema**: la Fase 4 pide alertas por kilometraje, pero el motor de alertas y las notificaciones automáticas están en la Fase 7.
-- **Opciones**:
-  - A. Sin cambios: la Fase 4 crea alertas propias por kilometraje y la Fase 7 las rehace dentro del motor. Duplica lógica (sección 17.6).
-  - B. Adelantar a la Fase 4 el núcleo del motor de alertas (entidad de alerta, evaluación programada, tipos y prioridades que la especificación define, alertas visibles en la aplicación), con las alertas por kilometraje como primer uso. Dejar en la Fase 7 el envío de notificaciones por correo, la configuración de destinatarios y escalamiento, y los demás tipos de alerta.
-  - C. Posponer las alertas por kilometraje a la Fase 7. Reduce el alcance de la Fase 4.
-- **Recomendación**: B. Evita rehacer trabajo y entrega la alerta por kilometraje cuando se pide. Requiere decidir antes de la Fase 4 los estados de la alerta, el responsable y la frecuencia de evaluación (P23).
+## Renombrado del MILESTONE-01 (PENDIENTE)
+- Propuesta de renombrado del MILESTONE-01 pendiente de confirmación del usuario; el nombre vigente sigue siendo "Análisis y arquitectura (Fase 1)".
 
-## C3 — Dashboard inicial (Fase 3) y dashboard gerencial (Fase 7)
-- **Problema**: la especificación no delimita ambos dashboards.
-- **Opciones**:
-  - A. Dashboard inicial = indicadores solo con datos de usuarios, vehículos y kilometraje (los únicos que existen en la Fase 3); dashboard gerencial = indicadores y gráficos con todos los módulos, costos y disponibilidad de flota, ampliando el anterior.
-  - B. Fusionar ambos en la Fase 7 y dejar la Fase 3 con una página de inicio sin indicadores.
-- **Recomendación**: A. El usuario debe confirmar qué indicadores muestra el dashboard inicial; no se asume ninguno en este documento. La definición de disponibilidad de flota (P27) se necesita en la Fase 7, no antes.
-
-## Otras propuestas
+## Otras propuestas (PENDIENTES)
 - **Decisiones previas por hito**: se propone que technical-lead solicite al usuario las decisiones listadas en "Decisiones del usuario necesarias antes de empezar" al menos antes de crear las tareas de cada hito, y no antes.
 - **Orden de la cadena de hitos**: sin otros cambios de orden propuestos. La Fase 6 depende de las Fases 4 y 5, y ya viene después de ambas.
