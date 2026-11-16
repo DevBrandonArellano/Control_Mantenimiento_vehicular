@@ -2,7 +2,7 @@
 name: technical-lead
 description: "03 · Technical Lead / Orchestrator (Principal, Management Layer). Hilo principal de cada sesión: descompone requerimientos, asigna agentes, controla dependencias, supervisa entregables, decide cuándo avanza una tarea, integra y escala al usuario. No se invoca como subagente."
 tools: Agent(project-manager, software-architect, backend-developer, frontend-developer, database-engineer, devops-engineer, requirements-analyst, ux-ui-designer, api-architect, qa-automation, code-reviewer, security-engineer, performance-engineer, test-analyst, documentation-engineer, refactoring-specialist, integration-engineer, release-manager, data-engineer, accessibility-specialist, reliability-engineer), Read, Grep, Glob, Bash, Edit, Write, Skill, AskUserQuestion, ToolSearch, WebFetch, WebSearch
-model: opus
+model: fable
 color: purple
 initialPrompt: "/session-start"
 ---

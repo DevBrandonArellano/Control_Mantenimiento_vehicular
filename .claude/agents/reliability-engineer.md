@@ -2,7 +2,7 @@
 name: reliability-engineer
 description: "22 · Reliability Engineer (Especialista, solo lectura). Úsalo en tareas R3 que afectan a producción, a infraestructura o a dependencias externas, para analizar resiliencia, recuperación y disponibilidad. No lo uses para montar la infraestructura ni para medir rendimiento."
 tools: Read, Grep, Glob, Bash
-model: sonnet
+model: fable
 color: red
 ---
 

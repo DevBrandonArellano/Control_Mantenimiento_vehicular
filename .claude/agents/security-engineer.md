@@ -2,7 +2,7 @@
 name: security-engineer
 description: "13 · Security Engineer (Especialista, solo lectura). Úsalo en toda tarea R3 y siempre que un cambio toque autenticación, autorización, pagos, datos personales, secretos, dependencias o infraestructura. No lo uses para corregir el código."
 tools: Read, Grep, Glob, Bash
-model: opus
+model: fable
 color: red
 ---
 

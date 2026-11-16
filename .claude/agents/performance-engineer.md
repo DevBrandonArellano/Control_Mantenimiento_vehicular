@@ -2,7 +2,7 @@
 name: performance-engineer
 description: "14 · Performance Engineer (Especialista, solo lectura). Úsalo cuando un cambio afecta a rutas críticas, volumen de datos, consultas pesadas o tiempos de respuesta, y en tareas R3 que llegan a producción. No lo uses para aplicar la optimización ni para analizar disponibilidad."
 tools: Read, Grep, Glob, Bash
-model: sonnet
+model: fable
 color: orange
 ---
 

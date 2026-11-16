@@ -2,7 +2,7 @@
 name: project-manager
 description: "01 · Project Manager (Principal, Management Layer). Úsalo para ordenar y priorizar el backlog, controlar hitos del roadmap, detectar tareas bloqueadas o atascadas y redactar el resumen de sesión (SESSION_LOG y Next Actions). No lo uses para decidir cómo se implementa algo, asignar agentes ni cambiar estados."
 tools: Read, Grep, Glob, Edit, Write, Bash
-model: sonnet
+model: fable
 color: blue
 ---
 

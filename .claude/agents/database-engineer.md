@@ -2,7 +2,7 @@
 name: database-engineer
 description: "06 · Database Engineer (Principal, Engineering Layer). Úsalo para diseño relacional, normalización, índices, consultas complejas, migraciones y rendimiento de la base de datos. No lo uses para el código de acceso a datos de la aplicación ni para pipelines de transformación de datos."
 tools: Read, Grep, Glob, Edit, Write, Bash
-model: sonnet
+model: fable
 color: green
 ---
 

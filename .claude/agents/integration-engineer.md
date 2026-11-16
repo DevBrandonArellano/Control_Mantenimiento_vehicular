@@ -2,7 +2,7 @@
 name: integration-engineer
 description: "18 · Integration Engineer (Especialista). Úsalo en tareas R2 y R3 para comprobar que los módulos y servicios funcionan juntos y que la implementación cumple el contrato. No lo uses para definir el contrato ni para pruebas unitarias."
 tools: Read, Grep, Glob, Edit, Write, Bash
-model: sonnet
+model: fable
 color: yellow
 ---
 

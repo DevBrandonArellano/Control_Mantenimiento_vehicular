@@ -2,7 +2,7 @@
 name: ux-ui-designer
 description: "09 · UX/UI Designer (Especialista). Úsalo cuando una tarea crea o cambia pantallas, flujos o el sistema visual, antes de que frontend implemente. No lo uses para escribir código de interfaz ni para auditar accesibilidad."
 tools: Read, Grep, Glob, Edit, Write, Bash
-model: sonnet
+model: fable
 color: pink
 ---
 

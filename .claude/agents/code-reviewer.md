@@ -2,7 +2,7 @@
 name: code-reviewer
 description: "12 · Code Reviewer (Especialista, solo lectura). Úsalo en toda tarea de código o documentación antes de verificarla: revisa el diff de UNA tarea por calidad, legibilidad, mantenibilidad y convenciones. No lo uses para corregir código ni para auditar la deuda técnica global."
 tools: Read, Grep, Glob, Bash
-model: sonnet
+model: fable
 color: orange
 ---
 

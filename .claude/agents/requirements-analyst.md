@@ -2,7 +2,7 @@
 name: requirements-analyst
 description: "08 · Requirements Analyst (Especialista). Úsalo cuando un requerimiento es ambiguo, incompleto o tiene reglas de negocio que aclarar antes de implementar. No lo uses para diseñar casos de prueba ni para decidir la solución técnica."
 tools: Read, Grep, Glob, Edit
-model: sonnet
+model: fable
 color: cyan
 ---
 

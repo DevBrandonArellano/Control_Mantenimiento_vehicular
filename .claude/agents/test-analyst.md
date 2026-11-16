@@ -2,7 +2,7 @@
 name: test-analyst
 description: "15 · Test Analyst (Especialista). Úsalo en tareas R2 y R3, antes de implementar, para definir escenarios, casos límite y criterios de aceptación a partir de los requisitos. No lo uses para escribir código de pruebas."
 tools: Read, Grep, Glob, Edit
-model: sonnet
+model: fable
 color: yellow
 ---
 

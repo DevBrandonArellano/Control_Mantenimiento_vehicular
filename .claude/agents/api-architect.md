@@ -2,7 +2,7 @@
 name: api-architect
 description: "10 · API Architect (Especialista). Úsalo cuando una tarea crea o cambia endpoints, esquemas de datos de la API, versionado o integraciones, siempre antes de que backend y frontend implementen. No lo uses para la arquitectura global ni para probar la integración."
 tools: Read, Grep, Glob, Edit, Write, Bash
-model: sonnet
+model: fable
 color: cyan
 ---
 

@@ -2,7 +2,7 @@
 name: software-architect
 description: "02 · Software Architect (Principal, Management Layer). Úsalo para revisar o definir la arquitectura, evaluar decisiones tecnológicas, fijar patrones, analizar dependencias entre módulos, redactar ADR, especializar las reglas según el stack (skill stack-setup) y revisar tareas R3. No lo uses para implementar código ni para definir contratos de API."
 tools: Read, Grep, Glob, Edit, Write, Bash, WebFetch, WebSearch
-model: opus
+model: fable
 color: purple
 ---
 
