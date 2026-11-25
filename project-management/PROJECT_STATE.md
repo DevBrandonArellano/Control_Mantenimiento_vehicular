@@ -9,7 +9,7 @@ IN_PROGRESS
 MILESTONE-01
 
 ## Active Task
-TASK-004 (IN_REVIEW)
+TASK-004 (IN_PROGRESS)
 
 ## Last Completed Task
 TASK-001
@@ -24,13 +24,14 @@ Entregar en docs/database/ el modelo entidad-relación (Mermaid) y la propuesta 
 - [x] Fase 1: plan de implementación por fases y hitos del roadmap (TASK-005)
 
 ## In Progress
-- [ ] Fase 1: modelo entidad-relación y propuesta de tablas PostgreSQL (TASK-004 · IN_REVIEW)
+- [ ] Fase 1: modelo entidad-relación y propuesta de tablas PostgreSQL (TASK-004 · IN_PROGRESS)
 
 ## Blocked
 - None
 
 ## Known Risks
 - TASK-004: Se diseña en paralelo al análisis de requerimientos; habrá que reconciliarlo con las respuestas del usuario
+- ISSUE-033 [MAJOR] [OPEN] integrity.md:95,202,263 y tables/12-coupling.md:118: anular la última lectura de un cabezal con enganche abierto puede dejar negativo el tramo del remolque (solo se protege la corrección a la baja) y anular una lectura referenciada por coupling_reading_id/uncoupling_reading_id no tiene regla; añadir regla de servicio de anulación con la unidad bloqueada (rechazar o exigir corregir el enganche antes), extender fila de §9, §13 y 12-coupling.md a 'corrección o anulación' y pedir prueba de servicio a backend-developer (TASK-004)
 
 ## Last Validation
 _TASK-004_
@@ -38,7 +39,7 @@ _TASK-004_
 - Documentation: PASS
 - Review code-reviewer: APROBADO
 - Review documentation-engineer: APROBADO
-- Review software-architect: STALE
+- Review software-architect: CAMBIOS
 
 ## Next Actions
 1. Abrir la sesión dentro de la carpeta del proyecto con `claude --continue`, que conserva la conversación con la especificación del usuario (si se abre una sesión nueva, pedirle que vuelva a pegarla), y confirmar que el modelo de la sesión es Fable 5.2. TASK-ID: ninguno.

@@ -166,3 +166,13 @@
 - Detectado: 2026-11-25
 - Origen: TASK-004
 - Resolución: _(pendiente)_
+
+## ISSUE-033 [MAJOR] [OPEN] integrity.md:95,202,263 y tables/12-coupling.md:118: anular la última lectura de un cabezal con enganche abierto puede dejar negativo el tramo del remolque (solo se protege la corrección a la baja) y anular una lectura referenciada por coupling_reading_id/uncoupling_reading_id no tiene regla; añadir regla de servicio de anulación con la unidad bloqueada (rechazar o exigir corregir el enganche antes), extender fila de §9, §13 y 12-coupling.md a 'corrección o anulación' y pedir prueba de servicio a backend-developer (TASK-004)
+- Detectado: 2026-11-25
+- Origen: TASK-004
+- Resolución: _(pendiente)_
+
+## ISSUE-034 [MINOR] [OPEN] README.md:221 de docs/database repite la fila de privilegios de fleet_odometer_writer de database.md:41 palabra por palabra; enlazar la lista de la regla o declarar que la de la regla es la referencia y esta fila un índice para la prueba (TASK-004)
+- Detectado: 2026-11-25
+- Origen: TASK-004
+- Resolución: _(pendiente)_
