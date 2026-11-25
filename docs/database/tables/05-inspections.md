@@ -185,6 +185,7 @@ Vínculo entre una alerta del motor genérico y la unidad o la inspección a la 
 
 - Restricciones: `inspections_alert_link_alert_uniq`: `UNIQUE (alert_id)`; `inspections_alert_link_subject_chk`: `num_nonnulls(inspection_id, period_start) = 1`.
 - Índices: `inspections_alert_link_vehicle_idx` `(vehicle_id)`: alertas de inspección de la unidad.
+- Tabla **de solo inserción** (tipo 2, [`../integrity.md`](../integrity.md) § 5.1): sin `UPDATE` ni `DELETE`; `fleet_app` solo tiene `INSERT` y `SELECT`.
 
 ## `inspections_inspection_hold`
 Retención de la unidad originada por una inspección (sección 6, regla 6). La retención genérica vive en `vehicles_vehicle_hold`, sin FK a su origen; el vínculo con la inspección vive aquí (`docs/ARCHITECTURE.md`, "Vínculos entre módulos").
@@ -200,4 +201,4 @@ Retención de la unidad originada por una inspección (sección 6, regla 6). La 
 - Restricciones: `inspections_inspection_hold_hold_uniq`: `UNIQUE (hold_id)` (una retención tiene como mucho un origen de inspección); **`inspections_inspection_hold_answer_fk`** (FK compuesta, `RunSQL`): `(answer_id, inspection_id) → inspections_inspection_answer (id, inspection_id)` `RESTRICT`.
 - Índices: la única cubre `hold_id`; `inspection_id` con el índice de Django ("retenciones que originó esta inspección").
 - Que la retención sea de la misma unidad que la inspección y tenga `origin = 'INSPECTION'` cruza apps: lo asegura el servicio de `inspections`, que crea la retención (llamando a `vehicles.services`) y el vínculo en la misma transacción. Cuándo se crea: **pendiente (P10, P17)**.
-- Tabla protegida (solo inserción, sin `DELETE`).
+- Tabla **de solo inserción** (tipo 2, [`../integrity.md`](../integrity.md) § 5.1): sin `UPDATE` ni `DELETE`; `fleet_app` solo tiene `INSERT` y `SELECT`.

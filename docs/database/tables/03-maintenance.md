@@ -184,3 +184,4 @@ Vínculo entre una alerta del motor genérico (`alerts_alert`, [`08-notification
   - `maintenance_alert_link_alert_uniq`: `UNIQUE (alert_id)`. Una alerta tiene un solo vínculo de dominio.
   - `maintenance_alert_link_subject_chk`: `num_nonnulls(plan_item_id, warranty_id) = 1`. Las dos FK apuntan dentro de la propia app: no es el arco entre módulos que prohíbe `database.md` § 3, y separar dos tablas de vínculo no añadiría ninguna garantía.
 - Índices: `maintenance_alert_link_vehicle_idx` `(vehicle_id)`: alertas de mantenimiento de la unidad en su ficha. Las FK de tarea y garantía llevan el índice de Django.
+- Tabla **de solo inserción** (tipo 2, [`../integrity.md`](../integrity.md) § 5.1): sin `UPDATE` ni `DELETE`; `fleet_app` solo tiene `INSERT` y `SELECT`.

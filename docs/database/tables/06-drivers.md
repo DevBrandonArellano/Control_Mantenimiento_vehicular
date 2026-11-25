@@ -132,4 +132,5 @@ Vínculo entre una alerta del motor genérico (`alerts_alert`, [`08-notification
   - `drivers_alert_link_subject_chk`: `num_nonnulls(license_id, points_record_id) = 1`. Las dos FK apuntan dentro de la propia app.
   - `drivers_alert_link_license_fk` (FK compuesta, `RunSQL`): `(license_id, driver_id) → drivers_driver_license (id, driver_id)` `RESTRICT`: la licencia es del conductor del vínculo. Para el registro de puntos basta la FK simple: el registro ya garantiza su conductor y el servicio copia el mismo `driver_id`.
 - Índices: `drivers_alert_link_driver_idx` `(driver_id)`: alertas del conductor en su ficha.
+- Tabla **de solo inserción** (tipo 2, [`../integrity.md`](../integrity.md) § 5.1): sin `UPDATE` ni `DELETE`; `fleet_app` solo tiene `INSERT` y `SELECT`.
 - El vínculo no participa en la validación de asignaciones. Si P51 (DB-9) decide que los puntos bajos bloquean, lo aplicará la política de elegibilidad de `assignments`, no esta tabla.

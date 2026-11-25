@@ -118,7 +118,7 @@ Periodo en que una llanta estuvo montada en una posición de un vehículo. No se
 - Extensión necesaria: `btree_gist` (comparar `bigint` con `=` dentro de un índice GiST).
 
 ## `tires_tire_event`
-Historial de movimientos de cada llanta (sección 5: "cada movimiento debe conservar su historial"). Solo inserción.
+Historial de movimientos de cada llanta (sección 5: "cada movimiento debe conservar su historial"). Tabla protegida con anulación (tipos 1 y 4, [`../integrity.md`](../integrity.md) § 5.1): un evento no se borra ni se edita, y un evento erróneo se anula (**[V]**). No es "de solo inserción" en el sentido de `database.md` § 1, porque anular es un `UPDATE`.
 
 | Columna | Tipo | Nulo | Defecto | Notas |
 |---|---|---|---|---|
@@ -171,3 +171,4 @@ Vínculo entre una alerta `TIRE_WEAR` (`alerts_alert`, [`08-notifications.md`](0
 
 - Restricciones: `tires_alert_link_alert_uniq`: `UNIQUE (alert_id)`.
 - Índices: `tires_alert_link_tire_idx` `(tire_id)`: alertas de una llanta. La FK `mount_id` lleva el índice de Django (alertas de la unidad, uniendo con el montaje).
+- Tabla **de solo inserción** (tipo 2, [`../integrity.md`](../integrity.md) § 5.1): sin `UPDATE` ni `DELETE`; `fleet_app` solo tiene `INSERT` y `SELECT`.

@@ -78,7 +78,7 @@ Columnas retiradas del diseño (no hay migración que revertir, porque la v1 no 
   - `vehicles_vehicle_unit_type_idx` `(unit_type_id)`: filtro por tipo de unidad (tabla de unidades, dashboard, selector de remolcados al enganchar). Es el índice de la FK simple.
   - Los índices de las restricciones únicas sirven la búsqueda por placa y por código interno.
 - Cambiar el tipo de una unidad con enganches registrados lo impiden las FK compuestas de `vehicles_coupling`: un error de alta se corrige antes de enganchar, o anulando los enganches (auditado).
-- **Pendiente (DB-12 ↔ P5, P45 y P57)**: qué pasa si se instala, se avería o se sustituye un hubodómetro (o el odómetro de una motorizada), y si una unidad puede pasar de `DERIVED` a `HUBODOMETER`.
+- **Pendiente (DB-12 ↔ P5, P45 y P57)**: qué pasa si se instala, se avería o se sustituye un hubodómetro (o el odómetro de una motorizada), y si una unidad puede pasar de `DERIVED` a `HUBODOMETER` o al revés. **Hoy `fleet_app` no puede hacer ese paso**, aunque tiene `UPDATE` sobre `distance_source` ([`../README.md`](../README.md) § 9.5): exige escribir a la vez `current_odometer_km` (que pasa de nulo a valor o al revés, por `vehicles_vehicle_distance_values_chk`), sobre la que no tiene privilegio; y a una unidad `DERIVED` no se le pueden registrar lecturas (`ODOMETER_READING_ON_DERIVED_UNIT`). Si el usuario admite el cambio, no basta con el servicio: cambia la regla de stack (`database.md` § 1, lista cerrada de `UPDATE` por columnas y tipo 3), con su aprobación ([`../open-questions.md`](../open-questions.md), DB-12).
 - Estado operativo:
   - Es un `varchar` con `CHECK` porque gobierna lógica (qué estados permiten asignar, P3).
   - **Pendiente (P3, P4)**: quién cambia cada estado, qué transiciones existen y cuáles son automáticas. El esquema no impone transiciones; cada cambio queda en `vehicles_vehicle_status_change`.
@@ -188,4 +188,5 @@ Vínculo entre una alerta del motor genérico (`alerts_alert`, [`08-notification
 
 - Restricciones: `vehicles_alert_link_alert_uniq`: `UNIQUE (alert_id)` (una alerta tiene un solo vínculo de dominio).
 - Índices: `vehicles_alert_link_vehicle_idx` `(vehicle_id)`: alertas de la unidad en su ficha (las abiertas se filtran uniendo con `alerts_alert_open_idx`).
+- Tabla **de solo inserción** (tipo 2, [`../integrity.md`](../integrity.md) § 5.1): sin `UPDATE` ni `DELETE`; `fleet_app` solo tiene `INSERT` y `SELECT`.
 - La regla de alerta de `vehicles` crea la alerta y su vínculo en la misma transacción (servicio de `alerts` llamado desde `vehicles`; ver [`../integrity.md`](../integrity.md) § 8).
