@@ -22,7 +22,7 @@
 > `ADR-001` está reservado para la decisión de stack (skill `stack-setup`).
 
 ## ADR-001: Stack del proyecto
-- Estado: PROPOSED
+- Estado: ACCEPTED (2026-11-25)
 - Fecha: 2026-11-16
 - Tarea: TASK-001
 
