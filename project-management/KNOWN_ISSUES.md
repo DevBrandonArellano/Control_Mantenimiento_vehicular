@@ -201,3 +201,13 @@
 - Detectado: 2026-11-25
 - Origen: general
 - Resolución: _(pendiente)_
+
+## ISSUE-040 [MINOR] [OPEN] Seguimiento de TASK-007/TASK-002: DU-29 (TASK-002:91) dice 'E desde 3.501 kg' y deja hueco con decimales (dejar '> 3.500 kg'); TASK-002:1455 sigue diciendo que la tabla de correspondencias está abierta; PROJECT.md:21 no dice 'capacidad de carga' en C y E; atribuyen al art. 132 filas que vienen de la ficha de la ANT (volqueta y tractocamión, 'con o sin remolque'); faltan los A VERIFICAR de reformas al art. 132 después de 2017 y exámenes anuales de profesionales (DU-30)
+- Detectado: 2026-11-25
+- Origen: general
+- Resolución: _(pendiente)_
+
+## ISSUE-041 [MINOR] [OPEN] Imprecisiones del informe de TASK-007 (software-architect): rango de artículos del SOAT 332-379 frente a 332-347 leído; COE tipo I 48-59 t frente a 48-60 t de la fuente; nombre del ministerio frente al título del enlace de prensa; 'más de 3,5 t' frente a 'igual o superior' del art. 11; 'volquetas no exentas' sin decir de qué (TASK-007)
+- Detectado: 2026-11-25
+- Origen: TASK-007
+- Resolución: _(pendiente)_

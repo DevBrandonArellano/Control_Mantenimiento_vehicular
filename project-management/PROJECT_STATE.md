@@ -9,11 +9,10 @@ IN_PROGRESS
 MILESTONE-01
 
 ## Active Task
-TASK-006 (IN_PROGRESS)
-TASK-007 (IN_PROGRESS)
+TASK-006 (IN_REVIEW)
 
 ## Last Completed Task
-TASK-004
+TASK-007
 
 ## Current Objective
 Registrar como decisiones del usuario (DU-11 en adelante) las respuestas del 2026-11-25 a C4, P2, P24, P25, P28, P5, P4, P46 y P26, marcar esas preguntas RESPONDIDAS en `TASK-002.md` §7 y proponer el ajuste de `docs/PROJECT.md` (alcance de la flota, roles, acceso), sin tocar `ROADMAP.md`.
@@ -24,10 +23,10 @@ Registrar como decisiones del usuario (DU-11 en adelante) las respuestas del 202
 - [x] Guardar la especificación original del usuario en docs (TASK-003)
 - [x] Fase 1: modelo entidad-relación y propuesta de tablas PostgreSQL (TASK-004)
 - [x] Fase 1: plan de implementación por fases y hitos del roadmap (TASK-005)
+- [x] Verificar la normativa ecuatoriana de licencias, pesos y documentación de vehículos (P7 y P62) (TASK-007)
 
 ## In Progress
-- [ ] Registrar respuestas del usuario a las preguntas de la Fase 1 (lote 1) (TASK-006 · IN_PROGRESS)
-- [ ] Verificar la normativa ecuatoriana de licencias, pesos y documentación de vehículos (P7 y P62) (TASK-007 · IN_PROGRESS)
+- [ ] Registrar respuestas del usuario a las preguntas de la Fase 1 (lote 1) (TASK-006 · IN_REVIEW)
 
 ## Blocked
 - None
@@ -38,7 +37,7 @@ Registrar como decisiones del usuario (DU-11 en adelante) las respuestas del 202
 
 ## Last Validation
 _TASK-006_
-_TASK-007_
+- Review test-analyst: PENDING
 
 ## Next Actions
 1. Abrir la sesión dentro de la carpeta del proyecto con `claude --continue`, que conserva la conversación con la especificación del usuario (si se abre una sesión nueva, pedirle que vuelva a pegarla), y confirmar que el modelo de la sesión es Fable 5.2. TASK-ID: ninguno.

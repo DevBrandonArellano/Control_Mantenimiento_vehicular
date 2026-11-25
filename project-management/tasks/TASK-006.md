@@ -2,11 +2,11 @@
 id: TASK-006
 title: Registrar respuestas del usuario a las preguntas de la Fase 1 (lote 1)
 kind: analysis
-status: IN_PROGRESS
+status: IN_REVIEW
 risk: R2
 milestone: MILESTONE-01
 owner: requirements-analyst
-specialists: 
+specialists: test-analyst
 depends_on: 
 branch:
 worktree:
@@ -96,3 +96,6 @@ _(technical-lead: ISSUE-NNN abiertos por esta tarea)_
 |---|---|---|
 | 2026-11-25 09:45 | — → PLANNED | creada |
 | 2026-11-25 09:45 | PLANNED → IN_PROGRESS | iniciada |
+| 2026-11-25 14:11 | especialistas [] → especialistas [test-analyst] | - |
+| 2026-11-25 14:11 | IN_PROGRESS → IMPLEMENTED | evidencia comprobada por state.sh |
+| 2026-11-25 14:11 | IMPLEMENTED → IN_REVIEW | evidencia comprobada por state.sh |
