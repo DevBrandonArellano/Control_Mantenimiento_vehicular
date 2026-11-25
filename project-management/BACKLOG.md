@@ -24,5 +24,5 @@
 | 4 | TASK-004 | Fase 1: modelo entidad-relación y propuesta de tablas PostgreSQL | docs | IN_REVIEW | R2 | database-engineer | MILESTONE-01 |  |
 | 5 | TASK-005 | Fase 1: plan de implementación por fases y hitos del roadmap | analysis | VERIFIED | R1 | project-manager | MILESTONE-01 |  |
 
-_Actualizado: 2026-11-25 09:17_
+_Actualizado: 2026-11-25 09:20_
 <!-- GENERATED:END -->

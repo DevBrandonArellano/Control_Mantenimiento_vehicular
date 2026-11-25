@@ -1,6 +1,6 @@
 # Test Report
 
-> Generado por los scripts de la fábrica el 2026-11-25 09:17. No editar a mano.
+> Generado por los scripts de la fábrica el 2026-11-25 09:20. No editar a mano.
 > Fuente: `project-management/evidence/`. Estados: PASS · FAIL · PENDING · STALE · NOT_CONFIGURED · EXEMPT · N/A
 
 ## Comandos configurados

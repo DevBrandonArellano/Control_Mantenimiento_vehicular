@@ -162,22 +162,27 @@
 - Origen: TASK-001
 - Resolución: _(pendiente)_
 
-## ISSUE-032 [MINOR] [OPEN] README.md:230 de docs/database dice que excluir id del UPDATE por columnas 'no contradice la regla', pero database.md:36,46 dice 'todas salvo current_odometer_km'; redactar que difiere de la letra de la regla hasta resolver ISSUE-031 (TASK-004)
+## ISSUE-032 [MINOR] [CLOSED] README.md:230 de docs/database dice que excluir id del UPDATE por columnas 'no contradice la regla', pero database.md:36,46 dice 'todas salvo current_odometer_km'; redactar que difiere de la letra de la regla hasta resolver ISSUE-031 (TASK-004)
 - Detectado: 2026-11-25
 - Origen: TASK-004
-- Resolución: _(pendiente)_
+- Resolución: Verificado en 7c25c69 por code-reviewer y software-architect (2026-11-25) (2026-11-25)
 
-## ISSUE-033 [MAJOR] [OPEN] integrity.md:95,202,263 y tables/12-coupling.md:118: anular la última lectura de un cabezal con enganche abierto puede dejar negativo el tramo del remolque (solo se protege la corrección a la baja) y anular una lectura referenciada por coupling_reading_id/uncoupling_reading_id no tiene regla; añadir regla de servicio de anulación con la unidad bloqueada (rechazar o exigir corregir el enganche antes), extender fila de §9, §13 y 12-coupling.md a 'corrección o anulación' y pedir prueba de servicio a backend-developer (TASK-004)
+## ISSUE-033 [MAJOR] [CLOSED] integrity.md:95,202,263 y tables/12-coupling.md:118: anular la última lectura de un cabezal con enganche abierto puede dejar negativo el tramo del remolque (solo se protege la corrección a la baja) y anular una lectura referenciada por coupling_reading_id/uncoupling_reading_id no tiene regla; añadir regla de servicio de anulación con la unidad bloqueada (rechazar o exigir corregir el enganche antes), extender fila de §9, §13 y 12-coupling.md a 'corrección o anulación' y pedir prueba de servicio a backend-developer (TASK-004)
 - Detectado: 2026-11-25
 - Origen: TASK-004
-- Resolución: _(pendiente)_
+- Resolución: Verificado en 7c25c69 por code-reviewer y software-architect (2026-11-25) (2026-11-25)
 
-## ISSUE-034 [MINOR] [OPEN] README.md:221 de docs/database repite la fila de privilegios de fleet_odometer_writer de database.md:41 palabra por palabra; enlazar la lista de la regla o declarar que la de la regla es la referencia y esta fila un índice para la prueba (TASK-004)
+## ISSUE-034 [MINOR] [CLOSED] README.md:221 de docs/database repite la fila de privilegios de fleet_odometer_writer de database.md:41 palabra por palabra; enlazar la lista de la regla o declarar que la de la regla es la referencia y esta fila un índice para la prueba (TASK-004)
 - Detectado: 2026-11-25
 - Origen: TASK-004
-- Resolución: _(pendiente)_
+- Resolución: Verificado en 7c25c69 por code-reviewer y software-architect (2026-11-25) (2026-11-25)
 
 ## ISSUE-035 [MINOR] [OPEN] tables/12-coupling.md:47 y 02-vehicles.md:124: los UNIQUE de coupling_reading_id, uncoupling_reading_id y odometer_reading_id son completos, no parciales; en una COUPLING_CORRECTION donde solo fallaban las fechas, el enganche correcto no puede reutilizar la lectura porque el anulado la sigue ocupando; decidir UNIQUE parcial WHERE voided_at IS NULL o exigir siempre una lectura nueva (TASK-004)
+- Detectado: 2026-11-25
+- Origen: TASK-004
+- Resolución: _(pendiente)_
+
+## ISSUE-036 [MINOR] [OPEN] TASK-004 MINOR de la 5.ª revisión: README.md:243 sin prueba de servicio nombrada para anulación de lecturas del cabezal (dos códigos y caso anular frente a enganchar); integrity.md:98 cita §10 donde el procedimiento está en §12.4 y 'con su propia lectura' no cubre enganche inexistente; integrity.md:206 nombrar las dos comprobaciones de la consulta; tables/12-coupling.md:63 el índice towing_open_idx también sirve la anulación; falta orden fijo de bloqueo cabezal→remolcada (frase en el diseño o regla de backend) (TASK-004)
 - Detectado: 2026-11-25
 - Origen: TASK-004
 - Resolución: _(pendiente)_
