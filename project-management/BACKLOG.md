@@ -38,5 +38,5 @@
 | 11 | TASK-011 | Fase 2: esqueleto de React, TypeScript, Vite y Tailwind | code | PLANNED | R2 | frontend-developer | MILESTONE-02 | TASK-009 |
 | 12 | TASK-012 | Fase 2: prueba de humo de la comunicación entre servicios | code | PLANNED | R2 | qa-automation | MILESTONE-02 | TASK-010,TASK-011 |
 
-_Actualizado: 2026-11-25 15:10_
+_Actualizado: 2026-11-25 16:01_
 <!-- GENERATED:END -->

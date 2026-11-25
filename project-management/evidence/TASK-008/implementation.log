@@ -1,0 +1,27 @@
+# TASK-008 — implementación
+# rama: task/TASK-008-fase-2-roles-y-extensiones-de-postgresql  head: 99789de3471452e034e17cf40d3c69e827c0a226
+# fecha: 2026-11-25 15:38
+
+## Commits
+99789de TASK-008: add PostgreSQL initdb roles, extensions and verification script
+
+## Archivos cambiados
+src/database/README.md
+src/database/initdb/10-fleet-roles.sh
+src/database/initdb/sql/01-roles.sql
+src/database/initdb/sql/02-test-role.sql
+src/database/initdb/sql/03-app-database-acl.sql
+src/database/initdb/sql/04-schema-privileges.sql
+src/database/scripts/verify-roles.sh
+src/database/scripts/verify-roles.sql
+
+## Diffstat
+ src/database/README.md                           |  56 +++
+ src/database/initdb/10-fleet-roles.sh            | 186 +++++++++
+ src/database/initdb/sql/01-roles.sql             |  66 ++++
+ src/database/initdb/sql/02-test-role.sql         |  41 ++
+ src/database/initdb/sql/03-app-database-acl.sql  |  21 ++
+ src/database/initdb/sql/04-schema-privileges.sql |  32 ++
+ src/database/scripts/verify-roles.sh             | 106 ++++++
+ src/database/scripts/verify-roles.sql            | 457 +++++++++++++++++++++++
+ 8 files changed, 965 insertions(+)

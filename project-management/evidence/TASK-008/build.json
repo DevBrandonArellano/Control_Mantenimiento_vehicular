@@ -1,0 +1,11 @@
+{
+  "task": "TASK-008",
+  "criterion": "build",
+  "status": "FAIL",
+  "exit_code": 127,
+  "command": "bash infra/scripts/ensure-env.sh && docker compose -f compose.yaml build && docker compose run --rm -T --build --no-deps backend python manage.py check --fail-level WARNING && docker compose run --rm -T --no-deps backend python manage.py makemigrations --check --dry-run",
+  "commit": "99789de3471452e034e17cf40d3c69e827c0a226",
+  "dirty": false,
+  "workdir": "/d/BACSS/PRODUCTOS/Control_Mantenimiento_vehicular/.worktrees/TASK-008",
+  "date": "2026-11-25 15:14"
+}

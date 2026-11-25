@@ -211,3 +211,33 @@
 - Detectado: 2026-11-25
 - Origen: TASK-007
 - Resolución: _(pendiente)_
+
+## ISSUE-042 [MAJOR] [OPEN] src/database/scripts/verify-roles.sql:20 se ejecuta como superusuario sin SET search_path; operadores sin calificar (<@ text[], oid = integer, oid = regrole) permiten a fleet_owner plantar operadores en public y escalar a superusuario (CVE-2018-1058); fijar SET search_path = pg_catalog, pg_temp al inicio y calificar o comparar en text (TASK-008)
+- Detectado: 2026-11-25
+- Origen: TASK-008
+- Resolución: _(pendiente)_
+
+## ISSUE-043 [MINOR] [OPEN] TASK-008 MINOR de security-engineer: initdb sin search_path fijo al repetirse como superusuario; faltan log_transaction_sample_rate=0, log_min_duration_sample=-1 y password_encryption='scram-sha-256'; FLEET_TEST_PASSWORD no se exige distinta de owner y app; fleet_test se crea solo por existir la variable (exigir marca de desarrollo y fallar si existe fuera de desarrollo); template1 y postgres conservan CONNECT/TEMPORARY para PUBLIC (cambio de regla, aprobación del usuario); falta REVOKE EXECUTE ON FUNCTIONS FROM PUBLIC en los privilegios por defecto; en producción usar FLEET_*_PASSWORD_FILE y documentar local trust de la imagen (TASK-009) (TASK-008)
+- Detectado: 2026-11-25
+- Origen: TASK-008
+- Resolución: _(pendiente)_
+
+## ISSUE-044 [MAJOR] [OPEN] initdb: fleet_odometer_writer concedido a fleet_owner con INHERIT FALSE impide a fleet_owner actuar como dueño de la función SECURITY DEFINER (DROP FUNCTION de reverse_sql y REVOKE EXECUTE tras ALTER OWNER fallan o no hacen nada); quitar INHERIT FALSE como dice database.md; corregir README.md:26 y verify-roles.sql:205 (TASK-008)
+- Detectado: 2026-11-25
+- Origen: TASK-008
+- Resolución: _(pendiente)_
+
+## ISSUE-045 [MAJOR] [OPEN] 10-fleet-roles.sh:166: FLEET_OWNER_PASSWORD llega en claro al contenedor db contra database.md §1 e infra.md §1 ('solo migrate'); aceptar un verificador SCRAM ya calculado (FLEET_OWNER_PASSWORD_SCRAM) para que db solo vea el hash; TASK-009 debe generarlo (TASK-008)
+- Detectado: 2026-11-25
+- Origen: TASK-008
+- Resolución: _(pendiente)_
+
+## ISSUE-046 [MAJOR] [OPEN] 10-fleet-roles.sh:159 y 03-app-database-acl.sql:20: con POSTGRES_DB sin definir o igual a postgres, REVOKE ALL FROM PUBLIC quita CONNECT a la base de mantenimiento y fleet_test no puede crear test_*; rechazar postgres, template0 y template1 como base de la aplicación y exigir POSTGRES_DB explícito (TASK-008)
+- Detectado: 2026-11-25
+- Origen: TASK-008
+- Resolución: _(pendiente)_
+
+## ISSUE-047 [MINOR] [OPEN] TASK-008 MINOR de code-reviewer: validar FLEET_TEST_PASSWORD antes de aplicar 01; role_exists dentro de if oculta fallos de psql; listas esperadas repetidas tres veces en verify-roles.sql (DRY); comparación frágil de proconfig; comprobar admin_option en pertenencias; verify-roles.sql comprueba cosas de la Fase 3 que solapan con la futura prueba de integración; test_* no reproduce CONNECT/TEMPORARY de producción (anotar en docs/database §9.5) (TASK-008)
+- Detectado: 2026-11-25
+- Origen: TASK-008
+- Resolución: _(pendiente)_

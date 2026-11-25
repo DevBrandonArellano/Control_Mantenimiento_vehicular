@@ -1,0 +1,11 @@
+{
+  "task": "TASK-008",
+  "criterion": "test_unit",
+  "status": "FAIL",
+  "exit_code": 127,
+  "command": "bash infra/scripts/ensure-env.sh && docker compose run --rm -T --build backend pytest && docker compose run --rm -T --build --no-deps frontend npm run test:unit",
+  "commit": "99789de3471452e034e17cf40d3c69e827c0a226",
+  "dirty": false,
+  "workdir": "/d/BACSS/PRODUCTOS/Control_Mantenimiento_vehicular/.worktrees/TASK-008",
+  "date": "2026-11-25 15:14"
+}
