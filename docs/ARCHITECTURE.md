@@ -2,8 +2,15 @@
 
 > **Quién escribe qué**: `software-architect`. Los patrones listados aquí son obligatorios para todos los agentes (las reglas de stack los enlazan). Cambiar la arquitectura exige un ADR aprobado por ti.
 
-> **Estado**: propuesta de TASK-001 (2026-11-16), revisada el 2026-11-24 con las decisiones del usuario DU-7 a DU-10 de TASK-002 (`CHANGE:docs-sppat-en-lugar-de-soat`, `CHANGE:p34-p18-docs-legales-offline`, `CHANGE:flota-quito-remolques`) y con las revisiones de arquitectura de TASK-002 y TASK-004. Pendiente de aprobación junto con `ADR-001`. Entregables 7 a 10 de la Fase 1 (diagrama de arquitectura, estructura de carpetas, estrategia de alertas, riesgos). Lo marcado **(pendiente Pnn)** depende de una pregunta abierta del usuario (sección 7 de `project-management/tasks/TASK-002.md`, fuente única de las preguntas) y no se da por resuelto.
-> **Fuera de este documento**: el modelo de datos detallado (`docs/database/`, database-engineer, TASK-004), el contrato de la API (`docs/api/openapi.yaml`, api-architect) y los flujos de interfaz (`docs/ux/`). Las tecnologías y versiones están en `docs/DECISIONS.md` → ADR-001; las reglas por tecnología, en `.claude/rules/stack/`.
+> **Estado**
+> - Propuesta de TASK-001 (2026-11-16). Pendiente de aprobación junto con `ADR-001`. Cubre los entregables 7 a 10 de la Fase 1: diagrama de arquitectura, estructura de carpetas, estrategia de alertas y riesgos.
+> - Revisada el 2026-11-24 con las decisiones del usuario DU-7 a DU-10 de TASK-002 (`CHANGE:docs-sppat-en-lugar-de-soat`, `CHANGE:p34-p18-docs-legales-offline`, `CHANGE:flota-quito-remolques`) y con las revisiones de arquitectura de TASK-002 y TASK-004.
+> - Revisada el 2026-11-25 con las revisiones de TASK-001 (ISSUE-013 y ISSUE-015 a ISSUE-020): adjuntos, cabeceras de seguridad, roles de la base, actor de la auditoría, lint de `tests/` y permisos de backend-developer.
+> - Lo marcado **(pendiente Pnn)** depende de una pregunta abierta del usuario (sección 7 de `project-management/tasks/TASK-002.md`, fuente única de las preguntas) y no se da por resuelto.
+>
+> **Referencias**: "§N" sin otro documento = sección N de la especificación del usuario, `docs/SPEC_ORIGINAL.md`. "§Nombre" = sección de este documento.
+>
+> **Fuera de este documento**: el modelo de datos detallado (`docs/database/`, database-engineer, TASK-004), el contrato de la API (`docs/api/openapi.yaml`, api-architect) y los flujos de interfaz (`docs/ux/`). Las tecnologías y versiones están en `docs/DECISIONS.md` → ADR-001; las reglas por tecnología, en `.claude/rules/stack/`. El contenido de `docs/database/` llega con TASK-004, que se integra antes que TASK-001; hasta entonces las referencias a esa carpeta no tienen destino en esta rama.
 
 ## Visión general
 **Monolito modular**: un backend Django con una app por área de negocio, una SPA React servida como estáticos y una base PostgreSQL única, más un worker y un planificador Celery para los procesos automáticos. Todo se despliega con Docker Compose en un servidor de la empresa (ADR-001).
@@ -73,15 +80,16 @@ flowchart TB
 
 Flujos:
 1. **Petición de usuario**: navegador → `proxy` (HTTPS) → `backend` (`/api/v1/`). La SPA y la API comparten origen: cookie de sesión `HttpOnly` + token CSRF, sin CORS.
-2. **Archivos** (adjuntos de mantenimiento, fotos de inspección, documentos de la empresa y de las unidades, adjuntos de novedades): se suben por la API; el backend valida tipo y tamaño y guarda en el volumen `media` con nombre aleatorio (`storage_key` UUID). Para descargar, el backend comprueba el permiso y responde `X-Accel-Redirect`; nginx entrega el archivo desde una ubicación `internal`. Nunca hay URL pública de `media`. Los metadatos viven en una tabla de adjuntos por módulo dueño (§Vínculos entre módulos).
+2. **Archivos** (adjuntos de mantenimiento, fotos de inspección, documentos de la empresa y de las unidades, adjuntos de novedades): se suben por la API; el backend valida el tamaño y el tipo **por el contenido** contra una lista permitida (firma de bytes; las imágenes se verifican y recodifican con Pillow, con límite de píxeles) y guarda en el volumen `media` con un nombre aleatorio que genera el servidor (`storage_key` UUID). Para descargar, el backend localiza el adjunto **a través de su registro padre** con el selector acotado al usuario (nunca por `storage_key`), fija `Content-Type` desde el MIME validado y `Content-Disposition` (`attachment` salvo para imágenes) y responde `X-Accel-Redirect`; nginx entrega el archivo desde una ubicación `internal` con `nosniff` y `Content-Security-Policy: sandbox`. Nunca hay URL pública de `media`. Reglas concretas: `.claude/rules/stack/backend.md` §3 e `infra.md` §3. Los metadatos viven en una tabla de adjuntos por módulo dueño (§Vínculos entre módulos).
 3. **Procesos automáticos**: tras confirmar una transacción, el backend encola tareas en `broker`; `scheduler` encola las evaluaciones periódicas; `worker` las ejecuta contra `db`. Redis no guarda estado de negocio: si se pierde una tarea, la siguiente evaluación periódica la recupera (ver §Estrategia de alertas).
 4. **Respaldo**: `infra/backup/backup.sh` vuelca la base y archiva `media` en el volumen `backups` (y, según P28, fuera del servidor).
+5. **Migraciones**: un servicio puntual `migrate` (perfil `ops`) es el único que recibe la credencial del rol propietario de la base; `backend`, `worker` y `scheduler` usan el rol de ejecución, con privilegios mínimos (`database.md` §1, `infra.md` §1).
 
 ## Módulos
 ### Backend (`src/backend/apps/`)
 | Módulo | Responsabilidad | Ruta | Depende de | Agente dueño |
 |---|---|---|---|---|
-| core | Núcleo técnico sin negocio: errores tipados y traducción de `IntegrityError` por nombre de restricción, reloj, contexto de petición (usuario, IP, `request_id`), eventos, permisos base, paginación, almacenamiento de archivos, modelos abstractos (bloques de catálogo, trazabilidad, anulación y adjunto), parámetros globales escalares (`core_setting`) | `apps/core` | — | backend-developer (modelos abstractos y `core_setting`: database-engineer) |
+| core | Núcleo técnico sin negocio: errores tipados y traducción de `IntegrityError` por nombre de restricción, reloj, contexto de petición (usuario, IP, `request_id`), eventos, permisos base, paginación, almacenamiento de archivos, modelos abstractos (bloques de catálogo, trazabilidad, anulación y adjunto), almacén de parámetros globales escalares (`core_setting`: guarda y lee; el servicio que cambia un parámetro y lo audita vive en la app dueña de su significado, §Dónde viven los catálogos) | `apps/core` | — | backend-developer (modelos abstractos y `core_setting`: database-engineer) |
 | audit | Registro de auditoría append-only: servicio de escritura (Fase 3) y consulta (Fase 7) | `apps/audit` | core | backend-developer / database-engineer |
 | users | Usuarios, roles (grupos de Django), permisos, autenticación, sesión, `/me` | `apps/users` | core, audit | backend-developer / database-engineer |
 | alerts | Motor de alertas genérico: registro de reglas, evaluación, deduplicación, ciclo de vida, configuración por tipo y umbrales. No conoce los dominios | `apps/alerts` | core, audit, users | backend-developer / database-engineer |
@@ -108,17 +116,21 @@ Prefijo de tabla = nombre de la app (`<app>_<entidad>`, `.claude/rules/stack/dat
 | *App `catalogs` central* (versión del 2026-11-16) | Cambia por los motivos de todos los dominios (rompe la responsabilidad única). Varios catálogos gobiernan lógica (`is_motorized` del tipo de unidad, nivel del tipo de documento) y otras tablas los protegen con FK compuestas: su significado es del dominio. Las tablas que cruzan dos catálogos (tipo de unidad × categoría de licencia) obligarían a `catalogs` a conocer ambos dominios |
 | **Cada catálogo en su app de dominio** (elegida) | La pantalla de configuración de catálogos llama a varios recursos de la API (la agrupa el módulo de frontend `catalogs`). El bloque común de catálogo (código, nombre, activo, orden) se escribe una vez como modelo abstracto de `core` (DRY) |
 
-| Catálogo | App | Tablas de TASK-004 |
+| Catálogo | App | Tablas (detalle en `docs/database/`, TASK-004) |
 |---|---|---|
 | Tipos de unidad (motorizado o remolcado), configuraciones MTOP, reglas de enganche entre tipos, marcas, modelos | `vehicles` | `vehicles_unit_type`, `vehicles_axle_configuration`, `vehicles_unit_type_coupling_rule`, `vehicles_*` |
 | Categorías de licencia ANT | `drivers` | `drivers_license_category` |
-| Correspondencia tipo de unidad y peso → categorías permitidas | `assignments` | `assignments_license_category_rule` (en TASK-004, `drivers_license_category_rule`) |
+| Correspondencia tipo de unidad y peso → categorías permitidas | `assignments` | `assignments_license_category_rule` |
 | Tipos de documento y tipos de unidad a los que aplican | `documents` | `documents_document_type`, `documents_document_type_unit_type` |
 | Tipos de mantenimiento, talleres | `maintenance` | `maintenance_*` |
 | Motivos de retiro de llantas, esquemas de posiciones | `tires` | `tires_*` |
 | Plantillas de inspección | `inspections` | `inspections_template` y sus hijas |
-| Configuración por tipo de alerta y umbrales | `alerts` | `alerts_alert_rule`, `alerts_alert_rule_threshold` (en TASK-004, `notifications_alert_rule*`) |
-| Parámetros escalares (puntos iniciales, vigencia de licencia, definición de semana) | `core` | `core_setting` |
+| Configuración por tipo de alerta y umbrales | `alerts` | `alerts_alert_rule`, `alerts_alert_rule_threshold` |
+| Parámetros escalares (puntos iniciales, vigencia de licencia, definición de semana) | almacén en `core`; cada clave la declara y la edita la app dueña de su significado | `core_setting` |
+
+Estos nombres son los de referencia; `docs/database/` (TASK-004) los usa.
+
+**Parámetros de `core_setting`**: `core` solo guarda y lee valores (no puede importar `audit`, que está por encima). Cada app declara sus claves en `AppConfig.ready()` con su tipo y su validación (p. ej. `drivers` los puntos iniciales y la vigencia de la licencia; `inspections` la definición de semana), y su servicio `update_<parámetro>(actor, valor, motivo)` valida, escribe con la función de bajo nivel de `core` y llama a `audit.services.record` en la misma transacción. La pantalla de configuración llama al recurso de cada app. Alternativa descartada: un servicio genérico en `core` con un puerto de auditoría inyectado; añade una indirección para un solo caso y deja la validación lejos del dominio que la entiende.
 
 Por qué la correspondencia de categorías va en `assignments` y no en `drivers`: cruza un dato de `vehicles` (tipo de unidad y peso) con uno de `drivers` (categoría), y su único consumidor es la política de elegibilidad. En `drivers` obligaría a `drivers` a depender de `vehicles`. La app `assignments` se crea con esta tabla en el hito en que se precargue (MILESTONE-05 según TASK-004) y recibe el resto en MILESTONE-06.
 
@@ -159,25 +171,33 @@ flowchart BT
   maintenance -. "si P9" .-> assignments
   incidents -. "si P21 o P54" .-> assignments
   assignments --> reports
+  vehicles --> reports
+  drivers --> reports
+  documents --> reports
   maintenance --> reports
   tires --> reports
-  documents --> reports
+  inspections --> reports
+  incidents --> reports
   notifications --> reports
 ```
-(La flecha va del módulo inferior al que puede depender de él. Las de trazo discontinuo solo existen si el usuario decide la regla.)
+(Es un grafo de **dependencia permitida**, no de uso: la flecha va del módulo inferior al que puede depender de él. Un módulo puede depender de cualquier módulo del que le llegue un camino de flechas, no solo de los contiguos; dos módulos sin camino entre ellos no pueden depender uno del otro. Las de trazo discontinuo solo existen si el usuario decide la regla. `reports` lee de todos los dominios, por eso se dibujan todas sus flechas.)
 
-1. Un módulo solo importa de módulos de nivel inferior, y solo sus `services`, `selectors`, `events` y la API pública de `alerts`/`core`. Nunca importa `models` de otra app para consultar; las FK usan la referencia `"app.Model"`. **Las FK siguen la misma dirección que las importaciones**: una tabla solo apunta a tablas de su app o de apps inferiores (§Vínculos entre módulos).
-2. Los módulos del mismo nivel (`documents`, `drivers`, `maintenance`, `tires`, `inspections`, `incidents`) son independientes entre sí. Si el usuario decide vincular defectos de inspección o novedades con mantenimiento (P36), la dirección se fija en un ADR.
+1. Un módulo solo importa de módulos inferiores según el grafo, y solo sus `services`, `selectors`, `events` y la API pública de `alerts`/`core`. Nunca importa `models` de otra app para consultar; las FK usan la referencia `"app.Model"`. **Las FK siguen la misma dirección que las importaciones**: una tabla solo apunta a tablas de su app o de apps inferiores (§Vínculos entre módulos), con la única excepción de la regla 5.
+2. Los módulos sin camino entre ellos son independientes entre sí: `documents`, `maintenance`, `tires`, `inspections` e `incidents` (todos sobre `vehicles`) no dependen unos de otros, y `drivers` no depende de `vehicles` ni de ninguno de ellos. Si el usuario decide vincular defectos de inspección o novedades con mantenimiento (P36), la dirección se fija en un ADR.
 3. `alerts` es un motor genérico: no conoce los dominios. Cada módulo registra sus reglas de alerta en `alerts` y le pide evaluar (llamada hacia abajo). Así se añade un tipo de alerta sin editar el motor.
 4. Los eventos de dominio de un módulo solo los consumen el propio módulo o módulos superiores. Lo que un módulo superior necesita que ocurra en uno inferior lo hace llamando a su servicio (p. ej. `assignments` llama a `vehicles.services.record_odometer_reading` al recibir un vehículo).
-5. `audit` está debajo de `users`: guarda al actor con una FK a `AUTH_USER_MODEL` (referencia por configuración, sin importar `users`).
+5. **Excepción única y cerrada a la dirección de las FK: el actor.** `audit` está debajo de `users` (porque `users` audita inicios de sesión y cambios de roles) y los modelos abstractos de `core` llevan `created_by` y `voided_by`; todos necesitan señalar a un usuario. Por eso **cualquier app puede tener columnas de actor** (`actor_id`, `created_by`, `voided_by`, `authorized_by`…) con FK al modelo de usuario mediante `settings.AUTH_USER_MODEL` y `on_delete=PROTECT`, sin importar `users` ni leer sus tablas (los módulos superiores a `users` leen los datos del usuario por sus selectores; `core` y `audit` no los leen). Ninguna otra FK puede apuntar hacia arriba. Alternativas descartadas:
+   - *Poner `audit` encima de `users`*: `users` no podría auditar sus propias operaciones críticas sin invertir la llamada con eventos, y la auditoría dejaría de estar en la misma transacción.
+   - *Guardar el actor sin FK (entero suelto)*: se pierde la integridad referencial del dato más importante de la trazabilidad, a cambio solo de una regla más pura.
+   - *Llevar el modelo de usuario a `core`*: mezcla autenticación y roles en el núcleo técnico, que debe quedar sin negocio.
+   - En la auditoría el actor es `actor_id` **anulable** más `actor_username` (texto), con `CHECK`: si `actor_id` es nulo, `actor_username` empieza por `system:` (`system:<tarea>` para los procesos automáticos); si no, guarda el nombre de usuario en el momento del hecho. Así cabe `system:<tarea>` sin un usuario ficticio, y el registro sigue siendo legible aunque el usuario cambie de nombre.
 6. `reports` está arriba del todo y nadie depende de él.
 7. Frontend: un módulo importa de otro solo por su `index.ts`; `components/`, `hooks/`, `services/` y `utils/` no importan de `modules/`.
 
-Se hace cumplir con `import-linter` (backend) y `no-restricted-imports` de ESLint (frontend), dentro del comando `lint`. La dirección de las FK la revisa software-architect en cada tarea de modelo de datos y la comprueba una prueba que recorre `_meta` de los modelos con el mismo orden de capas que `import-linter`.
+Se hace cumplir con `import-linter` (backend) y `no-restricted-imports` de ESLint (frontend), dentro del comando `lint`. La dirección de las FK la revisa software-architect en cada tarea de modelo de datos y la comprueba una prueba que recorre `_meta` de los modelos con el mismo orden de capas que `import-linter`; la prueba admite como único destino hacia arriba `settings.AUTH_USER_MODEL` (regla 5) y falla con cualquier otro.
 
 ### Vínculos entre módulos
-**Principio**: la tabla genérica vive en el módulo inferior y el vínculo con el registro de dominio vive en el módulo de ese dominio. Ningún módulo inferior guarda una FK hacia uno superior ni hacia uno del mismo nivel.
+**Principio**: la tabla genérica vive en el módulo inferior y el vínculo con el registro de dominio vive en el módulo de ese dominio. Ningún módulo inferior guarda una FK hacia uno superior ni hacia uno sin camino en el grafo (salvo las columnas de actor de la regla 5).
 
 | Caso | Tabla genérica (módulo inferior) | Vínculo (módulo del dominio) |
 |---|---|---|
@@ -207,7 +227,7 @@ Se hace cumplir con `import-linter` (backend) y `no-restricted-imports` de ESLin
 | Bandeja de salida (outbox) de notificaciones | `apps/notifications` | Envío idempotente y reintentable, separado de la transacción de negocio |
 | Auditoría explícita en la misma transacción | servicios de operaciones críticas | Valores anteriores y nuevos, actor, IP (§12) |
 | Anulación lógica | entidades históricas | No borrar historial (§12) |
-| Creación idempotente con UUID del cliente | inspecciones y sus fotos | Un reenvío tras un fallo de red no duplica la inspección (no es un modo sin conexión, DU-9) |
+| Creación idempotente con UUID del cliente | inspecciones y sus fotos | Un reenvío tras un fallo de red no duplica la inspección (no es un modo sin conexión, DU-9). El registro existente solo se devuelve a quien lo creó; con el UUID de otro actor, `Conflict` sin datos. El UUID del cliente nunca es el `storage_key` (`database.md` §1) |
 | RBAC denegado por defecto + permiso por vista + alcance por recurso | `apps/*/api` | Permisos verificados en el backend (§11) |
 | Política de elegibilidad compuesta | `apps/assignments/domain` | Las reglas de seguridad de asignación (§Decisiones abiertas) se añaden como comprobaciones sin reestructurar |
 | Errores tipados + manejador central | `apps/core/errors`, `EXCEPTION_HANDLER` | Manejo centralizado de errores (§13) sin filtrar detalles |
@@ -215,7 +235,7 @@ Se hace cumplir con `import-linter` (backend) y `no-restricted-imports` de ESLin
 | Configuración por entorno | `config/settings`, `.env` | Secretos fuera del código; misma imagen en todos los entornos |
 
 ### Política de elegibilidad de la asignación
-Cada comprobación es una función pura en `assignments/domain` que se activa solo cuando el usuario decide la regla; mientras no la decida, ni se rechaza ni se permite por defecto en silencio (la operación correspondiente no se habilita o la regla queda marcada como pendiente). Se ejecutan en el servicio con `select_for_update` sobre la unidad y el conductor, no en disparadores (`database.md` §1).
+Cada comprobación es una función pura en `assignments/domain` que se activa solo cuando el usuario decide la regla; mientras no la decida, ni se rechaza ni se permite por defecto en silencio. **Qué hace el sistema mientras una comprobación está sin decidir lo decide también el usuario**, por comprobación: (a) la operación de asignación no se habilita en producción hasta que la regla esté decidida, o (b) la asignación se permite y la comprobación aparece al autorizador como "pendiente de decisión", sin aplicarse. La arquitectura admite las dos con la misma política compuesta; ninguna se elige aquí (es una regla de seguridad operativa, RT-01). Se ejecutan en el servicio con `select_for_update` sobre la unidad y el conductor, no en disparadores (`database.md` §1).
 
 | Comprobación | Estado |
 |---|---|
@@ -337,7 +357,8 @@ sequenceDiagram
 ### Cómo se evita duplicar alertas
 - **Clave de deduplicación** determinista que identifica *la condición concreta*, no el momento en que se detectó:
   `<tipo>:<tipo_sujeto>:<id_sujeto>:<referencia_de_la_causa>`
-  Ejemplos: `maintenance.due:vehicle:42:plan:7:cycle:150000` (ciclo del plan que vence a los 150 000 km) · `tire.wear:tire:88:mount:301` (llanta 88 en su montaje 301) · `driver.license_expiring:driver:5:license:12` (licencia 12) · `document.expiring:company:1:document:31` (documento de empresa 31) · `inspection.critical_defect:vehicle:42:inspection:900:item:15`.
+  **Sujeto "empresa"**: no es una entidad ni tiene tabla. El sistema gestiona una sola empresa, así que `company` es un tipo de sujeto fijo (`subject_type = COMPANY`) sin identificador: su clave omite `<id_sujeto>` y el vínculo con el documento lo da `documents_alert_link` sin unidad. Si algún día hubiera varias empresas, el cambio exige un ADR.
+  Ejemplos: `maintenance.due:vehicle:42:plan:7:cycle:150000` (ciclo del plan que vence a los 150 000 km) · `tire.wear:tire:88:mount:301` (llanta 88 en su montaje 301) · `driver.license_expiring:driver:5:license:12` (licencia 12) · `document.expiring:company:document:31` (documento de empresa 31) · `inspection.critical_defect:vehicle:42:inspection:900:item:15`.
 - **Una sola alerta abierta por clave**: índice único parcial sobre `dedup_key` para los estados abiertos. Lo garantiza la base aunque coincidan una evaluación por evento y una periódica; el servicio hace "crear o actualizar" y trata el conflicto de unicidad como "ya existe".
 - **Cruzar un umbral mayor no crea otra alerta**: la alerta existente sube de prioridad (escalamiento) y guarda el historial de niveles; esto sí genera una notificación nueva. **Propuesta** que el usuario debe validar con P23.
 - **Las notificaciones también se deduplican**: clave `<id_alerta>:<secuencia_de_cambio>:<destinatario>:<canal>` única en la bandeja de salida; un reintento nunca envía dos veces el mismo aviso.
@@ -357,7 +378,7 @@ stateDiagram-v2
 ```
 - Cada transición registra actor, fecha y motivo, y queda en la auditoría. La fecha de resolución y el responsable son campos de la alerta (§9).
 - **Política de resolución por tipo** (configuración): automática cuando la condición desaparece (p. ej. mantenimiento realizado) o solo manual. **No se asume ninguna**: el motor admite ambas y el usuario decide por tipo (P23).
-- **Recurrencia**: si una alerta se cerró y la condición sigue presente en la siguiente evaluación, el motor puede reabrirla o crear una nueva con la misma clave. Para condiciones de seguridad (defecto crítico, licencia vencida) esto es una regla de seguridad operativa y la decide el usuario (P10, P23). **Propuesta**: las alertas de defecto crítico solo se cierran con la liberación autorizada del vehículo.
+- **Recurrencia**: si una alerta se cerró y la condición sigue presente en la siguiente evaluación, el motor puede reabrirla o crear una nueva con la misma clave. Para condiciones de seguridad (defecto crítico, licencia vencida) esto es una regla de seguridad operativa y la decide el usuario (P10, P23). **Propuesta**, sin decidir: las alertas de defecto crítico solo se cierran con la liberación autorizada del vehículo. Sigue siendo una propuesta hasta que el usuario responda P10 y P23, y no se traslada a las reglas de stack ni a las pruebas como regla aprobada.
 - **Responsable**: por defecto el rol que fije la configuración del tipo; asignable a una persona **(pendiente P23)**.
 
 ### Configuración de umbrales e intervalos
@@ -376,17 +397,17 @@ stateDiagram-v2
 
 ## Auditoría, anulación lógica, RBAC y respaldo
 ### Auditoría (§12; infraestructura mínima en la Fase 3 por C1)
-- **Qué se guarda** por operación: actor (usuario o `system:<tarea>` para procesos automáticos), fecha y hora (`timestamptz`), tipo de operación, registro afectado (tabla e id), valores anteriores y nuevos (`jsonb`, solo los campos cambiados), IP cuando esté disponible, `request_id` y motivo cuando la operación lo exige (corrección de kilometraje, anulación, modificación de inspección finalizada).
+- **Qué se guarda** por operación: actor (`actor_id` anulable con FK al usuario y `actor_username`, que guarda el nombre de usuario o `system:<tarea>` para procesos automáticos; §Reglas de dependencia, regla 5), fecha y hora (`timestamptz`), tipo de operación, registro afectado (tabla e id), valores anteriores y nuevos (`jsonb`, solo los campos cambiados), IP cuando esté disponible, `request_id` y motivo cuando la operación lo exige (corrección de kilometraje, anulación, modificación de inspección finalizada).
 - **Cómo**: `apps.audit.services.record(...)` se llama desde el servicio de la operación crítica **dentro de la misma transacción**: o se guardan el cambio y su auditoría, o ninguno. Un middleware coloca usuario, IP y `request_id` en el contexto de la petición (variable de contexto); las tareas Celery reciben el `request_id` de origen.
-- **IP**: la que ve nginx, transmitida en `X-Forwarded-For` (nginx sobrescribe la cabecera; Django solo confía en el proxy configurado). Si no hay IP fiable, se guarda vacía (la especificación dice "cuando esté disponible").
-- **Inmutable**: disparador que rechaza `UPDATE`/`DELETE` en la tabla de auditoría y rol de aplicación con solo `INSERT`/`SELECT` sobre ella.
-- **Datos sensibles**: nunca se guardan contraseñas, hashes ni tokens; los datos personales de conductores sí pueden aparecer en valores anteriores/nuevos, por eso la consulta de auditoría es solo del Administrador del sistema y la retención la fija el usuario (P26, Ley Orgánica de Protección de Datos Personales).
+- **IP**: la que ve nginx. nginx **sobrescribe** `X-Forwarded-For` con `$remote_addr` (y fija `X-Forwarded-Proto`), y Django lee ese único valor; nunca una lista enviada por el cliente (`infra.md` §3, `backend.md` §1). Si no hay IP fiable, se guarda vacía (la especificación dice "cuando esté disponible"). Si P25 pone un proxy corporativo delante, la lista de proxies de confianza se fija con esa decisión.
+- **Inmutable**: disparadores que rechazan `UPDATE`, `DELETE` y `TRUNCATE`, y privilegios mínimos del rol de ejecución; el detalle es de `database.md` §1 (tipo 2 de la lista cerrada y Roles).
+- **Datos sensibles**: nunca se guardan contraseñas, hashes ni tokens; los datos personales de conductores sí pueden aparecer en valores anteriores/nuevos, por eso la consulta de auditoría es solo del Administrador del sistema y la retención la fija el usuario (P26, Ley Orgánica de Protección de Datos Personales; ver §Tensiones con la protección de datos).
 - **Qué operaciones son críticas**: las decide el usuario (P26, requerida antes de la Fase 3). Como mínimo técnico: inicio y cierre de sesión y fallos de autenticación, cambios de usuarios, roles y permisos, configuración de alertas y catálogos, corrección de kilometraje, registro, anulación y corrección de enganches, anulaciones, modificación de inspecciones finalizadas y liberaciones de vehículos.
 - Las pruebas de cada operación crítica verifican su registro (`testing.md`).
 
 ### Anulación lógica (§12)
 - Mantenimientos, inspecciones, asignaciones, registros de kilometraje, enganches y las demás entidades históricas que fije `docs/database/` no se borran: se **anulan** con un servicio `void_<entidad>(actor, motivo)` que marca `voided_at`, `voided_by`, `void_reason` y audita.
-- En la base: disparador que rechaza `DELETE` en esas tablas y FK con `PROTECT`. En la API: no hay `DELETE` para ellas; el contrato expone una acción de anulación.
+- En la base: disparadores que rechazan `DELETE` y `TRUNCATE` en esas tablas, rol de ejecución sin esos privilegios (`database.md` §1) y FK con `PROTECT`. En la API: no hay `DELETE` para ellas; el contrato expone una acción de anulación.
 - El gestor por defecto devuelve todas las filas; las consultas filtran explícitamente las anuladas (`.active()`) en los selectores, y el historial puede mostrarlas marcadas. Un registro anulado no cuenta para cálculos (kilometraje actual y derivado, vida útil, costos), lo que se prueba.
 - Las correcciones (kilometraje, inspección finalizada) se registran como un registro nuevo vinculado al anterior, con autorización y auditoría, no como edición del original.
 
@@ -396,7 +417,8 @@ stateDiagram-v2
 - **Por recurso**: los selectores acotan los querysets al alcance del usuario (el conductor ve sus asignaciones, inspecciones y novedades); los objetos fuera de alcance responden como el contrato indique, sin revelar su existencia.
 - **Separación de funciones** donde la especificación la sugiere (quien autoriza una asignación o una liberación): pendiente P20.
 - La SPA recibe los permisos en `/me` solo para mostrar u ocultar opciones.
-- **Autenticación**: sesión de Django (cookie `HttpOnly`, `SameSite=Lax`, `Secure` con TLS), CSRF, contraseñas con Argon2, límite de intentos de inicio de sesión, caducidad por inactividad y absoluta configurables. Directorio corporativo, OIDC o segundo factor: **pendiente P25**; entran como backends de autenticación adicionales sin cambiar la SPA ni la API.
+- **Autenticación**: sesión de Django (cookie `HttpOnly`, `SameSite=Lax`, `Secure` con TLS), CSRF (exigido de forma explícita también en la vista de inicio de sesión), contraseñas con Argon2, límite de intentos de inicio de sesión con contadores en una caché compartida entre procesos (Redis, base lógica y usuario ACL propios; sin dependencia nueva), caducidad por inactividad y absoluta configurables (la absoluta, con un middleware de `users`). Mecanismos concretos en `backend.md` §1.
+- **Cabeceras de seguridad**: CSP (como mínimo `default-src 'self'; frame-ancestors 'none'; object-src 'none'`), `nosniff`, `Referrer-Policy`, `Permissions-Policy` y HSTS, fijadas una sola vez por respuesta: nginx en la SPA y los archivos, Django en la API (`infra.md` §3, `backend.md` §1). Directorio corporativo, OIDC o segundo factor: **pendiente P25**; entran como backends de autenticación adicionales sin cambiar la SPA ni la API.
 
 ### Respaldo y restauración (§2, Fase 8)
 - **Qué**: un par coherente con la misma marca de tiempo: volcado de PostgreSQL (`pg_dump -Fc`) y archivo del volumen `media` (adjuntos y fotos). Los secretos (`.env`) no van en el paquete de respaldo; los custodia la empresa aparte.
@@ -404,6 +426,18 @@ stateDiagram-v2
 - **Restauración**: `infra/backup/restore.sh` sobre una base vacía (operación destructiva: aprobación del usuario) y restauración de `media`; después `migrate --check`, consultas de integridad (`src/database/scripts/`) y comprobación de que los adjuntos referenciados en las tablas de adjuntos de cada módulo existen y su `sha256` coincide.
 - **Prueba de restauración**: `infra/backup/verify.sh` restaura en un proyecto Compose aislado y verifica; es criterio de salida de la Fase 8 y se repite periódicamente.
 - **Frecuencia, retención, RPO y RTO**: **pendiente P28**. Retención de archivos: P59. Si el RPO exigido es menor de 24 h, se añade archivado continuo de WAL (recuperación a un punto en el tiempo) con un ADR.
+- **Cifrado de los respaldos**: el script admite cifrar el paquete; si se cifra por defecto y quién custodia la clave es una pregunta para el usuario (§Tensiones con la protección de datos).
+
+### Tensiones con la protección de datos (para decidir por el usuario)
+Estas tensiones se registran aquí; **no se deciden** en la arquitectura. Ninguna regla de stack ni prueba asume una respuesta.
+| Tensión | Qué choca | Qué admite la arquitectura | Pregunta |
+|---|---|---|---|
+| Derecho de supresión frente a anulación lógica | La LOPDP de Ecuador reconoce al titular el derecho a pedir la eliminación de sus datos; la especificación (§12) prohíbe borrar historial y la base rechaza `DELETE` y `TRUNCATE` en las tablas protegidas | Una vía de **anonimización** auditada (sustituir los datos personales de un conductor por un seudónimo, conservando los registros y sus cifras) cabe como servicio propio sin cambiar el esquema de forma destructiva. No se implementa hasta que el usuario decida | ¿Se ofrece anonimización, con qué plazo de conservación previo y quién la autoriza? (P26) |
+| Auditoría inmutable frente a supresión | Los valores anteriores y nuevos de la auditoría pueden contener datos personales y la tabla es solo de inserción | Retención por antigüedad o anonimización de los `jsonb` con un procedimiento excepcional (fuera del rol de ejecución, con su propia auditoría). Ninguna se fija aquí | ¿Cuánto se conserva la auditoría y si se anonimiza al vencer? (P26) |
+| Fotos y adjuntos | Pueden contener datos personales y ubicación (EXIF) | Recodificar conservando o quitando EXIF, con retención configurable | ¿Se quitan los metadatos y cuánto se conservan los archivos? (P12, P59) |
+| Copias fuera del servidor | Una copia sin cifrar fuera del servidor expone todos los datos personales | El script de respaldo admite cifrar; el valor por defecto no se fija aquí | ¿Se cifran por defecto las copias fuera del servidor y quién custodia la clave? (P28) |
+
+technical-lead registra estas preguntas junto con P26, P28 y P59 si aún no están en `project-management/tasks/TASK-002.md` §7.
 
 ## Decisiones abiertas que condicionan la arquitectura
 Ninguna se supone resuelta; la arquitectura admite cualquiera de las respuestas.
@@ -435,12 +469,12 @@ Los objetivos marcados como **propuesta** se confirman con el usuario (P2, P28, 
 | Disponibilidad | Propuesta: disponible en el horario operativo de la planta; reinicio automático de contenedores; sin alta disponibilidad multi-servidor (no pedida). Al requerir conexión toda operación (DU-9), una caída del servidor detiene inspecciones y entregas: entra en el plan de operación de la Fase 8 |
 | Respaldo | RPO y RTO pendientes (P28); restauración probada antes del release |
 | Integridad | Toda invariante estructural expresable en SQL como restricción; operaciones de escritura en transacción; cero borrados físicos de historial; una escritura no confirmada por el servidor no se da por guardada |
-| Seguridad | OWASP ASVS 4.0 nivel 2 en autenticación, sesión, control de acceso, validación y archivos; `security_scan` sin hallazgos altos |
-| Privacidad | Datos personales mínimos (incluidos puntos de licencia), no en logs, acceso restringido; ningún dato de negocio persistido en el navegador; conforme a la LOPDP de Ecuador (a confirmar por el usuario) |
+| Seguridad | OWASP ASVS 4.0 nivel 2 en autenticación, sesión, control de acceso, validación, archivos y cabeceras HTTP (V14.4); `security_scan` sin hallazgos altos |
+| Privacidad | Datos personales mínimos (incluidos puntos de licencia), no en logs, acceso restringido; ningún dato de negocio persistido en el navegador; conforme a la LOPDP de Ecuador (a confirmar por el usuario, con las tensiones de §Tensiones con la protección de datos) |
 | Accesibilidad | WCAG 2.2 AA en las pantallas del producto; si P58 incluye tableta, objetivos táctiles de 44 × 44 px en inspección, entrega y devolución |
 | Compatibilidad | Propuesta (P28, P58): dos últimas versiones de Chrome, Edge y Firefox en escritorio y, si P58 incluye tableta, el navegador que fije P58 en ella. Teléfonos excluidos (DU-9) |
 | Mantenibilidad | Cobertura ≥ 80 % en `domain` y `services`; `lint` sin errores; grafo de dependencias verificado por `import-linter` y dirección de las FK por prueba |
-| Observabilidad | Logs JSON a stdout con `request_id`; endpoints de salud (vida y disponibilidad de BD y broker); rotación de logs de Docker |
+| Observabilidad | Logs JSON a stdout con `request_id`; endpoints de salud (vida y disponibilidad de BD y broker), sin sesión y sin exponer versiones ni detalles internos; rotación de logs de Docker |
 | Localización | Español; `America/Guayaquil`; USD; formatos `es-EC` |
 
 ## Riesgos técnicos y operativos
@@ -453,11 +487,11 @@ Probabilidad e impacto: Alta / Media / Baja.
 | RT-04 | Doble asignación activa de un camión por condición de carrera | Media | Alto | Índice único parcial o restricción de exclusión en BD + bloqueo en el servicio; prueba de concurrencia con dos transacciones reales |
 | RT-05 | Pérdida de datos o fotos por respaldo incompleto o no probado | Media | Alto | Par coherente BD + `media`, sumas de verificación, copia fuera del servidor (P28), prueba de restauración periódica |
 | RT-06 | Exposición de datos personales de conductores o de adjuntos | Media | Alto | `media` protegido por permiso, RBAC por recurso, sin datos personales en logs, auditoría restringida, revisión R3 de security-engineer |
-| RT-07 | Fuga de secretos (`.env`, credenciales SMTP) al repositorio o a imágenes | Baja | Alto | `.env` no versionado y bloqueado a agentes, `gitleaks` en `security_scan`, secretos solo por entorno |
+| RT-07 | Fuga de secretos (`.env`, credenciales SMTP, credencial del rol propietario) al repositorio, a imágenes o a contenedores que no la necesitan | Baja | Alto | `.env` no versionado y bloqueado a agentes; `gitleaks` sobre el árbol y el historial de la rama en `security_scan`; secretos solo por entorno; credencial del propietario de la base solo en el servicio `migrate` |
 | RT-08 | Cortes de red en la planta durante una inspección o una entrega: el usuario cree que guardó algo que el servidor no confirmó (DU-9) | Media | Medio | La interfaz solo da por guardado lo que el servidor confirma y lo indica; el formulario conserva lo escrito en memoria para reintentar; envío idempotente con UUID del cliente para que el reintento no duplique; inspección en borrador guardada en el servidor (RF-INS-05) |
 | RT-09 | Fotos grandes (cámara de tableta o archivos) que saturan disco o red | Media | Medio | Límite de tamaño en nginx y backend, redimensionado y miniaturas, retención configurable (P12, P59, P28), alerta de espacio en disco en operación |
 | RT-10 | Sin TLS en la red interna (P25): cookies de sesión interceptables | Media | Alto | Producción con TLS por defecto; servir sin TLS exige decisión explícita y queda registrada |
-| RT-11 | Django 6.1 sin soporte en diciembre de 2027; dependencias que tarden en soportar 6.x (p. ej. extensiones de DRF) | Media | Medio | Tarea planificada de migración a Django 6.2 LTS (abril de 2027); pocas dependencias de producción; `pip-audit` |
+| RT-11 | Django 6.1 sin soporte desde 2027-12; dependencias que tarden en soportar 6.x (p. ej. extensiones de DRF) | Media | Medio | Tarea planificada de migración a Django 6.2 LTS (prevista para 2027-04); pocas dependencias de producción; `pip-audit` |
 | RT-12 | Diferencias entre desarrollo en Windows y servidor Linux (fin de línea, montajes lentos, recarga en caliente) | Alta | Bajo | Todo corre en contenedores Linux; `.gitattributes` con LF; `node_modules` en volumen; sondeo de archivos en Vite si hace falta |
 | RT-13 | Servidor de destino desconocido (P28): recursos insuficientes o sin Docker | Media | Alto | Requisitos mínimos documentados en la Fase 2; Compose portable; prueba de despliegue en la Fase 8 |
 | RT-14 | Licencia de Redis 8 (RSALv2 / SSPLv1 / AGPLv3) no aceptable para la empresa | Baja | Medio | Uso interno sin modificar ni ofrecer como servicio; alternativa compatible Valkey (BSD) sin cambiar código (ADR-001) |
