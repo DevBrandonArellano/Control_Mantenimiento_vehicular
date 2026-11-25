@@ -119,7 +119,7 @@ Guarda las lecturas del instrumento de la unidad: odómetro de las motorizadas y
 - Índices:
   - `vehicles_odometer_reading_vehicle_recent_idx` `(vehicle_id, recorded_at DESC, id DESC) WHERE voided_at IS NULL`: historial de kilometraje de la ficha del vehículo, obtención de la última lectura válida y kilometraje del cabezal en un instante pasado (selector de [`12-coupling.md`](12-coupling.md)). Sustituye al índice simple de la FK.
 - Relación con otros registros: la asignación, la inspección, el mantenimiento y el enganche o desenganche que generan una lectura guardan su `odometer_reading_id` (FK única y nula). Así cada lectura sabe de dónde viene sin un arco de FK en esta tabla y sin FK hacia módulos superiores.
-- Una corrección a la baja del cabezal no puede dejar su kilometraje por debajo del registrado al enganchar un remolcado que sigue enganchado: lo impide el servicio, con la fila del cabezal bloqueada, porque haría negativo el tramo derivado (ver [`../integrity.md`](../integrity.md) § 13).
+- Una corrección a la baja del cabezal no puede dejar un tramo de enganche abierto con kilómetros negativos: el servicio, con la fila del cabezal bloqueada, rechaza la corrección o exige corregir antes el enganche; cuál de las dos es **P57** (E3) (ver [`../integrity.md`](../integrity.md) § 13).
 - **Pendiente (P5)**: qué es "último valor confirmado" (último por fecha de observación o por fecha de registro), cómo se tratan las lecturas con fecha anterior a la última (por ejemplo un mantenimiento registrado con retraso) y quién autoriza una corrección. Ver [`../open-questions.md`](../open-questions.md).
 
 ## `vehicles_vehicle_status_change`
