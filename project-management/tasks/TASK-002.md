@@ -1490,7 +1490,7 @@ Precondición común a todos los casos: el usuario está autenticado (RF-USR-01)
       - Resto de datos obligatorios de `§3` y qué otros datos no aplican a las remolcadas, como el combustible (C26). Recomiendo que el combustible no aplique a las remolcadas.
       - Ámbito de la unicidad: la placa no se reutiliza (DU-23), pero ¿el código interno de una unidad dada de baja se puede reutilizar, y el motor de una unidad dada de baja se puede montar en otra? Recomiendo que el código no se reutilice, como la placa, y que la unicidad del motor solo cuente entre unidades no dadas de baja.
       - Nuevas el 2026-11-25 (hallazgo de la tercera revisión de test-analyst):
-        - **Fechas de la baja** [SO] · **RESPONDIDA en parte** por DU-37 (`CHANGE:respuestas-lote6-fase3`, 2026-11-25): la fecha no puede ser futura ni anterior a la adquisición (RF-VEH-11, RN-51). Sigue abierto, con la recomendación de abajo, si puede ser anterior a la última lectura, asignación o enganche de la unidad. Texto original: ¿se admite una fecha de baja futura, o anterior a la fecha de adquisición o a la última lectura o asignación de la unidad? Recomiendo rechazar la fecha futura y la anterior a la adquisición o al último hecho registrado de la unidad; lo decide el usuario.
+        - **Fechas de la baja** [SO] · **RESPONDIDA en parte** por DU-37 (`CHANGE:respuestas-lote6-fase3`, 2026-11-25): la fecha no puede ser futura ni anterior a la adquisición (RF-VEH-11, RN-51). Sigue abierto, con la recomendación del texto original, si puede ser anterior a la última lectura, asignación o enganche de la unidad. Texto original: ¿se admite una fecha de baja futura, o anterior a la fecha de adquisición o a la última lectura o asignación de la unidad? Recomiendo rechazar la fecha futura y la anterior a la adquisición o al último hecho registrado de la unidad; lo decide el usuario.
         - ~~**Baja de una unidad en uso** [SO]~~: **RESPONDIDA** por DU-37 (`CHANGE:respuestas-lote6-fase3`, 2026-11-25), como se recomendaba: se rechaza la baja con una asignación activa o un enganche abierto, que hay que cerrar antes (RF-VEH-11, RN-51, UC-ADF-13). Texto original: ¿se puede dar de baja una unidad con una asignación activa o con un enganche abierto? Recomiendo rechazar la baja hasta cerrar la asignación y registrar el desenganche, porque con DU-26 una remolcada dada de baja y aún enganchada sigue sumando kilometraje derivado; lo decide el usuario.
         - **Cambio de motorizado a remolcado de un tipo en uso** [SO] (RF-VEH-13) · sigue abierta: ¿puede el ADS cambiar si un tipo de unidad es motorizado o remolcado cuando ya tiene unidades registradas? Cambiaría cómo obtienen el kilometraje (lecturas propias o derivado), si aplica el motor y, desde DU-39, si pueden tener horómetro. Recomiendo rechazarlo en un tipo con unidades, de modo que haya que crear un tipo nuevo; lo decide el usuario.
         - Hasta la respuesta, lo que sigue abierto (fecha anterior al último hecho registrado y cambio de tipo en uso) no se implementa como rechazo ni como permiso por defecto.
@@ -1830,7 +1830,7 @@ Añadida en la segunda revisión del 2026-11-24. Comprobada contra la tabla de s
 
 | DB-n | Pregunta de esta sección | Cómo quedó incorporada |
 |---|---|---|
-| DB-1 | P35 | Baja definitiva de la unidad (ya estaba). **Respondida** por DU-23: baja lógica con motivo y fecha |
+| DB-1 | P35 | Baja definitiva de la unidad (ya estaba). **Respondida** por DU-23: baja lógica con motivo y fecha. DU-37 añade las fechas admitidas y el rechazo con asignación activa o enganche abierto (RN-51) |
 | DB-2 | P35 | Unidad de la capacidad de carga y del peso (ya estaba). **Respondida** por DU-23: kg |
 | DB-3 | P12 | IVA desglosado (ya estaba) |
 | DB-4 | P13 | Subpregunta nueva: esquema por modelo o por unidad |
@@ -1855,6 +1855,8 @@ Ninguno de estos supuestos afecta a la seguridad operativa. Las reglas [SO] abie
 Revisión del 2026-11-25 (DU-11 a DU-19): ningún supuesto queda superado del todo. SUP-03 queda superado en parte (DU-16). SUP-01, SUP-06 y SUP-09 siguen vigentes, porque P35, P2 y P28 siguen abiertas en lo que les toca. No se añade ningún supuesto nuevo. Lo que DU-12 deja sin definir (datos por tipo, plantillas, posiciones de llanta, descripciones de A y B) queda como subpreguntas de P35, P18, P13 y P7.
 
 Revisión del 2026-11-25, segunda tanda (DU-20 a DU-33): SUP-01 queda **superado** por DU-23 (RF-VEH-12 ya no es supuesto). SUP-03 sigue vigente en lo que no decide DU-28 (un rol por usuario no reparte las funciones sin dueño). SUP-06 sigue vigente (P2 sin volumen). No se añade ningún supuesto: lo nuevo que abren las respuestas queda como subpreguntas de P6, P7, P24, P30, P33, P35, P48, P52 y P55.
+
+Revisión del 2026-11-25, lote 6 (DU-36 a DU-39): ningún supuesto queda superado ni se añade ninguno. Lo que siguen sin decidir las respuestas queda como subpreguntas abiertas de P6, P33, P35 y P46, sin supuesto: las de P6, P35 y P46 son [SO], y la de P33 se deja a la respuesta del usuario, como N hasta ahora.
 
 | ID | Supuesto | Pregunta | Dónde se usa |
 |---|---|---|---|

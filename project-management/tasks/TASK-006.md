@@ -104,6 +104,24 @@ Aprobación: `CHANGE:respuestas-lote5-ads-km-cor` (en `APPROVALS.md`). Origen: i
 - `docs/PROJECT.md`: C y E por capacidad de carga, COR que aplica y solo alerta, y excepción del ADS también en la corrección de kilometraje, con la rutina de aprobación.
 - Los criterios de aceptación de TASK-002 no se tocaron.
 
+### Cuarta pasada: lote 6 (encargo de technical-lead, transcrito por requirements-analyst, 2026-11-25)
+Aprobación: `CHANGE:respuestas-lote6-fase3` (en `APPROVALS.md`). La tarea sigue VERIFIED; solo se edita el cuerpo de `TASK-002.md` y de esta tarea. Registra como DU-36 en adelante:
+- **P46**: la excepción del ADS solo vale si era ADS tanto al solicitar como al autorizar; un cambio de rol posterior no la habilita. Un ADS-2 que autoriza lo que solicitó ADS-1 hace una autorización ordinaria, no una excepción.
+- **P35**: la fecha de baja no es futura ni anterior a la adquisición; la baja se rechaza si la unidad tiene una asignación activa o un enganche abierto, que hay que cerrar antes. Sigue abierto el cambio de motorizado a remolcado de un tipo que ya tiene unidades.
+- **P33**: N = 15 días, configurable. Siguen abiertas la definición exacta de "kilometraje recorrido en el período" (d) y si una corrección aprobada cuenta como lectura en (c).
+- **P6**: las unidades remolcadas no tienen horómetro; las lecturas de horas de las motorizadas se auditan igual que el kilometraje.
+- Sin tocar los criterios de aceptación, `ROADMAP.md`, `docs/database/`, `.claude/rules/`, `ARCHITECTURE.md` ni los worktrees.
+
+### Registro de la cuarta entrega (requirements-analyst, 2026-11-25)
+- Decisiones registradas en `TASK-002.md` §0: DU-36 (P46; precisa DU-18 y DU-34) · DU-37 (P35; precisa DU-23) · DU-38 (P33; precisa DU-20) · DU-39 (P6; precisa DU-22 y amplía DU-19). Las DU precisadas llevan la nota "Precisada por" (o "Ampliada por").
+- Estado en `TASK-002.md` §7: **RESPONDIDAS** la subpregunta de P46 (cambio de rol), "baja de una unidad en uso" de P35, el valor de N de P33 y las subpreguntas (4) y (5) de P6; **RESPONDIDA en parte** "fechas de la baja" de P35. Tabla 7.0 actualizada (P6, P33, P35 y P46).
+- Requisitos: RF-VEH-08, RF-VEH-11, RF-VEH-13, RF-VEH-17, RF-DSH-01, RF-USR-09 y RF-AUD-02 reescritos o ampliados. Reglas: RN-02 y RN-48 ajustadas; nuevas RN-51 (baja) y RN-52 (horómetro). Casos: UC-ADF-01 (A5), UC-ADF-03 (actor, A3 y nuevos A6, A7 y A8) y nuevo UC-ADF-13 (dar de baja una unidad).
+- Secciones 1.1, 1.9 y 1.10, la lista de reglas [SO] pendientes de la sección 4, la tabla DB-n (DB-1) y la nota de supuestos recogen las DU nuevas.
+- Conflictos: C3 (N fijado), C14 (DU-36) y C24 (DU-37) actualizados; ninguno cambia de estado.
+- Subpreguntas nuevas, abiertas y sin respuesta inventada: P46 (con qué rol del solicitante se comprueba el rol distinto de la corrección de kilometraje si cambió de rol; recomiendo el rol al solicitar) y P33 (si la aprobación de una corrección cuenta como lectura en (c); recomiendo que no). La parte de la fecha de baja anterior al último hecho registrado sigue abierta en P35: la respuesta solo nombra la adquisición.
+- Supuestos: ninguno nuevo ni superado. `docs/PROJECT.md` no se toca en esta pasada: el encargo no lo pide.
+- Los criterios de aceptación de TASK-002 no se tocaron.
+
 ## Criterios de aceptación
 Tercera y cuarta revisión de los criterios de `TASK-002.md` (test-analyst, 2026-11-25), coherentes con DU-11 a DU-35. Ningún criterio cambia de número; los cambiados llevan "(reescrito el 2026-11-25)" o "(ajustado el 2026-11-25 por DU-n)".
 
