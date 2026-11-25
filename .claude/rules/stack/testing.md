@@ -78,5 +78,6 @@ src/frontend/src/**/<Nombre>.test.tsx  # unitarias de frontend (frontend-develop
 | Tablas / columnas (BD) | no aplica | — |
 
 ## 6. Herramientas de análisis estático
-- Linter / formateador: el código de prueba pasa por los mismos linters que el código de producción → comando `lint`. Backend: `ruff` y `mypy` en el contenedor `backend` (incluye `apps/*/tests/`). `tests/`: `ruff check`, `ruff format --check` y `mypy` en el servicio `integration-tests` con `tests/pyproject.toml` (§2). Frontend: ESLint y Prettier.- Seguridad / dependencias: las herramientas de prueba son dependencias de desarrollo y entran en `pip-audit` y `npm audit` → comando `security_scan`.
+- Linter / formateador: el código de prueba pasa por los mismos linters que el código de producción → comando `lint`. Backend: `ruff` y `mypy` en el contenedor `backend` (incluye `apps/*/tests/`). `tests/`: `ruff check`, `ruff format --check` y `mypy` en el servicio `integration-tests` con `tests/pyproject.toml` (§2). Frontend: ESLint y Prettier.
+- Seguridad / dependencias: las herramientas de prueba son dependencias de desarrollo y entran en `pip-audit` y `npm audit` → comando `security_scan`.
 - Cobertura: `pytest-cov` (objetivo 80 % en `domain` y `services` desde la Fase 3) y `vitest --coverage` con el proveedor `@vitest/coverage-v8` (ADR-001) como informe (sin umbral hasta acordarlo).
