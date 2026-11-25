@@ -9,7 +9,7 @@ IN_PROGRESS
 MILESTONE-01
 
 ## Active Task
-TASK-004 (IN_PROGRESS)
+TASK-004 (IN_REVIEW)
 
 ## Last Completed Task
 TASK-001
@@ -24,7 +24,7 @@ Entregar en docs/database/ el modelo entidad-relación (Mermaid) y la propuesta 
 - [x] Fase 1: plan de implementación por fases y hitos del roadmap (TASK-005)
 
 ## In Progress
-- [ ] Fase 1: modelo entidad-relación y propuesta de tablas PostgreSQL (TASK-004 · IN_PROGRESS)
+- [ ] Fase 1: modelo entidad-relación y propuesta de tablas PostgreSQL (TASK-004 · IN_REVIEW)
 
 ## Blocked
 - None
@@ -37,9 +37,9 @@ Entregar en docs/database/ el modelo entidad-relación (Mermaid) y la propuesta 
 _TASK-004_
 - Implementation: PASS
 - Documentation: PASS
-- Review code-reviewer: APROBADO
+- Review code-reviewer: STALE
 - Review documentation-engineer: APROBADO
-- Review software-architect: CAMBIOS
+- Review software-architect: STALE
 
 ## Next Actions
 1. Abrir la sesión dentro de la carpeta del proyecto con `claude --continue`, que conserva la conversación con la especificación del usuario (si se abre una sesión nueva, pedirle que vuelva a pegarla), y confirmar que el modelo de la sesión es Fable 5.2. TASK-ID: ninguno.

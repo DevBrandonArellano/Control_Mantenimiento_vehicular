@@ -176,3 +176,8 @@
 - Detectado: 2026-11-25
 - Origen: TASK-004
 - Resolución: _(pendiente)_
+
+## ISSUE-035 [MINOR] [OPEN] tables/12-coupling.md:47 y 02-vehicles.md:124: los UNIQUE de coupling_reading_id, uncoupling_reading_id y odometer_reading_id son completos, no parciales; en una COUPLING_CORRECTION donde solo fallaban las fechas, el enganche correcto no puede reutilizar la lectura porque el anulado la sigue ocupando; decidir UNIQUE parcial WHERE voided_at IS NULL o exigir siempre una lectura nueva (TASK-004)
+- Detectado: 2026-11-25
+- Origen: TASK-004
+- Resolución: _(pendiente)_
