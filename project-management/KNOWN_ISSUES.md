@@ -106,3 +106,13 @@
 - Detectado: 2026-11-25
 - Origen: TASK-001
 - Resolución: 20b1b9f: agents.backend-developer.deny = [@database] (factory.config.json:63); confirmado por code-reviewer (2026-11-25) (2026-11-25)
+
+## ISSUE-021 [MAJOR] [OPEN] TASK-004: el disparador de kilometraje (tipo 3, integrity.md:66) se diseña SECURITY DEFINER porque fleet_app no tiene UPDATE sobre current_odometer_km, contra database.md:54 (SECURITY INVOKER en todas); decidir (a) sin retirada de UPDATE por columna o (b) excepción DEFINER en la regla de stack (aprobación del usuario) (TASK-004)
+- Detectado: 2026-11-25
+- Origen: TASK-004
+- Resolución: _(pendiente)_
+
+## ISSUE-022 [MINOR] [OPEN] Fase 3: el registro de usuarios debe impedir nombres con el prefijo system:, que audit_log_actor_chk reserva a procesos automáticos (TASK-004 09-audit.md:28) → backend-developer
+- Detectado: 2026-11-25
+- Origen: general
+- Resolución: _(pendiente)_
