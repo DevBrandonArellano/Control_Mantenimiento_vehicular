@@ -9,7 +9,7 @@ IN_PROGRESS
 MILESTONE-01
 
 ## Active Task
-TASK-004 (IN_PROGRESS)
+TASK-004 (IN_REVIEW)
 
 ## Last Completed Task
 TASK-001
@@ -24,22 +24,21 @@ Entregar en docs/database/ el modelo entidad-relación (Mermaid) y la propuesta 
 - [x] Fase 1: plan de implementación por fases y hitos del roadmap (TASK-005)
 
 ## In Progress
-- [ ] Fase 1: modelo entidad-relación y propuesta de tablas PostgreSQL (TASK-004 · IN_PROGRESS)
+- [ ] Fase 1: modelo entidad-relación y propuesta de tablas PostgreSQL (TASK-004 · IN_REVIEW)
 
 ## Blocked
 - None
 
 ## Known Risks
 - TASK-004: Se diseña en paralelo al análisis de requerimientos; habrá que reconciliarlo con las respuestas del usuario
-- ISSUE-029 [MAJOR] [OPEN] integrity.md:82-87 y README.md:221,230-242 copian texto de database.md (excepción SECURITY DEFINER, privilegios de fleet_odometer_writer, pruebas) en vez de enlazarlo; documentation-policy.md prohíbe duplicar; dejar solo lo propio del esquema y una única copia interna de privilegios (TASK-004)
 
 ## Last Validation
 _TASK-004_
 - Implementation: PASS
 - Documentation: PASS
-- Review code-reviewer: CAMBIOS
+- Review code-reviewer: APROBADO
 - Review documentation-engineer: APROBADO
-- Review software-architect: APROBADO
+- Review software-architect: STALE
 
 ## Next Actions
 1. Abrir la sesión dentro de la carpeta del proyecto con `claude --continue`, que conserva la conversación con la especificación del usuario (si se abre una sesión nueva, pedirle que vuelva a pegarla), y confirmar que el modelo de la sesión es Fable 5.2. TASK-ID: ninguno.

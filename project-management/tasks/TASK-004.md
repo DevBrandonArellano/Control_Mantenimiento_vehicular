@@ -2,7 +2,7 @@
 id: TASK-004
 title: Fase 1: modelo entidad-relación y propuesta de tablas PostgreSQL
 kind: docs
-status: IN_PROGRESS
+status: IN_REVIEW
 risk: R2
 milestone: MILESTONE-01
 owner: database-engineer
@@ -51,3 +51,5 @@ _(technical-lead: ISSUE-NNN abiertos por esta tarea)_
 | 2026-11-25 08:55 | IN_PROGRESS → IMPLEMENTED | evidencia comprobada por state.sh |
 | 2026-11-25 08:55 | IMPLEMENTED → IN_REVIEW | evidencia comprobada por state.sh |
 | 2026-11-25 09:02 | IN_REVIEW → IN_PROGRESS | CAMBIOS de code-reviewer: MAJOR de texto de la regla copiado en vez de enlazado (README.md §9.5, integrity.md §3) y 6 MINOR; software-architect APROBADO con 4 MINOR |
+| 2026-11-25 09:09 | IN_PROGRESS → IMPLEMENTED | evidencia comprobada por state.sh |
+| 2026-11-25 09:09 | IMPLEMENTED → IN_REVIEW | evidencia comprobada por state.sh |

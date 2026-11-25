@@ -147,17 +147,22 @@
 - Origen: TASK-001
 - Resolución: _(pendiente)_
 
-## ISSUE-029 [MAJOR] [OPEN] integrity.md:82-87 y README.md:221,230-242 copian texto de database.md (excepción SECURITY DEFINER, privilegios de fleet_odometer_writer, pruebas) en vez de enlazarlo; documentation-policy.md prohíbe duplicar; dejar solo lo propio del esquema y una única copia interna de privilegios (TASK-004)
+## ISSUE-029 [MAJOR] [CLOSED] integrity.md:82-87 y README.md:221,230-242 copian texto de database.md (excepción SECURITY DEFINER, privilegios de fleet_odometer_writer, pruebas) en vez de enlazarlo; documentation-policy.md prohíbe duplicar; dejar solo lo propio del esquema y una única copia interna de privilegios (TASK-004)
 - Detectado: 2026-11-25
 - Origen: TASK-004
-- Resolución: _(pendiente)_
+- Resolución: Verificado en 74af194 por code-reviewer (2026-11-25): texto de la regla sustituido por enlaces, una sola copia interna de privilegios (2026-11-25)
 
-## ISSUE-030 [MINOR] [OPEN] TASK-004 MINOR de revisión: 'solo inserción' mal usado para montajes y eventos de llantas (integrity.md:289, tables/04-tires.md:121); 'vale siempre' de current_odometer_km sin consulta de consistencia ni regla de servicio del alta (integrity.md:57,88); tables/05-inspections.md:203 y fichas <app>_alert_link sin enlace a integrity.md §5.1; README.md:227,233 excluye id del UPDATE por columnas; tables/02-vehicles.md:81 distance_source HUBODOMETER↔DERIVED sin anotar en DB-12; integrity.md:94 sin remitir a UnitOdometerChanged al anular (TASK-004)
+## ISSUE-030 [MINOR] [CLOSED] TASK-004 MINOR de revisión: 'solo inserción' mal usado para montajes y eventos de llantas (integrity.md:289, tables/04-tires.md:121); 'vale siempre' de current_odometer_km sin consulta de consistencia ni regla de servicio del alta (integrity.md:57,88); tables/05-inspections.md:203 y fichas <app>_alert_link sin enlace a integrity.md §5.1; README.md:227,233 excluye id del UPDATE por columnas; tables/02-vehicles.md:81 distance_source HUBODOMETER↔DERIVED sin anotar en DB-12; integrity.md:94 sin remitir a UnitOdometerChanged al anular (TASK-004)
 - Detectado: 2026-11-25
 - Origen: TASK-004
-- Resolución: _(pendiente)_
+- Resolución: Verificado en 74af194 por code-reviewer (2026-11-25): los seis puntos cerrados (2026-11-25)
 
 ## ISSUE-031 [MINOR] [OPEN] database.md:36,46 dice 'todas salvo current_odometer_km' pero el diseño de TASK-004 excluye también id del UPDATE por columnas de vehicles_vehicle; nombrar id en la regla (próxima tarea que toque reglas de stack) (TASK-001)
 - Detectado: 2026-11-25
 - Origen: TASK-001
+- Resolución: _(pendiente)_
+
+## ISSUE-032 [MINOR] [OPEN] README.md:230 de docs/database dice que excluir id del UPDATE por columnas 'no contradice la regla', pero database.md:36,46 dice 'todas salvo current_odometer_km'; redactar que difiere de la letra de la regla hasta resolver ISSUE-031 (TASK-004)
+- Detectado: 2026-11-25
+- Origen: TASK-004
 - Resolución: _(pendiente)_
