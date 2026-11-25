@@ -1,23 +1,24 @@
 # Test Report
 
-> Generado por los scripts de la fábrica el 2026-11-25 09:34. No editar a mano.
+> Generado por los scripts de la fábrica el 2026-11-25 10:10. No editar a mano.
 > Fuente: `project-management/evidence/`. Estados: PASS · FAIL · PENDING · STALE · NOT_CONFIGURED · EXEMPT · N/A
 
 ## Comandos configurados
 
 | Criterio | Comando |
 |---|---|
-| build | _(no configurado)_ |
-| test_unit | _(no configurado)_ |
-| test_integration | _(no configurado)_ |
-| lint | _(no configurado)_ |
-| security_scan | _(no configurado)_ |
+| build | bash infra/scripts/ensure-env.sh && docker compose -f compose.yaml build && docker compose run --rm -T --build --no-deps backend python manage.py check --fail-level WARNING && docker compose run --rm -T --no-deps backend python manage.py makemigrations --check --dry-run |
+| test_unit | bash infra/scripts/ensure-env.sh && docker compose run --rm -T --build backend pytest && docker compose run --rm -T --build --no-deps frontend npm run test:unit |
+| test_integration | bash infra/scripts/ensure-env.sh && docker compose --profile test run --rm -T --build integration-tests |
+| lint | bash infra/scripts/ensure-env.sh && docker compose config --quiet && docker compose run --rm -T --build --no-deps backend sh -c "ruff check . && ruff format --check . && mypy . && lint-imports" && docker compose --profile test run --rm -T --build --no-deps integration-tests sh -c "ruff check . && ruff format --check . && mypy ." && docker compose run --rm -T --build --no-deps frontend npm run lint |
+| security_scan | bash infra/scripts/ensure-env.sh && docker compose run --rm -T --build --no-deps backend sh -c "pip-audit --skip-editable && ruff check --select S . && python manage.py check --deploy --settings=config.settings.production --fail-level WARNING" && docker compose run --rm -T --build --no-deps frontend npm audit --audit-level=high && docker compose --profile tools run --rm -T secret-scan |
 
 ## Tareas activas y verificadas sin integrar
 
 | Tarea | Estado | Riesgo | Implementación | Build | Unitarias | Integración | Lint | Seguridad | Documentación |
 |---|---|---|---|---|---|---|---|---|---|
-| — | — | — | — | — | — | — | — | — | — |
+| TASK-006 | IN_PROGRESS | R2 | N/A | PENDING | PENDING | PENDING | PENDING | PENDING | PENDING |
+| TASK-007 | IN_PROGRESS | R2 | N/A | PENDING | PENDING | PENDING | PENDING | PENDING | PENDING |
 
 ## Última ejecución registrada por tarea
 

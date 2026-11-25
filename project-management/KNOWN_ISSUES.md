@@ -186,3 +186,18 @@
 - Detectado: 2026-11-25
 - Origen: TASK-004
 - Resolución: _(pendiente)_
+
+## ISSUE-037 [MAJOR] [OPEN] Seguimiento de TASK-004 (docs/database/tables/07-assignments.md:112-141): la regla de licencia usa el PBV, pero el Reglamento art. 132 separa C y E por capacidad de carga (hasta 3,5 t / desde 3,6 t, con hueco entre ambas); decidir con el usuario (P7) y corregir en una tarea nueva de database-engineer; load_capacity_kg pasaría a obligatorio en unidades motorizadas. Fuente: informe de TASK-007
+- Detectado: 2026-11-25
+- Origen: general
+- Resolución: _(pendiente)_
+
+## ISSUE-038 [MAJOR] [OPEN] Seguimiento de TASK-004 (docs/database/tables/10-documents.md:39 y docs/PROJECT.md:24): falta el Certificado de Operación Regular (COR, 2 años, obligatorio para unidades y remolcadas de 3,5 t o más de PBV, AM 028-2022 art. 11); el certificado precargado es el especial de un solo viaje; añadir al catálogo en una tarea nueva con aprobación del usuario. Fuente: informe de TASK-007
+- Detectado: 2026-11-25
+- Origen: general
+- Resolución: _(pendiente)_
+
+## ISSUE-039 [MINOR] [OPEN] Seguimiento de TASK-004 por normativa (TASK-007): descripciones de C y E del catálogo de licencias (11-catalogs.md:139), configuraciones de la Tabla MTOP precargables (11-catalogs.md:80; '2D' de 7 t probablemente no aplica), matrícula de Quito como especie de 5 años más documento anual (10-documents.md:37), tope de 30 puntos frente a los 2 puntos extra del art. 98 (11-catalogs.md:172) y referencia a 'licencia E1' inexistente en docs/PROJECT.md:39
+- Detectado: 2026-11-25
+- Origen: general
+- Resolución: _(pendiente)_

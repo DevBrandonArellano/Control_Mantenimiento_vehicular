@@ -12,6 +12,8 @@
 - TASK-003
 - TASK-004
 - TASK-005
+- TASK-006
+- TASK-007
 <!-- PRIORITY:END -->
 
 ## Tablero
@@ -23,6 +25,8 @@
 | 3 | TASK-003 | Guardar la especificación original del usuario en docs | docs | VERIFIED ✓ integrada | R1 | documentation-engineer | MILESTONE-01 |  |
 | 4 | TASK-004 | Fase 1: modelo entidad-relación y propuesta de tablas PostgreSQL | docs | VERIFIED ✓ integrada | R2 | database-engineer | MILESTONE-01 |  |
 | 5 | TASK-005 | Fase 1: plan de implementación por fases y hitos del roadmap | analysis | VERIFIED | R1 | project-manager | MILESTONE-01 |  |
+| 6 | TASK-006 | Registrar respuestas del usuario a las preguntas de la Fase 1 (lote 1) | analysis | IN_PROGRESS | R2 | requirements-analyst | MILESTONE-01 |  |
+| 7 | TASK-007 | Verificar la normativa ecuatoriana de licencias, pesos y documentación de vehículos (P7 y P62) | analysis | IN_PROGRESS | R2 | software-architect | MILESTONE-01 |  |
 
-_Actualizado: 2026-11-25 09:34_
+_Actualizado: 2026-11-25 10:10_
 <!-- GENERATED:END -->
