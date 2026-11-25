@@ -2,16 +2,16 @@
 id: TASK-004
 title: Fase 1: modelo entidad-relación y propuesta de tablas PostgreSQL
 kind: docs
-status: IN_REVIEW
+status: VERIFIED
 risk: R2
 milestone: MILESTONE-01
 owner: database-engineer
 specialists: software-architect
 depends_on: 
 branch: task/TASK-004-fase-1-modelo-entidad-relaci-on-y-propue
-worktree: .worktrees/TASK-004
-integrated:
-verified_at:
+worktree: 
+integrated: 2026-11-25
+verified_at: 2026-11-25 09:34:12
 blocked_from:
 blocked_reason:
 risks: Se diseña en paralelo al análisis de requerimientos; habrá que reconciliarlo con las respuestas del usuario
@@ -56,3 +56,5 @@ _(technical-lead: ISSUE-NNN abiertos por esta tarea)_
 | 2026-11-25 09:13 | IN_REVIEW → IN_PROGRESS | CAMBIOS de software-architect (4.ª revisión): MAJOR de anulación de lectura de cabezal con enganche abierto y 2 MINOR (ISSUE-033, 034 y 032); code-reviewer APROBADO sobre 74af194 |
 | 2026-11-25 09:17 | IN_PROGRESS → IMPLEMENTED | evidencia comprobada por state.sh |
 | 2026-11-25 09:17 | IMPLEMENTED → IN_REVIEW | evidencia comprobada por state.sh |
+| 2026-11-25 09:34 | IN_REVIEW → VERIFIED | evidencia comprobada por state.sh |
+| 2026-11-25 09:34 | VERIFIED → VERIFIED (integrada en main) | merge aprobado por el usuario |

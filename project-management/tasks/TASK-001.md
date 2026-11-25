@@ -9,8 +9,8 @@ owner: software-architect
 specialists: security-engineer
 depends_on: 
 branch: task/TASK-001-definir-stack-y-reglas-del-proyecto
-worktree: .worktrees/TASK-001
-integrated:
+worktree: 
+integrated: 2026-11-25
 verified_at: 2026-11-25 08:55:33
 blocked_from:
 blocked_reason:
@@ -62,3 +62,4 @@ _(si cambia la API: referencia a docs/api/openapi.yaml y a la tarea de api-archi
 | 2026-11-25 08:43 | IN_PROGRESS → IMPLEMENTED | evidencia comprobada por state.sh |
 | 2026-11-25 08:43 | IMPLEMENTED → IN_REVIEW | evidencia comprobada por state.sh |
 | 2026-11-25 08:55 | IN_REVIEW → VERIFIED | evidencia comprobada por state.sh |
+| 2026-11-25 09:34 | VERIFIED → VERIFIED (integrada en main) | merge aprobado por el usuario |

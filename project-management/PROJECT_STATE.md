@@ -3,42 +3,34 @@
 > Generado por `scripts/state.sh render`. No editar a mano: cualquier cambio se sobrescribe.
 
 ## Current Status
-IN_PROGRESS
+IDLE
 
 ## Current Milestone
-MILESTONE-01
+MILESTONE-02
 
 ## Active Task
-TASK-004 (IN_REVIEW)
+None
 
 ## Last Completed Task
-TASK-001
+TASK-004
 
 ## Current Objective
-Entregar en docs/database/ el modelo entidad-relación (Mermaid) y la propuesta de tablas, campos, relaciones, índices y restricciones de PostgreSQL (entregables 5 y 6 de la Fase 1), sin migraciones ni código.
+None
 
 ## Completed
-- [x] Definir stack y reglas del proyecto (TASK-001)
-- [x] Fase 1: análisis de requerimientos, reglas de negocio, casos de uso y criterios de aceptación (TASK-002)
-- [x] Guardar la especificación original del usuario en docs (TASK-003)
-- [x] Fase 1: plan de implementación por fases y hitos del roadmap (TASK-005)
+- None
 
 ## In Progress
-- [ ] Fase 1: modelo entidad-relación y propuesta de tablas PostgreSQL (TASK-004 · IN_REVIEW)
+- None
 
 ## Blocked
 - None
 
 ## Known Risks
-- TASK-004: Se diseña en paralelo al análisis de requerimientos; habrá que reconciliarlo con las respuestas del usuario
+- None
 
 ## Last Validation
-_TASK-004_
-- Implementation: PASS
-- Documentation: PASS
-- Review code-reviewer: APROBADO
-- Review documentation-engineer: APROBADO
-- Review software-architect: APROBADO
+- None
 
 ## Next Actions
 1. Abrir la sesión dentro de la carpeta del proyecto con `claude --continue`, que conserva la conversación con la especificación del usuario (si se abre una sesión nueva, pedirle que vuelva a pegarla), y confirmar que el modelo de la sesión es Fable 5.2. TASK-ID: ninguno.

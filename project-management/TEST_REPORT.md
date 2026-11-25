@@ -1,6 +1,6 @@
 # Test Report
 
-> Generado por los scripts de la fábrica el 2026-11-25 09:20. No editar a mano.
+> Generado por los scripts de la fábrica el 2026-11-25 09:34. No editar a mano.
 > Fuente: `project-management/evidence/`. Estados: PASS · FAIL · PENDING · STALE · NOT_CONFIGURED · EXEMPT · N/A
 
 ## Comandos configurados
@@ -17,8 +17,7 @@
 
 | Tarea | Estado | Riesgo | Implementación | Build | Unitarias | Integración | Lint | Seguridad | Documentación |
 |---|---|---|---|---|---|---|---|---|---|
-| TASK-001 | VERIFIED | R3 | PASS | NOT_CONFIGURED | NOT_CONFIGURED | NOT_CONFIGURED | NOT_CONFIGURED | EXEMPT | PASS |
-| TASK-004 | IN_REVIEW | R2 | PASS | NOT_CONFIGURED | NOT_CONFIGURED | NOT_CONFIGURED | NOT_CONFIGURED | NOT_CONFIGURED | PASS |
+| — | — | — | — | — | — | — | — | — | — |
 
 ## Última ejecución registrada por tarea
 
