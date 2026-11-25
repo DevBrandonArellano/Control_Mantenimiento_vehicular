@@ -1,9 +1,9 @@
 # Dominio 10 — Documentos legales y sus adjuntos
 
-> Convenciones y bloques **[T]**, **[A]**, **[V]**, **[C]** y **[ADJ]** (adjunto): ver [`../README.md`](../README.md) (§ 7, adjuntos). Diagrama: [`../er-model.md`](../er-model.md) § 11. Catálogo `documents_document_type` y su precarga: [`11-catalogs.md`](11-catalogs.md). Reglas de integridad: [`../integrity.md`](../integrity.md) § 15.
+> Convenciones y bloques **[T]**, **[A]**, **[V]**, **[C]** y **[ADJ]** (adjunto): ver [`../README.md`](../README.md) (§ 5 y § 7). Diagrama: [`../er-model.md`](../er-model.md) § 11. Reglas de integridad: [`../integrity.md`](../integrity.md) § 15.
 > Documentación legal: decisiones del usuario del 2026-11-16 (las unidades circulan por vías públicas) y del 2026-11-24 (`CHANGE:docs-sppat-en-lugar-de-soat`, `CHANGE:p34-p18-docs-legales-offline`, `CHANGE:flota-quito-remolques`), recogidas en `docs/PROJECT.md` (Alcance › Incluido y Restricciones). Documentos de dos niveles: **empresa** (autorización de la ANT para transporte por cuenta propia) y **unidad** (habilitación, póliza de responsabilidad civil, matrícula AMT con SPPAT, revisión técnica AMT y certificado de operación del MTOP cuando la unidad excede la Tabla). Fase 5 (MILESTONE-05).
-> **App `documents`** (propuesta de este diseño; `docs/ARCHITECTURE.md` la llama `vehicle_documents` y solo recoge documentos de la unidad: **pendiente de alinear con ARCHITECTURE (TASK-001)**). Depende de `vehicles` y de los niveles inferiores (`catalogs`, `alerts`, `users`, `audit`, `core`).
-> Corrección del 2026-11-24 (ISSUE-009): la tabla central de adjuntos `documents_attachment` con un arco de nueve FK hacia otros módulos **se retira**. Los adjuntos de cada dominio viven en una tabla concreta de su módulo, sobre el modelo abstracto común de `core` ([`../README.md`](../README.md) § 7). Esta app conserva solo los adjuntos de sus propios documentos.
+> **App `documents`** (`docs/ARCHITECTURE.md` de TASK-001: documentación legal de la empresa y de las unidades, DU-8 y DU-10). Depende de `vehicles` y de los niveles inferiores (`alerts`, `users`, `audit`, `core`). Su catálogo de tipos de documento vive aquí (abajo), no en una app de catálogos.
+> Corrección del 2026-11-24 (ISSUE-009): la tabla central de adjuntos `documents_attachment` con un arco de nueve FK nulas hacia otros módulos **se retira**. Los adjuntos de cada dominio viven en una tabla concreta de su módulo, sobre el modelo abstracto común de `core` ([`../README.md`](../README.md) § 7). Esta app conserva solo los escaneos de sus propios documentos, en una tabla concreta por dueño con FK `NOT NULL` (`documents_vehicle_document_attachment` y `documents_company_document_attachment`, abajo): el `documents_attachment` que cita ARCHITECTURE se desdobla así para no tener un arco de FK nulas ni siquiera dentro de la app.
 
 ## Decisiones
 - **Un documento vencido solo genera alerta y no bloquea la asignación** (decisión del usuario del 2026-11-24, `CHANGE:p34-p18-docs-legales-offline`). Ninguna tabla, restricción ni disparador de este dominio participa en la validación de una asignación, y `vehicles_vehicle_hold` no tiene un origen "documento".
@@ -11,6 +11,34 @@
 - **SPPAT**: es la tasa que sustituyó al SOAT en 2015 y se paga con la matrícula anual; no es un documento aparte, sino parte de la matrícula (`AMT_REGISTRATION`). Si la empresa contrata además un seguro privado de flota, sería otro tipo de documento (P61): se añade desde el catálogo, sin migración.
 - **Tablas separadas por nivel** (`documents_company_document` y `documents_vehicle_document`) en lugar de una tabla con `vehicle_id` nulo: cada una tiene su unicidad ("un documento actual por tipo" y "por unidad y tipo") y su FK obligatoria, sin `CHECK` condicionales. El nivel del tipo lo garantiza una FK compuesta.
 - Documentos del conductor (exámenes médicos, P19): si se confirman, nivel `DRIVER` en el tipo y tabla `documents_driver_document` con la misma forma (cambio compatible; `documents` pasaría a depender también de `drivers`, lo que ARCHITECTURE tendría que recoger).
+
+## `documents_document_type`
+Tipo de documento legal (catálogo configurable, `docs/PROJECT.md`): nivel, si vence, si requiere adjunto y si es exigible por defecto. Vive en `documents` porque su nivel, su exigibilidad y su aplicabilidad son reglas del dominio documental y solo lo usan tablas de esta app (ARCHITECTURE, "Dónde viven los catálogos").
+
+| Columna | Tipo | Nulo | Defecto | Notas |
+|---|---|---|---|---|
+| bloque **[C]** | | | | Modelo abstracto de `core` |
+| `level` | `varchar(10)` | NO | | `COMPANY` (documento de la empresa) o `UNIT` (documento de cada unidad). `DRIVER` se añadiría si P19 pide documentos del conductor |
+| `has_expiry` | `boolean` | NO | | El documento vence. Sin valor por defecto |
+| `requires_attachment` | `boolean` | NO | | Exige al menos un adjunto (escaneo) al registrarlo o renovarlo. Sin valor por defecto |
+| `is_mandatory` | `boolean` | NO | | Exigible por defecto: a la empresa (`COMPANY`) o a toda unidad de un tipo al que aplica (`UNIT`); una unidad concreta puede tener una excepción (`documents_vehicle_document_requirement`). Si falta o venció, es "documentación pendiente" (sección 9). Sin valor por defecto |
+
+- Restricciones: únicas de **[C]**; `documents_document_type_level_chk`: `level IN ('COMPANY','UNIT')`; `documents_document_type_level_uniq`: `UNIQUE (id, level)`, destino de las FK compuestas que garantizan que un documento de empresa usa un tipo de empresa y uno de unidad, un tipo de unidad. Un tipo en uso no puede cambiar de nivel (`ON UPDATE RESTRICT`).
+- **Tipos de unidad a los que aplica**: `documents_document_type_unit_type` (abajo).
+- **Antelación de las alertas**: no es una columna, sino umbrales de la regla `DOCUMENT_PENDING` vinculados al tipo por `documents_document_type_alert_threshold` (abajo). Así cada tipo puede tener varios avisos (p. ej. 60 y 15 días antes, y al vencer) con su prioridad, con el mismo mecanismo que licencias y garantías. Sin valores precargados: la antelación está **pendiente** en `docs/PROJECT.md`.
+- **No hay columna de bloqueo**: un documento vencido no bloquea la asignación (`CHANGE:p34-p18-docs-legales-offline`).
+- **Precarga** (lista de `docs/PROJECT.md`, `CHANGE:flota-quito-remolques`; editable; migración de datos de `documents`). Los valores marcados "propuesta" no los fijó el usuario y debe confirmarlos:
+
+| `code` | `name` | `level` | `has_expiry` | `requires_attachment` | `is_mandatory` | Tipos de unidad |
+|---|---|---|---|---|---|---|
+| `ANT_OWN_ACCOUNT_AUTHORIZATION` | Autorización de operación de la ANT para transporte por cuenta propia | `COMPANY` | `true` (10 años, renovable) | `true` (propuesta) | `true` | — |
+| `ANT_UNIT_ENABLEMENT` | Habilitación de la unidad en la autorización de la ANT | `UNIT` | `true` (propuesta: ligada a la autorización) | `true` (propuesta) | `true` | los cinco |
+| `CIVIL_LIABILITY_POLICY` | Póliza de responsabilidad civil (exigida a personas jurídicas para la habilitación) | `UNIT` | `true` | `true` (propuesta) | `true` | los cinco |
+| `AMT_REGISTRATION` | Matrícula anual ante la AMT (incluye el SPPAT) | `UNIT` | `true` | `true` (propuesta) | `true` | los cinco |
+| `AMT_TECHNICAL_REVIEW` | Revisión técnica vehicular ante la AMT (vigencia 1 año) | `UNIT` | `true` | `true` (propuesta) | `true` | motorizadas; `SEMITRAILER` y `TRAILER` **a verificar** (P62: si la AMT revisa los semirremolques por separado) |
+| `MTOP_OPERATION_CERTIFICATE` | Certificado de operación del MTOP (unidad o carga que excede la Tabla Nacional de Pesos y Dimensiones) | `UNIT` | `true` (**a verificar**) | `true` (propuesta) | `false`: se exige por unidad con una excepción `is_required = true` | los cinco |
+
+  Hasta que se verifique si la AMT revisa los remolcados por separado, la precarga **incluye** `SEMITRAILER` y `TRAILER` en la revisión técnica, porque olvidar un documento exigible es peor que un aviso de más; el usuario puede retirar las dos filas sin cambiar código. No es una regla de seguridad operativa: un documento solo alerta.
 
 ## `documents_company_document`
 Documento de la empresa con su vigencia e historial de renovaciones (precarga: autorización de operación de la ANT para transporte por cuenta propia, vigencia de 10 años y renovable según `docs/PROJECT.md`). Una sola empresa: no hay tabla de empresas (**SUPUESTO**: si hubiera varias razones sociales, se añade `core_company` y una FK, cambio compatible).
@@ -86,12 +114,12 @@ A qué tipos de unidad aplica cada tipo de documento de nivel unidad (configurab
 | `id` | `bigint` identity | NO | | PK |
 | `document_type_id` | `bigint` | NO | | FK simple y FK compuesta con `document_level` |
 | `document_level` | `varchar(10)` | NO | `'UNIT'` | Constante (`CHECK`), parte de la FK compuesta: solo tipos de nivel unidad |
-| `unit_type_id` | `bigint` | NO | | FK `catalogs_unit_type` `RESTRICT` |
+| `unit_type_id` | `bigint` | NO | | FK `vehicles_unit_type` `RESTRICT` |
 
 - Restricciones: `documents_document_type_unit_type_uniq`: `UNIQUE (document_type_id, unit_type_id)`; FK compuesta `(document_type_id, document_level) → documents_document_type (id, level)`.
 - Índices: la única cubre `document_type_id`; `unit_type_id` con el índice de Django ("documentos exigibles a un semirremolque").
 - Un tipo de nivel unidad sin filas no aplica a ninguna unidad (explícito, sin "vacío = todos").
-- Precarga: ver [`11-catalogs.md`](11-catalogs.md).
+- Precarga: ver `documents_document_type` (arriba).
 
 ## `documents_vehicle_document_requirement`
 Excepción por unidad a la exigibilidad por defecto de un tipo de documento. Caso que la motiva: el certificado de operación del MTOP solo se exige si **esa** unidad (o su carga) excede la Tabla Nacional de Pesos y Dimensiones, cosa que el tipo de unidad no determina.
@@ -109,7 +137,7 @@ Excepción por unidad a la exigibilidad por defecto de un tipo de documento. Cas
 - Restricciones: `documents_vehicle_document_requirement_uniq`: `UNIQUE (vehicle_id, document_type_id)`; `..._reason_chk`: `char_length(btrim(reason)) > 0` (`reason` es `NOT NULL`); FK compuesta al tipo.
 - Índices: la única cubre `vehicle_id` (ficha de la unidad y evaluador).
 - Cada alta, cambio o baja se audita (cambia qué alertas genera la unidad).
-- La aplicación puede **sugerir** la excepción del certificado MTOP cuando `gross_vehicle_weight_kg` supera `catalogs_axle_configuration.max_gross_weight_kg`, pero no la crea sola: el exceso depende también de dimensiones y carga, y la Tabla vigente está **a verificar** (P62).
+- La aplicación puede **sugerir** la excepción del certificado MTOP cuando `gross_vehicle_weight_kg` supera `vehicles_axle_configuration.max_gross_weight_kg`, pero no la crea sola: el exceso depende también de dimensiones y carga, y la Tabla vigente está **a verificar** (P62).
 
 ### Qué documentos son exigibles a una unidad
 Un tipo `T` es exigible a la unidad `U` si `T.level = 'UNIT'`, `T.is_active`, `T` aplica al tipo de `U` (`documents_document_type_unit_type`) y:

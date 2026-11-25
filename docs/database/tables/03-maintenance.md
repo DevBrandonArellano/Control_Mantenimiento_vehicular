@@ -1,20 +1,20 @@
 # Dominio 3 — Mantenimiento, planes y garantías
 
-> Convenciones y bloques **[T]**, **[A]**, **[V]**, **[C]**: ver [`../README.md`](../README.md). Diagrama: [`../er-model.md`](../er-model.md) § 3. Catálogos `catalogs_maintenance_type` y `catalogs_maintenance_provider`: [`11-catalogs.md`](11-catalogs.md).
+> Convenciones y bloques **[T]**, **[A]**, **[V]**, **[C]**: ver [`../README.md`](../README.md). Diagrama: [`../er-model.md`](../er-model.md) § 3. Catálogos `maintenance_type` y `maintenance_provider`: [`11-catalogs.md`](11-catalogs.md).
 > Sección 4 de la especificación (módulo prioritario). Fase 4 (MILESTONE-04).
 
 ## Decisión: registro con varias tareas
 Un registro de mantenimiento (`maintenance_record`) es una intervención en un vehículo, con su taller, costos, factura y garantía. Puede incluir varias tareas (`maintenance_record_item`), cada una de un tipo de mantenimiento. Motivo: los planes son por tipo (aceite, filtros, frenos) y una misma visita al taller suele cubrir varios; con una tarea por registro habría que partir la factura y los costos. Si el usuario prefiere un tipo por registro, basta con limitar a una tarea por registro (`UNIQUE (record_id)`), sin cambiar el modelo. **SUPUESTO (pendiente de confirmar, P11)**.
 
 ## `maintenance_plan`
-Plan preventivo configurable "por vehículo o modelo" (sección 4). Aplica igual a las unidades remolcadas, que tienen plan propio (`docs/PROJECT.md`): un semirremolque es un `vehicles_vehicle` con su modelo, así que admite plan por unidad o por modelo sin cambios de esquema. Sus tareas específicas (p. ej. quinta rueda o perno rey) son filas del catálogo `catalogs_maintenance_type`.
+Plan preventivo configurable "por vehículo o modelo" (sección 4). Aplica igual a las unidades remolcadas, que tienen plan propio (`docs/PROJECT.md`): un semirremolque es un `vehicles_vehicle` con su modelo, así que admite plan por unidad o por modelo sin cambios de esquema. Sus tareas específicas (p. ej. quinta rueda o perno rey) son filas del catálogo `maintenance_type`.
 
 | Columna | Tipo | Nulo | Defecto | Notas |
 |---|---|---|---|---|
 | `id` | `bigint` identity | NO | | PK |
 | `name` | `varchar(120)` | NO | | |
 | `vehicle_id` | `bigint` | SÍ | | FK `vehicles_vehicle` `RESTRICT`. Plan propio de un vehículo |
-| `vehicle_model_id` | `bigint` | SÍ | | FK `catalogs_vehicle_model` `RESTRICT`. Plan de un modelo |
+| `vehicle_model_id` | `bigint` | SÍ | | FK `vehicles_vehicle_model` `RESTRICT`. Plan de un modelo |
 | `is_active` | `boolean` | NO | `true` | Un plan con historial no se borra: se desactiva |
 | `notes` | `text` | SÍ | | |
 | bloques **[T]** y **[A]** | | | | |
@@ -34,7 +34,7 @@ Tarea de un plan: un tipo de mantenimiento con su intervalo.
 |---|---|---|---|---|
 | `id` | `bigint` identity | NO | | PK |
 | `plan_id` | `bigint` | NO | | FK `maintenance_plan` `RESTRICT` |
-| `maintenance_type_id` | `bigint` | NO | | FK `catalogs_maintenance_type` `RESTRICT` |
+| `maintenance_type_id` | `bigint` | NO | | FK `maintenance_type` `RESTRICT` |
 | `interval_km` | `integer` | SÍ | | Cada cuántos km. **Sin valor por defecto** (los 10.000 o 5.000 km de la especificación son ilustrativos) |
 | `interval_days` | `integer` | SÍ | | Cada cuántos días. **SUPUESTO (pendiente de confirmar, P8)**: planes por tiempo además de por kilometraje; si el usuario lo descarta, la columna queda siempre nula y se retira en una migración posterior |
 | `is_active` | `boolean` | NO | `true` | |
@@ -62,7 +62,7 @@ Intervención de mantenimiento preventivo o correctivo (sección 4). No se borra
 | `performed_on` | `date` | SÍ | | Fecha de realización |
 | `odometer_km` | `integer` | SÍ | | Kilometraje de la unidad intervenida al momento del mantenimiento (en una remolcada sin hubodómetro, el derivado de `vehicles_unit_odometer`) |
 | `odometer_reading_id` | `bigint` | SÍ | | FK `vehicles_odometer_reading` `RESTRICT`. Lectura que generó este registro, si actualizó el kilometraje de la unidad (P5). Siempre nula en una unidad `DERIVED`, que no tiene lecturas |
-| `provider_id` | `bigint` | SÍ | | FK `catalogs_maintenance_provider` `RESTRICT`. Taller o proveedor. **SUPUESTO (P11)**: catálogo de talleres. Nulo solo en registros históricos sin dato |
+| `provider_id` | `bigint` | SÍ | | FK `maintenance_provider` `RESTRICT`. Taller o proveedor. **SUPUESTO (P11)**: catálogo de talleres. Nulo solo en registros históricos sin dato |
 | `technician_name` | `varchar(150)` | SÍ | | Técnico responsable. Texto libre (**SUPUESTO P11**: no hay catálogo de técnicos) |
 | `description` | `text` | NO | | Descripción del trabajo |
 | `labor_cost` | `numeric(12,2)` | NO | `0` | Costo de mano de obra |
@@ -94,7 +94,7 @@ Tarea realizada dentro de un registro: qué tipo de mantenimiento y, si es preve
 |---|---|---|---|---|
 | `id` | `bigint` identity | NO | | PK |
 | `record_id` | `bigint` | NO | | FK `maintenance_record` `RESTRICT` |
-| `maintenance_type_id` | `bigint` | NO | | FK `catalogs_maintenance_type` `RESTRICT` |
+| `maintenance_type_id` | `bigint` | NO | | FK `maintenance_type` `RESTRICT` |
 | `plan_item_id` | `bigint` | SÍ | | FK `maintenance_plan_item` `RESTRICT`. Tarea del plan que esta ejecución da por cumplida |
 | `description` | `text` | SÍ | | |
 | `created_at` | `timestamptz` | NO | `now()` | |

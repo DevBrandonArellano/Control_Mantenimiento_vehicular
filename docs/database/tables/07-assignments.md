@@ -1,6 +1,6 @@
 # Dominio 7 — Asignaciones y novedades
 
-> Convenciones y bloques **[T]**, **[A]**, **[V]**, **[C]**: ver [`../README.md`](../README.md). Diagrama: [`../er-model.md`](../er-model.md) § 7. Reglas de integridad: [`../integrity.md`](../integrity.md) § 2. Catálogo `catalogs_incident_category`: [`11-catalogs.md`](11-catalogs.md).
+> Convenciones y bloques **[T]**, **[A]**, **[V]**, **[C]**: ver [`../README.md`](../README.md). Diagrama: [`../er-model.md`](../er-model.md) § 7. Reglas de integridad: [`../integrity.md`](../integrity.md) § 2. Catálogo `incidents_incident_category`: [`11-catalogs.md`](11-catalogs.md).
 > Sección 8 de la especificación (asignaciones, Fase 6) y "novedades / incidencias" de las secciones 6, 8, 10 y 11 (Fase 5).
 
 ## `assignments_assignment`
@@ -53,7 +53,7 @@ Ciclo de estados propuesto (**SUPUESTO P20**): `REQUESTED → AUTHORIZED → IN_
   - vehículo no `OUT_OF_SERVICE` (regla 3; **firme**). Qué otros estados impiden asignar: P3;
   - sin retención abierta en `vehicles_vehicle_hold` (regla 4 y sección 6.6; **firme** que una retención bloquea; qué crea retenciones: P10, P17);
   - conductor con licencia vigente: `expires_on >= fecha local de salida` (regla 5; **firme**). Si debe seguir vigente hasta la devolución prevista: P20;
-  - categoría de la licencia compatible con la unidad (sección 7; **firme** que se exige): la licencia vigente tiene al menos una de las categorías que `catalogs_license_category_rule` permite para el tipo y el PBV de la unidad ([`06-drivers.md`](06-drivers.md)). **Pendiente (DB-8)**: si se comprueban también las unidades enganchadas y qué pasa si una unidad no tiene ninguna regla; **pendiente (P7)**: si una categoría habilita las inferiores.
+  - categoría de la licencia compatible con la unidad (sección 7; **firme** que se exige): la licencia vigente tiene al menos una de las categorías que `assignments_license_category_rule` permite para el tipo y el PBV de la unidad ([`06-drivers.md`](06-drivers.md)). **Pendiente (DB-8)**: si se comprueban también las unidades enganchadas y qué pasa si una unidad no tiene ninguna regla; **pendiente (P7)**: si una categoría habilita las inferiores.
 - Lo que **no** se valida al asignar: documentos legales vencidos o que faltan (solo alertan; decisión del usuario del 2026-11-24, `CHANGE:p34-p18-docs-legales-offline`) y, mientras DB-9 no diga otra cosa, el saldo de puntos de la licencia.
 - **Unidades remolcadas**: la asignación es de una unidad motorizada; qué remolcado llevaba se obtiene cruzando su `usage_period` con `vehicles_coupling.coupling_period` del cabezal, sin duplicarlo en la asignación. **Pendiente (DB-7)**: si el remolcado se asigna explícitamente al conductor (y si entonces pasa a `ASSIGNED`); **pendiente (DB-13)**: si una retención del remolcado enganchado bloquea la salida del cabezal.
 - Índices:
@@ -71,7 +71,7 @@ Novedad o incidencia reportada sobre un vehículo. La especificación la nombra 
 |---|---|---|---|---|
 | `id` | `bigint` identity | NO | | PK |
 | `vehicle_id` | `bigint` | NO | | FK `vehicles_vehicle` `RESTRICT` |
-| `category_id` | `bigint` | NO | | FK `catalogs_incident_category` `RESTRICT` |
+| `category_id` | `bigint` | NO | | FK `incidents_incident_category` `RESTRICT` |
 | `severity` | `smallint` | NO | | Misma escala que la prioridad de alerta (1 informativa … 5 crítica). **SUPUESTO P21** |
 | `occurred_at` | `timestamptz` | NO | | Cuándo ocurrió |
 | `description` | `text` | NO | | |

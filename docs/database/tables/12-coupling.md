@@ -20,7 +20,7 @@ Periodo en que una unidad remolcada (semirremolque o remolque) estuvo enganchada
 | `towing_km_at_uncoupling` | `integer` | SÍ | | Kilometraje del cabezal al desenganchar |
 | `coupling_reading_id` | `bigint` | SÍ | | FK `vehicles_odometer_reading` `RESTRICT`. Lectura del cabezal registrada al enganchar (`source = 'COUPLING'`), si la hubo. Nula en enganches históricos cargados sin lectura |
 | `uncoupling_reading_id` | `bigint` | SÍ | | FK `vehicles_odometer_reading` `RESTRICT`. Lectura al desenganchar (`source = 'UNCOUPLING'`) |
-| `combination_configuration_id` | `bigint` | SÍ | | FK `catalogs_axle_configuration` `RESTRICT`. Configuración del conjunto que forman (p. ej. `3S2`), si se registra (DB-14) |
+| `combination_configuration_id` | `bigint` | SÍ | | FK `vehicles_axle_configuration` `RESTRICT`. Configuración del conjunto que forman (p. ej. `3S2`), si se registra (DB-14) |
 | `coupled_by_id` | `bigint` | NO | | FK `users_user` `RESTRICT`. Quién registró el enganche |
 | `uncoupled_by_id` | `bigint` | SÍ | | FK `users_user` `RESTRICT`. Quién registró el desenganche |
 | `notes` | `text` | SÍ | | |

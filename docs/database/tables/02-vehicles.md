@@ -1,9 +1,10 @@
 # Dominio 2 — Unidades (vehículos) y kilometraje
 
 > Convenciones y bloques **[T]**, **[A]**, **[V]**, **[C]**: ver [`../README.md`](../README.md). Diagrama: [`../er-model.md`](../er-model.md) § 2. Reglas de integridad: [`../integrity.md`](../integrity.md) § 2, § 3, § 12 y § 13.
-> Sección 3 de la especificación y flota mixta de `docs/PROJECT.md` (decisión del usuario del 2026-11-24, `CHANGE:flota-quito-remolques`). Fase 3 (MILESTONE-03). **App `vehicles`**: depende de `core`, `audit`, `users`, `catalogs` y `alerts`; ninguna FK de esta app apunta a un módulo superior ([`../README.md`](../README.md) § 15).
+> Sección 3 de la especificación y flota mixta de `docs/PROJECT.md` (decisión del usuario del 2026-11-24, `CHANGE:flota-quito-remolques`). Fase 3 (MILESTONE-03). **App `vehicles`**: depende de `core`, `audit`, `users` y `alerts`; ninguna FK de esta app apunta a un módulo superior ni a uno del mismo nivel ([`../README.md`](../README.md) § 15).
 > **Unidad = `vehicle`**: cada unidad de la flota, motorizada (camión rígido, tractocamión, volqueta) o remolcada (semirremolque, remolque), es una fila de `vehicles_vehicle` con su placa, documentos, llantas, plan de mantenimiento e inspecciones. Los identificadores conservan la palabra `vehicle` (ver [`../README.md`](../README.md) § 14). Historial de enganche y kilometraje derivado: [`12-coupling.md`](12-coupling.md).
-> Corrección del 2026-11-24 (ISSUE-009): tipos de unidad, configuraciones del MTOP, marcas y modelos pasan a `catalogs` ([`11-catalogs.md`](11-catalogs.md)); el esquema de llantas de la unidad pasa a `tires` (`tires_vehicle_tire_layout`); los orígenes de los cambios de estado y de las retenciones los guarda el registro superior que los provoca.
+> Catálogos de esta app (`vehicles_unit_type`, `vehicles_axle_configuration`, `vehicles_vehicle_brand`, `vehicles_vehicle_model`, `vehicles_fuel_type`): fichas en [`11-catalogs.md`](11-catalogs.md), que reúne los catálogos de bloque **[C]** de todas las apps.
+> Corrección del 2026-11-24 (ISSUE-009): el esquema de llantas de la unidad pasa a `tires` (`tires_vehicle_tire_layout`); los cambios de estado y las retenciones ya no guardan FK hacia su origen: la guarda el registro superior que los provoca (`docs/ARCHITECTURE.md`, "Vínculos entre módulos").
 
 ## `vehicles_unit_type_coupling_rule`
 Qué tipo de unidad motorizada puede remolcar a qué tipo de unidad remolcada (configurable). Es lo que define qué unidades "pueden remolcar" y, por tanto, actuar como cabezal. Se queda en `vehicles` porque solo la usa el enganche (`vehicles_coupling`).
@@ -11,7 +12,7 @@ Qué tipo de unidad motorizada puede remolcar a qué tipo de unidad remolcada (c
 | Columna | Tipo | Nulo | Defecto | Notas |
 |---|---|---|---|---|
 | `id` | `bigint` identity | NO | | PK |
-| `towing_unit_type_id` | `bigint` | NO | | Tipo del cabezal. FK simple a `catalogs_unit_type` y FK compuesta (ver abajo) |
+| `towing_unit_type_id` | `bigint` | NO | | Tipo del cabezal. FK simple a `vehicles_unit_type` y FK compuesta (ver abajo) |
 | `towing_is_motorized` | `boolean` | NO | `true` | Columna constante (`CHECK`), parte de la FK compuesta |
 | `towed_unit_type_id` | `bigint` | NO | | Tipo de la unidad remolcada. FK simple y FK compuesta |
 | `towed_is_motorized` | `boolean` | NO | `false` | Columna constante (`CHECK`), parte de la FK compuesta |
@@ -21,8 +22,8 @@ Qué tipo de unidad motorizada puede remolcar a qué tipo de unidad remolcada (c
 
 - Restricciones:
   - `vehicles_unit_type_coupling_rule_constants_chk`: `towing_is_motorized AND NOT towed_is_motorized`.
-  - `vehicles_unit_type_coupling_rule_towing_fk`: `FOREIGN KEY (towing_unit_type_id, towing_is_motorized) REFERENCES catalogs_unit_type (id, is_motorized)` `RESTRICT`. **Solo un tipo motorizado puede ser cabezal.**
-  - `vehicles_unit_type_coupling_rule_towed_fk`: `FOREIGN KEY (towed_unit_type_id, towed_is_motorized) REFERENCES catalogs_unit_type (id, is_motorized)` `RESTRICT`. **Solo un tipo remolcado se engancha.**
+  - `vehicles_unit_type_coupling_rule_towing_fk`: `FOREIGN KEY (towing_unit_type_id, towing_is_motorized) REFERENCES vehicles_unit_type (id, is_motorized)` `RESTRICT`. **Solo un tipo motorizado puede ser cabezal.**
+  - `vehicles_unit_type_coupling_rule_towed_fk`: `FOREIGN KEY (towed_unit_type_id, towed_is_motorized) REFERENCES vehicles_unit_type (id, is_motorized)` `RESTRICT`. **Solo un tipo remolcado se engancha.**
   - `vehicles_unit_type_coupling_rule_pair_uniq`: `UNIQUE (towing_unit_type_id, towed_unit_type_id)`. Destino de la FK compuesta de `vehicles_coupling`.
 - Las FK compuestas se crean con `migrations.RunSQL` según las condiciones de [`../README.md`](../README.md) § 9.2 (FK simple y `UniqueConstraint` destino declarados en el modelo, nombre explícito, `reverse_sql`, `NOT DEFERRABLE`, prueba de presencia en `pg_constraint`).
 - **Precarga propuesta, no aprobada (DB-15, P55)**: `TRACTOR_TRUCK → SEMITRAILER` y `RIGID_TRUCK → TRAILER` (configuración `2R2`). La migración de datos no la carga hasta que el usuario la confirme. Si una volqueta remolca, se añade una fila.
@@ -35,15 +36,15 @@ Ficha de cada unidad, motorizada o remolcada (sección 3 y `CHANGE:flota-quito-r
 | `id` | `bigint` identity | NO | | PK |
 | `internal_code` | `varchar(30)` | NO | | Código interno |
 | `plate` | `varchar(10)` | NO | | Placa normalizada: mayúsculas, sin espacios ni guiones. Las unidades remolcadas también tienen placa propia (`docs/PROJECT.md`) |
-| `unit_type_id` | `bigint` | NO | | Tipo de unidad. FK simple a `catalogs_unit_type` `RESTRICT` y, además, FK compuesta con `is_motorized` (ver restricciones) |
-| `is_motorized` | `boolean` | NO | | Copia de `catalogs_unit_type.is_motorized`, garantizada por la FK compuesta. Existe para que los `CHECK` de esta fila (motor, combustible, fuente del kilometraje) puedan depender del tipo sin consultar otra tabla |
-| `axle_configuration_id` | `bigint` | NO | | FK `catalogs_axle_configuration` `RESTRICT`. Configuración según la Tabla del MTOP (DB-14) |
-| `gross_vehicle_weight_kg` | `numeric(10,2)` | NO | | Peso bruto vehicular (PBV), en kg. Decide, con el tipo, qué categorías de licencia permite la unidad (`catalogs_license_category_rule`, [`11-catalogs.md`](11-catalogs.md)) |
-| `vehicle_model_id` | `bigint` | NO | | FK `catalogs_vehicle_model` `RESTRICT`. La marca se obtiene del modelo (sin columna de marca: evita incoherencias). También para remolcadas (fabricante y modelo del semirremolque) |
+| `unit_type_id` | `bigint` | NO | | Tipo de unidad. FK simple a `vehicles_unit_type` `RESTRICT` y, además, FK compuesta con `is_motorized` (ver restricciones) |
+| `is_motorized` | `boolean` | NO | | Copia de `vehicles_unit_type.is_motorized`, garantizada por la FK compuesta. Existe para que los `CHECK` de esta fila (motor, combustible, fuente del kilometraje) puedan depender del tipo sin consultar otra tabla |
+| `axle_configuration_id` | `bigint` | NO | | FK `vehicles_axle_configuration` `RESTRICT`. Configuración según la Tabla del MTOP (DB-14) |
+| `gross_vehicle_weight_kg` | `numeric(10,2)` | NO | | Peso bruto vehicular (PBV), en kg. Decide, con el tipo, qué categorías de licencia permite la unidad (`assignments_license_category_rule`, [`07-assignments.md`](07-assignments.md)) |
+| `vehicle_model_id` | `bigint` | NO | | FK `vehicles_vehicle_model` `RESTRICT`. La marca se obtiene del modelo (sin columna de marca: evita incoherencias). También para remolcadas (fabricante y modelo del semirremolque) |
 | `manufacture_year` | `smallint` | NO | | Año de fabricación |
 | `chassis_number` | `varchar(30)` | NO | | Número de chasis o VIN (también lo tienen las unidades remolcadas) |
 | `engine_number` | `varchar(30)` | SÍ | | Número de motor. Obligatorio si y solo si la unidad es motorizada |
-| `fuel_type_id` | `bigint` | SÍ | | FK `catalogs_fuel_type` `RESTRICT`. Obligatorio si y solo si la unidad es motorizada |
+| `fuel_type_id` | `bigint` | SÍ | | FK `vehicles_fuel_type` `RESTRICT`. Obligatorio si y solo si la unidad es motorizada |
 | `distance_source` | `varchar(12)` | NO | | Fuente de verdad del kilometraje de la unidad: `ODOMETER` (motorizada), `HUBODOMETER` (remolcada con hubodómetro) o `DERIVED` (remolcada sin hubodómetro: se deriva del cabezal). Ver [`12-coupling.md`](12-coupling.md) |
 | `current_odometer_km` | `integer` | SÍ | | Último kilometraje confirmado del odómetro o del hubodómetro. Lo mantiene el disparador de kilometraje, nunca se edita directamente (ver [`../integrity.md`](../integrity.md) § 3). Nulo si y solo si `distance_source = 'DERIVED'`. Sin valor por defecto: el alta exige una lectura inicial |
 | `derived_initial_km` | `integer` | SÍ | | Solo `DERIVED`: kilómetros acumulados por la unidad antes de registrarse en el sistema (punto de partida de la derivación). Cambiarlo es una corrección autorizada y auditada |
@@ -54,7 +55,7 @@ Ficha de cada unidad, motorizada o remolcada (sección 3 y `CHANGE:flota-quito-r
 | bloques **[T]** y **[A]** | | | | |
 
 Columnas retiradas del diseño (no hay migración que revertir, porque la v1 no se implementó):
-- `required_license_category_id`: la categoría exigida la da la correspondencia configurable tipo de unidad + peso → categorías (`catalogs_license_category_rule`).
+- `required_license_category_id`: la categoría exigida la da la correspondencia configurable tipo de unidad + peso → categorías (`assignments_license_category_rule`).
 - `tire_layout_id` (corrección del 2026-11-24, ISSUE-009): era una FK de `vehicles` hacia `tires`, módulo superior. El esquema de llantas de cada unidad vive ahora en `tires_vehicle_tire_layout` ([`04-tires.md`](04-tires.md)).
 
 - Restricciones:
@@ -62,7 +63,7 @@ Columnas retiradas del diseño (no hay migración que revertir, porque la v1 no 
   - `vehicles_vehicle_plate_uniq`: `UNIQUE (plate)`. **SUPUESTO (P1)**: todas las unidades tienen placa porque circulan por vías públicas (decisión del usuario del 2026-11-16). Si hubiera unidades sin placa (en trámite), pasa a nula con único parcial.
   - `vehicles_vehicle_chassis_number_uniq`: `UNIQUE (upper(chassis_number))`.
   - `vehicles_vehicle_engine_number_uniq`: `UNIQUE (upper(engine_number))` (los nulos de las remolcadas no colisionan). Un cambio de motor actualiza el valor (auditado); el historial de motores no se pide.
-  - **`vehicles_vehicle_unit_type_fk`**: `FOREIGN KEY (unit_type_id, is_motorized) REFERENCES catalogs_unit_type (id, is_motorized) ON UPDATE RESTRICT ON DELETE RESTRICT`. La copia `is_motorized` nunca contradice al tipo, y un tipo con unidades no puede pasar de motorizado a remolcado. FK compuesta por `RunSQL` ([`../README.md`](../README.md) § 9.2).
+  - **`vehicles_vehicle_unit_type_fk`**: `FOREIGN KEY (unit_type_id, is_motorized) REFERENCES vehicles_unit_type (id, is_motorized) ON UPDATE RESTRICT ON DELETE RESTRICT`. La copia `is_motorized` nunca contradice al tipo, y un tipo con unidades no puede pasar de motorizado a remolcado. FK compuesta por `RunSQL` ([`../README.md`](../README.md) § 9.2).
   - `vehicles_vehicle_id_unit_type_uniq`: `UNIQUE (id, unit_type_id)`. Destino de las FK compuestas de `vehicles_coupling`: el tipo que el enganche dice que tiene cada unidad es el que tiene.
   - `vehicles_vehicle_motor_chk`: `is_motorized = (engine_number IS NOT NULL) AND is_motorized = (fuel_type_id IS NOT NULL)`.
   - `vehicles_vehicle_distance_source_chk`: `distance_source IN ('ODOMETER','HUBODOMETER','DERIVED') AND is_motorized = (distance_source = 'ODOMETER')`. Una motorizada mide con su odómetro; una remolcada, con hubodómetro o por derivación.
@@ -160,7 +161,7 @@ Retención (bloqueo) de un vehículo hasta su revisión y liberación autorizada
 | bloques **[T]** y **[V]** | | | | |
 
 - **Origen en módulos superiores** (corrección del 2026-11-24, ISSUE-009): las columnas `inspection_id`, `inspection_answer_id` e `incident_id` de la v1 eran FK hacia `inspections` e `incidents`. Ahora:
-  - una retención originada por una inspección se vincula en `inspections_vehicle_hold_link` (inspección y, si se conoce, respuesta concreta; [`05-inspections.md`](05-inspections.md));
+  - una retención originada por una inspección se vincula en `inspections_inspection_hold` (inspección y, si se conoce, respuesta concreta; [`05-inspections.md`](05-inspections.md));
   - una retención originada por una novedad la guarda la novedad: `incidents_incident.vehicle_hold_id` ([`07-assignments.md`](07-assignments.md)).
   - `origin` se conserva como clasificador (filtros de la lista de retenciones del Supervisor): es vocabulario, como `source` de las lecturas, y no crea dependencia. Que `origin = 'INSPECTION'` tenga su vínculo en `inspections` (y `INCIDENT` en `incidents`) cruza apps: servicio de la app que origina la retención, en la misma transacción, y consulta de consistencia.
 - Restricciones:
