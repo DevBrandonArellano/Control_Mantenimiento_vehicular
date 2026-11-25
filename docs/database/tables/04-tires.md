@@ -1,6 +1,6 @@
 # Dominio 4 — Llantas
 
-> Convenciones y bloques **[T]**, **[A]**, **[V]**, **[C]**: ver [`../README.md`](../README.md). Diagrama: [`../er-model.md`](../er-model.md) § 4. Reglas de integridad: [`../integrity.md`](../integrity.md) § 4. Catálogos `tires_tire_brand` y `tires_retirement_reason`: [`11-catalogs.md`](11-catalogs.md).
+> Convenciones y bloques **[T]**, **[A]**, **[V]**, **[C]**: ver [`../README.md`](../README.md). Diagrama: [`../er-model.md`](../er-model.md) § 4. Reglas de integridad: [`../integrity.md`](../integrity.md) § 4. Catálogos `catalogs_tire_brand` y `catalogs_tire_retirement_reason`: [`11-catalogs.md`](11-catalogs.md).
 > Sección 5 de la especificación. Fase 4 (MILESTONE-04).
 
 ## Decisión: el montaje es la fuente de verdad de la posición
@@ -14,7 +14,7 @@
 | Columna | Tipo | Nulo | Defecto | Notas |
 |---|---|---|---|---|
 | `id` | `bigint` identity | NO | | PK |
-| `brand_id` | `bigint` | NO | | FK `tires_tire_brand` `RESTRICT`. Marca |
+| `brand_id` | `bigint` | NO | | FK `catalogs_tire_brand` `RESTRICT`. Marca |
 | `model_name` | `varchar(80)` | NO | | Modelo |
 | `size` | `varchar(30)` | NO | | Medida (p. ej. `295/80R22.5`), normalizada en mayúsculas sin espacios |
 | `serial_number` | `varchar(40)` | NO | | Número de serie |
@@ -22,7 +22,7 @@
 | `lifecycle_status` | `varchar(12)` | NO | `'ACTIVE'` | `ACTIVE` (montada o en bodega), `IN_REPAIR`, `RETIRED`. El valor por defecto no es regla de negocio: una llanta nueva siempre está activa |
 | `retired_at` | `timestamptz` | SÍ | | Fecha de retiro |
 | `retired_odometer_km` | `integer` | SÍ | | Kilometraje del vehículo al retirarla (si estaba montada) |
-| `retirement_reason_id` | `bigint` | SÍ | | FK `tires_retirement_reason` `RESTRICT`. Motivo de retiro |
+| `retirement_reason_id` | `bigint` | SÍ | | FK `catalogs_tire_retirement_reason` `RESTRICT`. Motivo de retiro |
 | `notes` | `text` | SÍ | | |
 | bloques **[T]** y **[A]** | | | | |
 
@@ -46,8 +46,8 @@ Esquema de posiciones de llantas de una unidad. **SUPUESTO (pendiente de confirm
 | Columna | Tipo | Nulo | Defecto | Notas |
 |---|---|---|---|---|
 | bloque **[C]** | | | | p. ej. "Tractocamión 3 ejes, 10 llantas y 1 repuesto", "Semirremolque 2 ejes, 8 llantas" |
-| `unit_type_id` | `bigint` | SÍ | | FK `vehicles_unit_type` `RESTRICT`. Tipo de unidad para el que se diseñó. Nulo = cualquiera |
-| `axle_configuration_id` | `bigint` | SÍ | | FK `vehicles_axle_configuration` `RESTRICT`. Configuración del MTOP para la que se diseñó. Nulo = cualquiera |
+| `unit_type_id` | `bigint` | SÍ | | FK `catalogs_unit_type` `RESTRICT`. Tipo de unidad para el que se diseñó. Nulo = cualquiera |
+| `axle_configuration_id` | `bigint` | SÍ | | FK `catalogs_axle_configuration` `RESTRICT`. Configuración del MTOP para la que se diseñó. Nulo = cualquiera |
 
 - Uso: filtran los esquemas que se ofrecen al configurar una unidad. Al asignar un esquema, el servicio comprueba que, si están informados, coinciden con el tipo y la configuración de la unidad (cruza tablas; [`../integrity.md`](../integrity.md) § 9).
 - Índices: los de las FK de Django (listas filtradas, pocas filas).
@@ -116,8 +116,8 @@ Historial de movimientos de cada llanta (sección 5: "cada movimiento debe conse
 | `odometer_km` | `integer` | SÍ | | Kilometraje del vehículo en el evento |
 | `closed_mount_id` | `bigint` | SÍ | | FK `tires_tire_mount` `RESTRICT`. Montaje que este evento cerró |
 | `opened_mount_id` | `bigint` | SÍ | | FK `tires_tire_mount` `RESTRICT`. Montaje que este evento abrió |
-| `retirement_reason_id` | `bigint` | SÍ | | FK `tires_retirement_reason` `RESTRICT` |
-| `provider_id` | `bigint` | SÍ | | FK `maintenance_provider` `RESTRICT`. Taller de una reparación |
+| `retirement_reason_id` | `bigint` | SÍ | | FK `catalogs_tire_retirement_reason` `RESTRICT` |
+| `provider_id` | `bigint` | SÍ | | FK `catalogs_maintenance_provider` `RESTRICT`. Taller de una reparación |
 | `cost` | `numeric(12,2)` | SÍ | | Costo de la reparación (no lo pide la especificación; se deja nulo si no se usa, P14) |
 | `description` | `text` | SÍ | | |
 | `recorded_by_id` | `bigint` | NO | | FK `users_user` `RESTRICT` |
@@ -143,4 +143,4 @@ No se almacenan; se calculan a partir de los montajes y del kilometraje actual d
 
 Una llanta que pasa de un semirremolque a un camión (o al revés) acumula en cada montaje los kilómetros de la unidad donde estuvo montada, cada uno en su propia escala; la suma de tramos es coherente porque cada tramo es una diferencia dentro de la misma unidad.
 
-Son estimaciones administrativas que no sustituyen la inspección física (sección 5). Los porcentajes de alerta (75 %, 90 % y límite como ejemplo) son umbrales configurables en `notifications_alert_rule_threshold`, sin valores fijos en el esquema.
+Son estimaciones administrativas que no sustituyen la inspección física (sección 5). Los porcentajes de alerta (75 %, 90 % y límite como ejemplo) son umbrales configurables en `alerts_alert_rule_threshold`, sin valores fijos en el esquema.

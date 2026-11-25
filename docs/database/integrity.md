@@ -37,7 +37,7 @@ Estas reglas cruzan tablas (vehículo, retenciones, licencias), así que ni un `
   1. el vehículo está en `OUT_OF_SERVICE` (regla 3, **firme**);
   2. existe una retención abierta en `vehicles_vehicle_hold` para el vehículo (`released_at IS NULL AND voided_at IS NULL`). Que una retención bloquee es **firme** (sección 6, regla 6: "bloquear la asignación hasta su revisión y liberación autorizada"); qué crea las retenciones es **P10 y P17**;
   3. el conductor no tiene una licencia actual no anulada con `expires_on >= (departed_at AT TIME ZONE 'America/Guayaquil')::date` (regla 5, **firme**);
-  4. la licencia no tiene ninguna de las categorías que `drivers_license_category_rule` permite para el tipo y el PBV de la unidad (sección 7, **firme** que se exige la categoría; ver § 14). Qué unidades se comprueban en un conjunto enganchado y qué pasa si no hay regla: **DB-8**; equivalencias entre categorías: **P7**.
+  4. la licencia no tiene ninguna de las categorías que `catalogs_license_category_rule` permite para el tipo y el PBV de la unidad (sección 7, **firme** que se exige la categoría; ver § 14). Qué unidades se comprueban en un conjunto enganchado y qué pasa si no hay regla: **DB-8**; equivalencias entre categorías: **P7**.
 - Qué otros estados del vehículo impiden asignar (`IN_MAINTENANCE`, `SAFETY_SUSPENDED`, `ASSIGNED`): **P3**. Hasta la respuesta, el disparador solo aplica la regla 3; el servicio aplicará lo que decida el usuario.
 - Si un mantenimiento vencido bloquea la asignación: **P9**. No se implementa.
 - Un documento legal vencido **no** bloquea la asignación: decisión del usuario del 2026-11-24 (`CHANGE:p34-p18-docs-legales-offline`). Ni el disparador ni el servicio consultan documentos (§ 15).
@@ -78,7 +78,7 @@ Sin disparadores (si TASK-001 los rechaza), los puntos 2, 5 y 6 quedan en el ser
 ### 5.1 Tablas protegidas
 | Exigidas por la sección 12 | Protegidas por la misma razón de trazabilidad (propuesta) |
 |---|---|
-| `maintenance_record`, `inspections_inspection`, `assignments_assignment`, `vehicles_odometer_reading` | `maintenance_record_item`, `maintenance_part_line`, `maintenance_warranty`, `inspections_inspection_answer`, `inspections_amendment`, `tires_tire`, `tires_tire_mount`, `tires_tire_event`, `vehicles_vehicle`, `vehicles_vehicle_status_change`, `vehicles_vehicle_hold`, `vehicles_coupling` (alimenta el kilometraje derivado, que es historial de kilometraje), `drivers_driver`, `drivers_driver_license`, `drivers_license_points_record`, `documents_vehicle_document`, `documents_company_document`, `documents_attachment`, `incidents_incident`, `notifications_alert`, `audit_log` |
+| `maintenance_record`, `inspections_inspection`, `assignments_assignment`, `vehicles_odometer_reading` | `maintenance_record_item`, `maintenance_part_line`, `maintenance_warranty`, `inspections_inspection_answer`, `inspections_amendment`, `tires_tire`, `tires_tire_mount`, `tires_tire_event`, `vehicles_vehicle`, `vehicles_vehicle_status_change`, `vehicles_vehicle_hold`, `vehicles_coupling` (alimenta el kilometraje derivado, que es historial de kilometraje), `drivers_driver`, `drivers_driver_license`, `drivers_license_points_record`, `documents_vehicle_document`, `documents_company_document`, `documents_attachment`, `incidents_incident`, `alerts_alert`, `audit_log` |
 
 ### 5.2 Mecanismos
 1. **Columnas de anulación** (bloque **[V]**): `voided_at`, `voided_by_id`, `void_reason`, con `CHECK` "las tres o ninguna, y motivo no vacío". Toda anulación dice quién, cuándo y por qué; la aplicación escribe además el registro de auditoría `VOID`.
@@ -115,10 +115,10 @@ Las filas hijas sin columnas **[V]** propias (`maintenance_record_item`, `mainte
 
 ## 8. Alertas sin duplicados (sección 9) — DECLARATIVA
 
-- `notifications_alert_dedup_uniq`: `UNIQUE (dedup_key)`. La clave identifica el evento (tipo, objeto, nivel y ciclo; ver [`tables/08-notifications.md`](tables/08-notifications.md)).
+- `alerts_alert_dedup_uniq`: `UNIQUE (dedup_key)`. La clave identifica el evento (tipo, objeto, nivel y ciclo; ver [`tables/08-notifications.md`](tables/08-notifications.md)).
 - El evaluador programado inserta con `ON CONFLICT (dedup_key) DO NOTHING`: ejecutarlo dos veces, o dos procesos a la vez, no duplica alertas. Es la forma idempotente que exige `coding-standards.md` § 5.
 - `notifications_notification_uniq`: `UNIQUE (alert_id, recipient_id, channel)`: tampoco se duplica el aviso a una persona por un canal, aunque el envío se reintente.
-- **Nada fijo en el esquema**: los umbrales (km antes del vencimiento, meses antes de vencer la licencia, porcentaje de vida de llanta) son filas de `notifications_alert_rule_threshold`, sin valores por defecto. Los ejemplos de la especificación (6/3/1 meses, 75 %, 90 %) no están en el esquema.
+- **Nada fijo en el esquema**: los umbrales (km antes del vencimiento, meses antes de vencer la licencia, porcentaje de vida de llanta) son filas de `alerts_alert_rule_threshold`, sin valores por defecto. Los ejemplos de la especificación (6/3/1 meses, 75 %, 90 %) no están en el esquema.
 
 ## 9. Reglas que cruzan tablas (disparadores de coherencia, propuesta)
 Son validaciones que un `CHECK` no puede expresar y que Django tampoco cubre (no admite FK compuestas). Todas existen también en el SERVICIO; el disparador es la defensa en profundidad.
@@ -162,12 +162,12 @@ Coste: cada disparador es SQL que vive fuera de los modelos de Django, por lo qu
 Fichas: [`tables/02-vehicles.md`](tables/02-vehicles.md) y [`tables/12-coupling.md`](tables/12-coupling.md).
 
 ### 12.1 La unidad es coherente con su tipo
-- **FK COMPUESTA** `vehicles_vehicle (unit_type_id, is_motorized) → vehicles_unit_type (id, is_motorized)`: la copia `is_motorized` de la unidad siempre coincide con su tipo, y un tipo con unidades no puede cambiar de motorizado a remolcado.
+- **FK COMPUESTA** `vehicles_vehicle (unit_type_id, is_motorized) → catalogs_unit_type (id, is_motorized)`: la copia `is_motorized` de la unidad siempre coincide con su tipo, y un tipo con unidades no puede cambiar de motorizado a remolcado.
 - **DECLARATIVA** sobre esa copia: motor y combustible si y solo si es motorizada (`vehicles_vehicle_motor_chk`); fuente del kilometraje `ODOMETER` si y solo si es motorizada (`vehicles_vehicle_distance_source_chk`); kilometraje propio nulo si y solo si es `DERIVED` (`vehicles_vehicle_distance_values_chk`).
 
 ### 12.2 Solo una unidad motorizada que puede remolcar actúa como cabezal
 Cadena de FK compuestas, todas declarativas:
-1. `vehicles_unit_type_coupling_rule` solo admite pares tipo motorizado → tipo remolcado (columnas constantes con `CHECK` y FK compuestas a `vehicles_unit_type (id, is_motorized)`).
+1. `vehicles_unit_type_coupling_rule` solo admite pares tipo motorizado → tipo remolcado (columnas constantes con `CHECK` y FK compuestas a `catalogs_unit_type (id, is_motorized)`).
 2. `vehicles_coupling (towing_vehicle_id, towing_unit_type_id)` y `(towed_vehicle_id, towed_unit_type_id)` apuntan a `vehicles_vehicle (id, unit_type_id)`: el enganche lleva el tipo real de cada unidad.
 3. `vehicles_coupling (towing_unit_type_id, towed_unit_type_id)` apunta al par de la regla.
 
@@ -177,7 +177,7 @@ Resultado: no puede existir un enganche cuyo cabezal sea una unidad remolcada, n
 - Columna generada `coupling_period = tstzrange(coupled_at, uncoupled_at, '[)')`.
 - `vehicles_coupling_towed_overlap_excl`: `EXCLUDE USING gist (towed_vehicle_id WITH =, coupling_period WITH &&) WHERE (voided_at IS NULL)`. Cubre a la vez "no a dos cabezales a la vez" y "sin solapes en el historial", también con registros atrasados y con transacciones concurrentes (la segunda falla con `23P01`).
 - `vehicles_coupling_hitch_overlap_excl`: `EXCLUDE USING gist (towing_vehicle_id WITH =, hitch_position WITH =, coupling_period WITH &&) WHERE (voided_at IS NULL)`.
-- **Uno o varios remolcados por cabezal (DB-6)**: con el supuesto actual, `CHECK (hitch_position = 1)` convierte la segunda exclusión en "un remolcado por cabezal a la vez". Si el usuario admite varios, se retira ese `CHECK` (cambio compatible: todas las filas existentes siguen siendo válidas) y el máximo por tipo de cabezal se configura en `vehicles_unit_type` (columna nueva nula, comprobada por el servicio). No hay que rehacer la tabla ni migrar datos.
+- **Uno o varios remolcados por cabezal (DB-6)**: con el supuesto actual, `CHECK (hitch_position = 1)` convierte la segunda exclusión en "un remolcado por cabezal a la vez". Si el usuario admite varios, se retira ese `CHECK` (cambio compatible: todas las filas existentes siguen siendo válidas) y el máximo por tipo de cabezal se configura en `catalogs_unit_type` (columna nueva nula, comprobada por el servicio). No hay que rehacer la tabla ni migrar datos.
 
 ### 12.4 Sin borrado; corrección por anulación — DECLARATIVA + DISPARADOR + PRIVILEGIO
 `vehicles_coupling` es tabla protegida (§ 5): bloque **[V]**, FK `RESTRICT`, sin `DELETE`. Un enganche erróneo se anula y se sustituye por el correcto en una transacción auditada como `COUPLING_CORRECTION`; la exclusión parcial deja sitio al correcto.
@@ -199,7 +199,7 @@ Ficha y vista: [`tables/12-coupling.md`](tables/12-coupling.md).
 
 ## 14. Licencias: categorías y puntos (`docs/PROJECT.md`) — DECLARATIVA + SERVICIO
 Ficha: [`tables/06-drivers.md`](tables/06-drivers.md).
-- **Categorías configurables** (`drivers_license_category`, precarga C, E y G) y **correspondencia configurable** tipo de unidad + PBV → categorías (`drivers_license_category_rule`). `drivers_license_category_rule_overlap_excl` impide declarar la misma categoría dos veces para tramos de peso que se cruzan en un mismo tipo; `weight_range` es una columna generada con límites `(]` ("más de" exclusivo, "hasta" inclusivo), que coinciden con la redacción "hasta 3,5 t" / "más de 3,5 t".
+- **Categorías configurables** (`catalogs_license_category`, precarga C, E y G) y **correspondencia configurable** tipo de unidad + PBV → categorías (`catalogs_license_category_rule`). `catalogs_license_category_rule_overlap_excl` impide declarar la misma categoría dos veces para tramos de peso que se cruzan en un mismo tipo; `weight_range` es una columna generada con límites `(]` ("más de" exclusivo, "hasta" inclusivo), que coinciden con la redacción "hasta 3,5 t" / "más de 3,5 t".
 - **Validación en la asignación** (§ 2.3, punto 4): la licencia vigente debe tener al menos una categoría permitida. Cruza tablas: SERVICIO y DISPARADOR propuesto.
 - **Vigencia**: `expires_on` se registra desde la licencia; los 5 años son una precarga de `core_setting` para proponer la fecha, no un `CHECK`. Historial de renovaciones: cadena `renewal_of_id` única, más `superseded_at` con una sola licencia actual por conductor (`drivers_driver_license_current_uniq`).
 - **Puntos**: historial de saldos (`drivers_license_points_record`), uno por conductor y día no anulado, saldo `>= 0`; el máximo (30 en la precarga) lo valida el servicio con `core_setting`. Umbrales de alerta configurables (`offset_unit = 'POINTS'`). **No bloquean** nada mientras DB-9 no lo decida.

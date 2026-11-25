@@ -30,7 +30,7 @@ Fichas del diccionario de datos, por dominio:
 | 12 | Enganche y kilometraje de unidades remolcadas | [`tables/12-coupling.md`](tables/12-coupling.md) | `vehicles` | 1 + 1 vista |
 | | **Total** | | | **62 + 1 vista** |
 
-Cambios del 2026-11-24 (ISSUE-007): **nuevas** `vehicles_unit_type`, `vehicles_axle_configuration`, `vehicles_unit_type_coupling_rule`, `vehicles_coupling`, vista `vehicles_unit_odometer`, `drivers_license_category_rule`, `drivers_license_points_record`, `documents_company_document`, `documents_document_type_unit_type`, `documents_vehicle_document_requirement`; **cambiadas** `vehicles_vehicle` (tipo, peso, configuración, fuente del kilometraje; sin `required_license_category_id`), `vehicles_odometer_reading` (fuentes de enganche), `drivers_driver_license` (`renewal_of_id`), `drivers_license_category` y `documents_document_type` (precarga y nivel), `documents_vehicle_document`, `documents_attachment`, `notifications_alert_rule`, `notifications_alert_rule_threshold`, `notifications_alert`, `tires_tire_position_layout`, `inspections_template`.
+Cambios del 2026-11-24 (ISSUE-007): **nuevas** `catalogs_unit_type`, `catalogs_axle_configuration`, `vehicles_unit_type_coupling_rule`, `vehicles_coupling`, vista `vehicles_unit_odometer`, `catalogs_license_category_rule`, `drivers_license_points_record`, `documents_company_document`, `documents_document_type_unit_type`, `documents_vehicle_document_requirement`; **cambiadas** `vehicles_vehicle` (tipo, peso, configuración, fuente del kilometraje; sin `required_license_category_id`), `vehicles_odometer_reading` (fuentes de enganche), `drivers_driver_license` (`renewal_of_id`), `catalogs_license_category` y `documents_document_type` (precarga y nivel), `documents_vehicle_document`, `documents_attachment`, `alerts_alert_rule`, `alerts_alert_rule_threshold`, `alerts_alert`, `tires_tire_position_layout`, `inspections_template`.
 
 Las apps `users`, `vehicles`, `drivers`, `maintenance`, `tires`, `inspections`, `assignments`, `notifications` y `audit` son las de la sección 15 de la especificación. `documents`, `incidents` y `core` son **propuestas de este diseño** que debe confirmar o reubicar `software-architect` en TASK-001 (la especificación permite "proponer modificaciones justificadas"). El prefijo de tabla sigue a la app, de modo que reubicar una tabla solo cambia su prefijo.
 
@@ -47,8 +47,8 @@ Orden de creación previsto, alineado con el roadmap aprobado (C1 y C2):
 |---|---|
 | MILESTONE-02 (infraestructura) | Ninguna de negocio. Extensión `btree_gist` y, si se aprueba, roles de base de datos separados (ver § 9) |
 | MILESTONE-03 (usuarios y vehículos) | Dominio 1, dominio 2 (con tipos de unidad, configuraciones del MTOP y reglas de enganche, con su precarga), dominio 12 (`vehicles_coupling` y la vista `vehicles_unit_odometer`), `audit_log` (C1), `core_setting`, catálogos `vehicles_*` |
-| MILESTONE-04 (mantenimiento y llantas) | Dominios 3 y 4; `notifications_alert_rule`, `notifications_alert_rule_threshold`, `notifications_alert`, `notifications_notification` con canal `IN_APP` (C2); `documents_attachment` (facturas) |
-| MILESTONE-05 (conductores e inspecciones) | Dominios 5 y 6 (con `drivers_license_category`, `drivers_license_category_rule` y `drivers_license_points_record`, con su precarga); `incidents_incident` (si P21 lo confirma); `documents_document_type`, `documents_document_type_unit_type`, `documents_company_document`, `documents_vehicle_document` y `documents_vehicle_document_requirement` (documentación legal en MILESTONE-05, `CHANGE:p34-p18-docs-legales-offline`); columnas de alerta y de adjunto hacia estas tablas |
+| MILESTONE-04 (mantenimiento y llantas) | Dominios 3 y 4; `alerts_alert_rule`, `alerts_alert_rule_threshold`, `alerts_alert`, `notifications_notification` con canal `IN_APP` (C2); `documents_attachment` (facturas) |
+| MILESTONE-05 (conductores e inspecciones) | Dominios 5 y 6 (con `catalogs_license_category`, `catalogs_license_category_rule` y `drivers_license_points_record`, con su precarga); `incidents_incident` (si P21 lo confirma); `documents_document_type`, `documents_document_type_unit_type`, `documents_company_document`, `documents_vehicle_document` y `documents_vehicle_document_requirement` (documentación legal en MILESTONE-05, `CHANGE:p34-p18-docs-legales-offline`); columnas de alerta y de adjunto hacia estas tablas |
 | MILESTONE-06 (asignaciones) | `assignments_assignment` y los disparadores que la protegen |
 | MILESTONE-07 (reportes y alertas) | `notifications_alert_rule_recipient` (P23), ampliaciones de auditoría (retención, P26) |
 
@@ -87,7 +87,7 @@ Las claves foráneas que apuntan a una tabla de un hito posterior (por ejemplo `
 |---|---|---|
 | El valor gobierna lógica del código (transiciones, bloqueos, cálculos) y añadir uno exige programar | `varchar(n)` + `CHECK (col IN (...))` (Django `TextChoices`) | estado del vehículo, estado de asignación, resultado de inspección, unidad de un umbral |
 | La lista la mantiene el usuario y el código no ramifica por valor | Tabla de catálogo con FK `ON DELETE RESTRICT` y `is_active` | marca, modelo, tipo de unidad, configuración del MTOP, tipo de mantenimiento, taller, categoría de licencia, tipo de documento, motivo de retiro de llanta |
-| El catálogo es configurable, pero un atributo suyo gobierna lógica | Catálogo con una columna booleana o codificada que el código sí lee, protegida por FK compuesta cuando otra tabla depende de ella | `vehicles_unit_type.is_motorized`, `documents_document_type.level` |
+| El catálogo es configurable, pero un atributo suyo gobierna lógica | Catálogo con una columna booleana o codificada que el código sí lee, protegida por FK compuesta cuando otra tabla depende de ella | `catalogs_unit_type.is_motorized`, `documents_document_type.level` |
 | Escala ordinal fija | `smallint` + `CHECK BETWEEN` (Django `IntegerChoices`) | prioridad de alerta 1 a 5 |
 
 - **No se usan tipos `ENUM` nativos de PostgreSQL**: Django no los gestiona y alterarlos en migraciones es incómodo y no siempre transaccional.
@@ -148,7 +148,7 @@ La especificación no da cifras. Para dimensionar se toma un escenario holgado, 
 | `vehicles_odometer_reading` | ~200.000 (2 por asignación) | Índice `(vehicle_id, recorded_at DESC)` |
 | `assignments_assignment` | ~100.000 | GiST por exclusión |
 | `audit_log` | 1 a 3 millones | BRIN; particionado mensual solo si la retención (P26) y el volumen real lo exigen |
-| `notifications_alert` | decenas de miles | Deduplicación por clave única |
+| `alerts_alert` | decenas de miles | Deduplicación por clave única |
 | `documents_attachment` | ~50.000 metadatos | El peso real está en el volumen de archivos (fotos de 0,5 a 3 MB: decenas de GB al año), a dimensionar con P18 y P28 |
 
 Con estos órdenes de magnitud PostgreSQL no necesita particionado ni réplicas al inicio; los planes de ejecución se revisarán con datos reales en la Fase 8.
@@ -161,6 +161,6 @@ Con estos órdenes de magnitud PostgreSQL no necesita particionado ni réplicas 
 - Los puntos de licencia (`drivers_license_points_record`) son un dato personal más del conductor: mismo tratamiento.
 
 ### 14. Unidad, vehículo y precarga — FIRME
-- **"Unidad" en el diseño = `vehicle` en los identificadores.** Cada unidad de la flota mixta, motorizada o remolcada, es una fila de `vehicles_vehicle`; tablas y columnas conservan `vehicle` (`vehicle_id`, `documents_vehicle_document`) para no duplicar el modelo ni romper el vocabulario de la especificación. El tipo de unidad (`vehicles_unit_type`) decide qué columnas aplican.
+- **"Unidad" en el diseño = `vehicle` en los identificadores.** Cada unidad de la flota mixta, motorizada o remolcada, es una fila de `vehicles_vehicle`; tablas y columnas conservan `vehicle` (`vehicle_id`, `documents_vehicle_document`) para no duplicar el modelo ni romper el vocabulario de la especificación. El tipo de unidad (`catalogs_unit_type`) decide qué columnas aplican.
 - **Precarga**: los datos iniciales de los catálogos aprobados por el usuario (tipos de unidad, categorías de licencia, tipos de documento, códigos del MTOP) y de `core_setting` (30 puntos, 5 años) los carga una migración de datos como filas editables. No son `DEFAULT` del esquema ni constantes del código, y cambiarlos no requiere programar. La normativa sin confirmar (pesos de la Tabla del MTOP, revisión técnica de remolcados) se precarga vacía o se marca **a verificar**.
 - **Documentos vencidos y puntos bajos no bloquean nada** en el esquema (decisión del usuario para documentos; DB-9 para puntos).

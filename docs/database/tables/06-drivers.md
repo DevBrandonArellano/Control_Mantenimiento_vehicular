@@ -1,6 +1,6 @@
 # Dominio 6 — Conductores y licencias
 
-> Convenciones y bloques **[T]**, **[A]**, **[V]**, **[C]**: ver [`../README.md`](../README.md). Diagrama: [`../er-model.md`](../er-model.md) § 6. Catálogos `drivers_license_category` y `drivers_employment_status`: [`11-catalogs.md`](11-catalogs.md). Reglas de integridad: [`../integrity.md`](../integrity.md) § 14.
+> Convenciones y bloques **[T]**, **[A]**, **[V]**, **[C]**: ver [`../README.md`](../README.md). Diagrama: [`../er-model.md`](../er-model.md) § 6. Catálogos `catalogs_license_category` y `catalogs_employment_status`: [`11-catalogs.md`](11-catalogs.md). Reglas de integridad: [`../integrity.md`](../integrity.md) § 14.
 > Sección 7 de la especificación y licencias ANT de `docs/PROJECT.md` (catálogo de categorías, correspondencia tipo de unidad y peso → categorías, vigencia y puntos; decisión del usuario del 2026-11-24, `CHANGE:flota-quito-remolques`). Fase 5 (MILESTONE-05). **Contiene datos personales: las tareas que creen estas tablas son R3** (`security-policy.md`).
 
 ## `drivers_driver`
@@ -15,7 +15,7 @@
 | `phone` | `varchar(20)` | SÍ | | Teléfono, normalizado en formato E.164 (`+593…`) |
 | `email` | `varchar(254)` | SÍ | | Correo electrónico |
 | `hire_date` | `date` | NO | | Fecha de ingreso |
-| `employment_status_id` | `bigint` | NO | | FK `drivers_employment_status` `RESTRICT`. Estado laboral (valores pendientes, P19) |
+| `employment_status_id` | `bigint` | NO | | FK `catalogs_employment_status` `RESTRICT`. Estado laboral (valores pendientes, P19) |
 | `notes` | `text` | SÍ | | Observaciones. La interfaz debe advertir que no se anoten datos de salud ni otros datos sensibles |
 | bloques **[T]** y **[A]** | | | | |
 
@@ -29,7 +29,7 @@
   - `drivers_driver_name_idx` `(lower(last_names), lower(first_names))`: búsqueda y orden por apellido en la tabla de conductores.
   - Búsqueda por identificación: la sirve la restricción única.
 - Los conductores no se borran (asignaciones, inspecciones e historial de licencias los referencian); un conductor que deja la empresa cambia de estado laboral.
-- RUC: no aplica a conductores (persona natural identificada por cédula). Sí aplica a talleres (`maintenance_provider.ruc`).
+- RUC: no aplica a conductores (persona natural identificada por cédula). Sí aplica a talleres (`catalogs_maintenance_provider.ruc`).
 - **Pendiente (P19)**: si cada conductor es usuario del sistema (entonces `user_id` pasa a `NOT NULL`); si se controlan exámenes médicos (serían documentos del conductor: ver [`10-documents.md`](10-documents.md)). Los puntos de licencia ya están decididos (`drivers_license_points_record`, abajo).
 
 ## `drivers_driver_license`
@@ -65,21 +65,21 @@ Categorías que habilita una licencia (N:M entre licencia y categoría ANT).
 |---|---|---|---|---|
 | `id` | `bigint` identity | NO | | PK |
 | `license_id` | `bigint` | NO | | FK `drivers_driver_license` `RESTRICT` |
-| `category_id` | `bigint` | NO | | FK `drivers_license_category` `RESTRICT` |
+| `category_id` | `bigint` | NO | | FK `catalogs_license_category` `RESTRICT` |
 
 - Restricciones: `drivers_driver_license_category_uniq`: `UNIQUE (license_id, category_id)`.
 - Índices: la única cubre `license_id`; `category_id` con el índice de Django ("conductores habilitados para la categoría C").
 - Por qué N:M y no una columna en la licencia: admite tanto "una categoría por licencia" como "una licencia con varias categorías" sin cambiar el esquema (P19).
-- **Pendiente (P7)**: si en la normativa ANT una categoría superior habilita las inferiores (p. ej. si una E habilita lo que habilita una C). Si es así, se añadirá una tabla de equivalencias (`drivers_license_category_coverage`: categoría que habilita → categoría habilitada). Mientras tanto, solo habilitan las categorías que la correspondencia siguiente asigna de forma explícita. No se modela sin confirmar la regla, porque afecta a la seguridad operativa (sección 17.1).
+- **Pendiente (P7)**: si en la normativa ANT una categoría superior habilita las inferiores (p. ej. si una E habilita lo que habilita una C). Si es así, se añadirá una tabla de equivalencias (`catalogs_license_category_coverage`: categoría que habilita → categoría habilitada). Mientras tanto, solo habilitan las categorías que la correspondencia siguiente asigna de forma explícita. No se modela sin confirmar la regla, porque afecta a la seguridad operativa (sección 17.1).
 
-## `drivers_license_category_rule`
+## `catalogs_license_category_rule`
 Correspondencia configurable **tipo de unidad + peso bruto vehicular → categorías de licencia permitidas** (`docs/PROJECT.md`). Sustituye a la columna `vehicles_vehicle.required_license_category_id` de la v1: la categoría no se teclea en cada unidad, sino que se deduce de su tipo y su peso, y cambiar la norma es cambiar filas.
 
 | Columna | Tipo | Nulo | Defecto | Notas |
 |---|---|---|---|---|
 | `id` | `bigint` identity | NO | | PK |
-| `unit_type_id` | `bigint` | NO | | FK `vehicles_unit_type` `RESTRICT` |
-| `license_category_id` | `bigint` | NO | | FK `drivers_license_category` `RESTRICT`. Categoría que permite conducir la unidad |
+| `unit_type_id` | `bigint` | NO | | FK `catalogs_unit_type` `RESTRICT` |
+| `license_category_id` | `bigint` | NO | | FK `catalogs_license_category` `RESTRICT`. Categoría que permite conducir la unidad |
 | `gross_weight_over_kg` | `numeric(10,2)` | SÍ | | Límite inferior **exclusivo** del PBV ("más de 3,5 t" → `3500`). Nulo = sin límite inferior |
 | `gross_weight_up_to_kg` | `numeric(10,2)` | SÍ | | Límite superior **inclusivo** del PBV ("hasta 3,5 t" → `3500`). Nulo = sin límite superior |
 | `weight_range` | `numrange` | NO | generada | `numrange(gross_weight_over_kg, gross_weight_up_to_kg, '(]')`. Columna generada almacenada |
@@ -89,8 +89,8 @@ Correspondencia configurable **tipo de unidad + peso bruto vehicular → categor
 
 - Semántica: las categorías permitidas para una unidad son las de las reglas activas con su `unit_type_id` cuyo `weight_range` contiene su `gross_vehicle_weight_kg`. El conductor debe tener una licencia vigente con **al menos una** de ellas. Varias filas para la misma unidad expresan "C o E".
 - Restricciones:
-  - `drivers_license_category_rule_weights_chk`: `(gross_weight_over_kg IS NULL OR gross_weight_over_kg >= 0) AND (gross_weight_up_to_kg IS NULL OR gross_weight_up_to_kg > 0) AND (gross_weight_over_kg IS NULL OR gross_weight_up_to_kg IS NULL OR gross_weight_over_kg < gross_weight_up_to_kg)`.
-  - `drivers_license_category_rule_overlap_excl`: `EXCLUDE USING gist (unit_type_id WITH =, license_category_id WITH =, weight_range WITH &&) WHERE (is_active)`. La misma categoría no se declara dos veces para tramos de peso que se cruzan (evita reglas duplicadas o contradictorias al editarlas).
+  - `catalogs_license_category_rule_weights_chk`: `(gross_weight_over_kg IS NULL OR gross_weight_over_kg >= 0) AND (gross_weight_up_to_kg IS NULL OR gross_weight_up_to_kg > 0) AND (gross_weight_over_kg IS NULL OR gross_weight_up_to_kg IS NULL OR gross_weight_over_kg < gross_weight_up_to_kg)`.
+  - `catalogs_license_category_rule_overlap_excl`: `EXCLUDE USING gist (unit_type_id WITH =, license_category_id WITH =, weight_range WITH &&) WHERE (is_active)`. La misma categoría no se declara dos veces para tramos de peso que se cruzan (evita reglas duplicadas o contradictorias al editarlas).
 - Índices: el GiST de la exclusión sirve la consulta de la asignación (`unit_type_id = T AND weight_range @> W`).
 - **Precarga** (correspondencia que describe `docs/PROJECT.md`; editable y **a verificar** con la ANT):
 
@@ -131,6 +131,6 @@ Saldo de puntos de la licencia del conductor (30 iniciales, `docs/PROJECT.md`), 
   - `drivers_license_points_record_day_uniq`: `UNIQUE (driver_id, observed_on) WHERE voided_at IS NULL`. Un saldo por conductor y día; un error se anula y se registra de nuevo.
   - Coherencia **[V]**.
 - Índices: la única parcial sirve "saldo vigente del conductor" (`ORDER BY observed_on DESC LIMIT 1`) y su historial. Para el evaluador de alertas, `DISTINCT ON (driver_id)` sobre la misma clave (cientos de conductores).
-- Alerta: tipo `LICENSE_POINTS_LOW`, con umbrales configurables en puntos (`offset_unit = 'POINTS'`) en `notifications_alert_rule_threshold` ([`08-notifications.md`](08-notifications.md)). Ningún umbral está fijado en el esquema.
+- Alerta: tipo `LICENSE_POINTS_LOW`, con umbrales configurables en puntos (`offset_unit = 'POINTS'`) en `alerts_alert_rule_threshold` ([`08-notifications.md`](08-notifications.md)). Ningún umbral está fijado en el esquema.
 - Captura de la consulta a la ANT, si se adjunta: `documents_attachment.license_points_record_id`.
 - **Pendiente (DB-9)**: si unos puntos bajos (o cero) bloquean la asignación. Hoy solo generan alerta; el esquema no impone ningún bloqueo.

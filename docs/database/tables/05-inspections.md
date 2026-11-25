@@ -15,7 +15,7 @@ Plantilla lógica (p. ej. "Inspección semanal de camión").
 |---|---|---|---|---|
 | bloque **[C]** | | | | |
 | `purpose` | `varchar(24)` | NO | | `WEEKLY`, `ASSIGNMENT_DELIVERY`, `ASSIGNMENT_RETURN` |
-| `unit_type_id` | `bigint` | SÍ | | FK `vehicles_unit_type` `RESTRICT`. Tipo de unidad al que se aplica la plantilla. Nulo = plantilla general |
+| `unit_type_id` | `bigint` | SÍ | | FK `catalogs_unit_type` `RESTRICT`. Tipo de unidad al que se aplica la plantilla. Nulo = plantilla general |
 
 - Restricciones: `inspections_template_purpose_chk`: `purpose IN ('WEEKLY','ASSIGNMENT_DELIVERY','ASSIGNMENT_RETURN')`; únicas de **[C]**.
 - Las unidades remolcadas tienen inspecciones propias (`docs/PROJECT.md`): una plantilla por tipo de unidad permite que la del semirremolque no pregunte por luces de cabina, nivel de aceite o cinturones. Cuál se usa: la del tipo de la unidad si existe y está activa; si no, la general.

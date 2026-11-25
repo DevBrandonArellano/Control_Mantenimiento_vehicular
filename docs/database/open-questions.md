@@ -24,24 +24,24 @@ Ordenadas por impacto. Conviene responderlas antes de crear las tablas del hito 
 ## Contexto operativo
 - **P1. Vías públicas.** Resuelta por el usuario el 2026-11-16: sí circulan. Consecuencias: `vehicles_vehicle.plate` es `NOT NULL` y único; entra la documentación legal. **SUPUESTO**: toda unidad, también las remolcadas, tiene placa (si hay unidades en trámite, la placa pasa a nula con único parcial).
 - **Documentación legal.** Decidido por el usuario el 2026-11-24 (`CHANGE:p34-p18-docs-legales-offline`, `CHANGE:flota-quito-remolques`): catálogo configurable de tipos de documento con nivel empresa o unidad, precargado con la lista de `docs/PROJECT.md`; SPPAT en lugar de SOAT (`CHANGE:docs-sppat-en-lugar-de-soat`); un vencido **solo alerta y no bloquea** la asignación. Modelado en [`tables/10-documents.md`](tables/10-documents.md). **Pendiente** (`docs/PROJECT.md`): campos de cada documento y antelación de las alertas (caben sin cambios: columnas comunes y umbrales por tipo). **A verificar** (normativa): si la AMT revisa los semirremolques por separado y la vigencia del certificado del MTOP.
-- **P2. Tipos de equipo, sedes, volumen.** Tipos de equipo decididos por el usuario el 2026-11-24 (`CHANGE:flota-quito-remolques`): flota mixta con catálogo `vehicles_unit_type` (camión rígido, tractocamión, semirremolque, remolque, volqueta) y una sola planta en Quito. Sedes: **SUPUESTO** una; si hay varias, `core_site` y una FK en unidad, conductor y usuario (cambio compatible, pero toca autorización por sede). Volumen: escenario provisional en [`README.md`](README.md) § 12.
+- **P2. Tipos de equipo, sedes, volumen.** Tipos de equipo decididos por el usuario el 2026-11-24 (`CHANGE:flota-quito-remolques`): flota mixta con catálogo `catalogs_unit_type` (camión rígido, tractocamión, semirremolque, remolque, volqueta) y una sola planta en Quito. Sedes: **SUPUESTO** una; si hay varias, `core_site` y una FK en unidad, conductor y usuario (cambio compatible, pero toca autorización por sede). Volumen: escenario provisional en [`README.md`](README.md) § 12.
 
 ## Vehículos y kilometraje
 - **P3. Estados que permiten asignar.** **Cabe**: el esquema solo impone `OUT_OF_SERVICE` (explícito en la sección 8). El resto lo aplicará el servicio según la respuesta.
 - **P4. Transiciones y estados automáticos.** **Cabe**: no hay transiciones en el esquema; `vehicles_vehicle_status_change` registra todas. **SUPUESTO**: `operational_status` almacenado (no derivado). **DB-1**: ¿cómo se da de baja definitivamente un vehículo (venta, chatarra)? No hay estado para ello entre los cinco de la especificación; propuesta: sexto estado `DECOMMISSIONED` o fecha de baja, solo si el usuario lo confirma.
 - **P5. Kilometraje confirmado.** **SUPUESTO**: columnas `is_confirmed`, `confirmed_by_id` y lista de fuentes (`INITIAL`, `MANUAL`, `ASSIGNMENT_START`, `ASSIGNMENT_END`, `INSPECTION`, `MAINTENANCE`, `CORRECTION`). Si toda lectura nace confirmada, las columnas de confirmación se rellenan al insertar. Pendiente también: lecturas con fecha anterior a la última, efecto de anular la última lectura, quién autoriza correcciones.
 - **P6. Horómetro.** **No modelado**. Si se confirma: tabla `vehicles_hour_meter_reading` paralela a la de kilometraje (mismas reglas), `current_engine_hours` en el vehículo e `interval_engine_hours` en la tarea de plan. Cambio compatible.
-- **P7. Categoría de licencia del vehículo.** Correspondencia decidida por el usuario el 2026-11-24: configurable por tipo de unidad y peso (`drivers_license_category_rule`, precarga según `docs/PROJECT.md`); la columna `vehicles_vehicle.required_license_category_id` de la v1 se retira. **Sigue pendiente**: si una categoría habilita las inferiores (equivalencias, `drivers_license_category_coverage`, **no modelado**) y qué unidades se comprueban en un conjunto enganchado (DB-8).
+- **P7. Categoría de licencia del vehículo.** Correspondencia decidida por el usuario el 2026-11-24: configurable por tipo de unidad y peso (`catalogs_license_category_rule`, precarga según `docs/PROJECT.md`); la columna `vehicles_vehicle.required_license_category_id` de la v1 se retira. **Sigue pendiente**: si una categoría habilita las inferiores (equivalencias, `catalogs_license_category_coverage`, **no modelado**) y qué unidades se comprueban en un conjunto enganchado (DB-8).
 - **DB-2. Unidad de la capacidad de carga.** **SUPUESTO**: kilogramos (`load_capacity_kg`), igual que el peso bruto vehicular. La especificación no da unidad. La capacidad es nula en unidades sin carga propia (tractocamión).
 
 ## Mantenimiento
 - **P8. Planes por km, tiempo u horas; precedencia.** **SUPUESTO**: `interval_km` e `interval_days`, ambos opcionales con al menos uno; vence lo primero que se cumpla; un plan activo por vehículo y uno por modelo; para un mismo tipo, la tarea del plan del vehículo prevalece sobre la del modelo. Pendiente: punto de partida sin ejecución previa.
-- **P9. Próximo, pendiente, vencido; bloqueo.** **Cabe**: niveles configurables en `notifications_alert_rule_threshold` (unidad `KM` o `DAYS`, positivos antes, negativos después). Bloqueo por mantenimiento vencido: **no modelado**.
-- **P11. Flujo de estados, talleres, repuestos.** **SUPUESTO**: estados `SCHEDULED`, `IN_PROGRESS`, `COMPLETED` (si no hay flujo, todo nace `COMPLETED`); taller como catálogo `maintenance_provider`; técnico y repuestos como texto libre; varias tareas por registro. Inventario de repuestos: **no modelado**.
+- **P9. Próximo, pendiente, vencido; bloqueo.** **Cabe**: niveles configurables en `alerts_alert_rule_threshold` (unidad `KM` o `DAYS`, positivos antes, negativos después). Bloqueo por mantenimiento vencido: **no modelado**.
+- **P11. Flujo de estados, talleres, repuestos.** **SUPUESTO**: estados `SCHEDULED`, `IN_PROGRESS`, `COMPLETED` (si no hay flujo, todo nace `COMPLETED`); taller como catálogo `catalogs_maintenance_provider`; técnico y repuestos como texto libre; varias tareas por registro. Inventario de repuestos: **no modelado**.
 - **P12. Garantía por km, IVA, adjuntos.** **SUPUESTO**: `maintenance_warranty.km_limit` opcional; `tax_amount` opcional con total generado. **DB-3**: ¿los costos de mano de obra y repuestos se capturan con o sin IVA? Formatos, tamaño y retención de adjuntos: configuración, no esquema.
 
 ## Llantas
-- **P13. Esquema de posiciones, repuestos, bodega.** **SUPUESTO**: esquema de posiciones (`tires_tire_position_layout`) asignado a cada vehículo, posiciones de repuesto (`is_spare`), llanta en bodega = activa sin montaje abierto. Si el esquema debe venir del modelo, se añade la FK en `vehicles_vehicle_model` como valor sugerido.
+- **P13. Esquema de posiciones, repuestos, bodega.** **SUPUESTO**: esquema de posiciones (`tires_tire_position_layout`) asignado a cada vehículo, posiciones de repuesto (`is_spare`), llanta en bodega = activa sin montaje abierto. Si el esquema debe venir del modelo, se añade la FK en `catalogs_vehicle_model` como valor sugerido.
 - **P14. Vida acumulada, reencauche, labrado, bloqueos.** **Cabe** la llanta que cambia de camión (montajes en varios vehículos; propuesta: la vida consumida suma todos los montajes). **No modelado**: reencauche (`tires_tire_life_cycle`), profundidad de labrado (`tread_depth_mm` en el evento), bloqueo al alcanzar el límite. Si las llantas de repuesto cuentan desgaste: pendiente.
 
 ## Inspecciones
@@ -95,7 +95,7 @@ Origen de todas: flota mixta, enganche, licencias y documentación de `docs/PROJ
 
 **DB-6. ¿Un cabezal arrastra una sola unidad a la vez o puede arrastrar varias (doble remolque, tren de carretera)?**
 - A. Una sola. Se mantiene `CHECK (hitch_position = 1)`.
-- B. Varias, con un máximo por tipo de cabezal. Se retira el `CHECK` y se añade `vehicles_unit_type.max_towed_units` (nula), comprobada por el servicio.
+- B. Varias, con un máximo por tipo de cabezal. Se retira el `CHECK` y se añade `catalogs_unit_type.max_towed_units` (nula), comprobada por el servicio.
 - Recomendación: A, salvo que la flota opere hoy con dobles remolques (las configuraciones citadas, `3S2`, `3S3` y `2R2`, son de una sola unidad remolcada). B cabe después sin rehacer la tabla (§ 12.3 de [`integrity.md`](integrity.md)).
 - Bloquea: nada para empezar MILESTONE-03 (el supuesto A es reversible); sí la precarga definitiva.
 
@@ -147,7 +147,7 @@ Origen de todas: flota mixta, enganche, licencias y documentación de `docs/PROJ
 **DB-14. Código de la Tabla del MTOP en las unidades articuladas.**
 - A. Cada unidad guarda el código del conjunto que suele formar (`3S2` en el tractocamión y en el semirremolque, como en el ejemplo del usuario).
 - B. Cada unidad guarda su propio código y el conjunto se registra en el enganche (`vehicles_coupling.combination_configuration_id`).
-- Recomendación: A para los datos de alta, porque es como el usuario lo expresa y la Tabla clasifica los conjuntos articulados; registrar además la combinación real en el enganche cuando difiera. El esquema admite ambas (`vehicles_axle_configuration.scope`). **A verificar**: la versión vigente de la Tabla y sus pesos máximos.
+- Recomendación: A para los datos de alta, porque es como el usuario lo expresa y la Tabla clasifica los conjuntos articulados; registrar además la combinación real en el enganche cuando difiera. El esquema admite ambas (`catalogs_axle_configuration.scope`). **A verificar**: la versión vigente de la Tabla y sus pesos máximos.
 - Bloquea: la precarga de configuraciones de MILESTONE-03.
 
 **DB-15. ¿Qué tipos de unidad remolcan a cuáles?**
