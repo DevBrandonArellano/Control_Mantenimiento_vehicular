@@ -117,7 +117,32 @@
 - Origen: general
 - Resolución: _(pendiente)_
 
-## ISSUE-023 [MAJOR] [OPEN] TASK-001: database.md:60,65-70: apply_km_fn solo en AFTER INSERT y sin poder leer lecturas; anular o corregir la última lectura deja current_odometer_km con el valor anulado y bloquea la lectura correcta por kilometraje decreciente; falta vía de recálculo y su prueba (TASK-001)
+## ISSUE-023 [MAJOR] [CLOSED] TASK-001: database.md:60,65-70: apply_km_fn solo en AFTER INSERT y sin poder leer lecturas; anular o corregir la última lectura deja current_odometer_km con el valor anulado y bloquea la lectura correcta por kilometraje decreciente; falta vía de recálculo y su prueba (TASK-001)
+- Detectado: 2026-11-25
+- Origen: TASK-001
+- Resolución: Resuelto en 650b1a1: apply_km_fn recalcula la última lectura vigente al insertar, anular y confirmar; code-reviewer y security-engineer (4.ª revisión, 2026-11-25) sin BLOCKER ni MAJOR (2026-11-25)
+
+## ISSUE-024 [MINOR] [OPEN] database.md:40,65,75: el valor inicial del alta de current_odometer_km no es una lectura; rompe la invariante 'última lectura vigente' y el recálculo no puede volver a ese valor (registrar el valor inicial como primera lectura o matizar la regla) (TASK-001)
+- Detectado: 2026-11-25
+- Origen: TASK-001
+- Resolución: _(pendiente)_
+
+## ISSUE-025 [MINOR] [OPEN] database.md:65-70: INSERT de varias filas de la misma unidad deja mal previous_km desde la 2.ª fila (los AFTER ROW corren al terminar la sentencia); prohibir el INSERT multifila de lecturas o tomar la base de la tabla (TASK-001)
+- Detectado: 2026-11-25
+- Origen: TASK-001
+- Resolución: _(pendiente)_
+
+## ISSUE-026 [MINOR] [OPEN] database.md:65,72: con la confirmación posterior (P5) la cadena puede decrecer al confirmar fuera de orden y is_confirmed true→false es posible; resolver con P5 (una pendiente por unidad o encadenar con la última no anulada; confirmación solo false→true) (TASK-001)
+- Detectado: 2026-11-25
+- Origen: TASK-001
+- Resolución: _(pendiente)_
+
+## ISSUE-027 [MINOR] [OPEN] database.md:69: fleet_app puede insertar una lectura con id explícito (identidad BY DEFAULT); un id máximo bloquea las lecturas de la unidad; conceder INSERT por columnas sin id o rechazarlo, con prueba (TASK-001)
+- Detectado: 2026-11-25
+- Origen: TASK-001
+- Resolución: _(pendiente)_
+
+## ISSUE-028 [MINOR] [OPEN] backend.md:87 duplica database.md:40 (update_fields) y database.md:41 dice 'único miembro' donde la prueba dice 'único miembro directo'; dejar una sola versión y alinear la redacción (TASK-001)
 - Detectado: 2026-11-25
 - Origen: TASK-001
 - Resolución: _(pendiente)_

@@ -9,7 +9,7 @@ IN_PROGRESS
 MILESTONE-01
 
 ## Active Task
-TASK-001 (IN_PROGRESS)
+TASK-001 (IN_REVIEW)
 TASK-004 (IN_PROGRESS)
 
 ## Last Completed Task
@@ -24,7 +24,7 @@ Dejar aprobables el stack del proyecto (ADR-001 en PROPOSED), las reglas de stac
 - [x] Fase 1: plan de implementación por fases y hitos del roadmap (TASK-005)
 
 ## In Progress
-- [ ] Definir stack y reglas del proyecto (TASK-001 · IN_PROGRESS)
+- [ ] Definir stack y reglas del proyecto (TASK-001 · IN_REVIEW)
 - [ ] Fase 1: modelo entidad-relación y propuesta de tablas PostgreSQL (TASK-004 · IN_PROGRESS)
 
 ## Blocked
@@ -35,13 +35,12 @@ Dejar aprobables el stack del proyecto (ADR-001 en PROPOSED), las reglas de stac
 - ISSUE-008 [MAJOR] [OPEN] TASK-004: los CHECK de motivo no vacío (bloque [V] de README.md:100, vehicles_odometer_reading_correction_chk, vehicles_vehicle_hold_release_chk, drivers_license_points_record_source_chk) aceptan NULL porque un CHECK que da NULL se cumple (TASK-004)
 - ISSUE-009 [MAJOR] [OPEN] TASK-004: FK de módulos inferiores hacia superiores contra el grafo acíclico de ARCHITECTURE (arco de adjuntos y de alertas hacia dominios, vehicle_status_change y vehicle_hold hacia assignments/maintenance/inspections/incidents, tire_layout_id hacia tires, license_category_rule hacia vehicles); el vínculo debe vivir en el módulo del dominio (TASK-004)
 - ISSUE-021 [MAJOR] [OPEN] TASK-004: el disparador de kilometraje (tipo 3, integrity.md:66) se diseña SECURITY DEFINER porque fleet_app no tiene UPDATE sobre current_odometer_km, contra database.md:54 (SECURITY INVOKER en todas); decidir (a) sin retirada de UPDATE por columna o (b) excepción DEFINER en la regla de stack (aprobación del usuario) (TASK-004)
-- ISSUE-023 [MAJOR] [OPEN] TASK-001: database.md:60,65-70: apply_km_fn solo en AFTER INSERT y sin poder leer lecturas; anular o corregir la última lectura deja current_odometer_km con el valor anulado y bloquea la lectura correcta por kilometraje decreciente; falta vía de recálculo y su prueba (TASK-001)
 
 ## Last Validation
 _TASK-001_
-- Implementation: PENDING
+- Implementation: PASS
 - Documentation: PASS
-- Review code-reviewer: CAMBIOS
+- Review code-reviewer: APROBADO
 - Review documentation-engineer: APROBADO
 - Review security-engineer: CAMBIOS
 _TASK-004_
