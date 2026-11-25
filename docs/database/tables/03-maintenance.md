@@ -7,7 +7,7 @@
 Un registro de mantenimiento (`maintenance_record`) es una intervención en un vehículo, con su taller, costos, factura y garantía. Puede incluir varias tareas (`maintenance_record_item`), cada una de un tipo de mantenimiento. Motivo: los planes son por tipo (aceite, filtros, frenos) y una misma visita al taller suele cubrir varios; con una tarea por registro habría que partir la factura y los costos. Si el usuario prefiere un tipo por registro, basta con limitar a una tarea por registro (`UNIQUE (record_id)`), sin cambiar el modelo. **SUPUESTO (pendiente de confirmar, P11)**.
 
 ## `maintenance_plan`
-Plan preventivo configurable "por vehículo o modelo" (sección 4).
+Plan preventivo configurable "por vehículo o modelo" (sección 4). Aplica igual a las unidades remolcadas, que tienen plan propio (`docs/PROJECT.md`): un semirremolque es un `vehicles_vehicle` con su modelo, así que admite plan por unidad o por modelo sin cambios de esquema. Sus tareas específicas (p. ej. quinta rueda o perno rey) son filas del catálogo `maintenance_type`.
 
 | Columna | Tipo | Nulo | Defecto | Notas |
 |---|---|---|---|---|
@@ -60,8 +60,8 @@ Intervención de mantenimiento preventivo o correctivo (sección 4). No se borra
 | `status` | `varchar(12)` | NO | | **SUPUESTO (pendiente de confirmar, P11)**: `SCHEDULED`, `IN_PROGRESS`, `COMPLETED`. La especificación solo registra trabajos hechos ("fecha de realización"), pero el calendario de mantenimientos (sección 14) sugiere programados. Si no hay flujo, todo registro nace `COMPLETED` |
 | `scheduled_on` | `date` | SÍ | | Fecha programada (si hay flujo) |
 | `performed_on` | `date` | SÍ | | Fecha de realización |
-| `odometer_km` | `integer` | SÍ | | Kilometraje al momento del mantenimiento |
-| `odometer_reading_id` | `bigint` | SÍ | | FK `vehicles_odometer_reading` `RESTRICT`. Lectura que generó este registro, si actualizó el kilometraje del vehículo (P5) |
+| `odometer_km` | `integer` | SÍ | | Kilometraje de la unidad intervenida al momento del mantenimiento (en una remolcada sin hubodómetro, el derivado de `vehicles_unit_odometer`) |
+| `odometer_reading_id` | `bigint` | SÍ | | FK `vehicles_odometer_reading` `RESTRICT`. Lectura que generó este registro, si actualizó el kilometraje de la unidad (P5). Siempre nula en una unidad `DERIVED`, que no tiene lecturas |
 | `provider_id` | `bigint` | SÍ | | FK `maintenance_provider` `RESTRICT`. Taller o proveedor. **SUPUESTO (P11)**: catálogo de talleres. Nulo solo en registros históricos sin dato |
 | `technician_name` | `varchar(150)` | SÍ | | Técnico responsable. Texto libre (**SUPUESTO P11**: no hay catálogo de técnicos) |
 | `description` | `text` | NO | | Descripción del trabajo |
@@ -148,8 +148,8 @@ Garantía de un trabajo (sección 4: garantía, inicio y vencimiento) y base de 
 No se almacena: se calcula en una consulta (vista de base de datos o consulta del servicio, a decidir en la Fase 4) con:
 1. tareas de plan aplicables al vehículo (plan del vehículo y plan de su modelo, con la precedencia de P8);
 2. última ejecución no anulada de cada tarea (`maintenance_record_item_plan_item_idx`);
-3. `vehicles_vehicle.current_odometer_km`.
+3. kilometraje actual de la unidad, `vehicles_unit_odometer.current_km` (propio en motorizadas y remolcadas con hubodómetro; derivado del cabezal en las demás, ver [`12-coupling.md`](12-coupling.md)).
 
-Kilometraje restante = `km de la última ejecución + interval_km − current_odometer_km`. Guardarlo duplicaría un dato que cambia con cada lectura de kilometraje. Si el volumen o el dashboard lo exigen, se materializa después con evidencia de rendimiento.
+Kilometraje restante = `km de la última ejecución + interval_km − current_km`. Guardarlo duplicaría un dato que cambia con cada lectura de kilometraje. Si el volumen o el dashboard lo exigen, se materializa después con evidencia de rendimiento.
 
 **Pendiente (P8, P28)**: punto de partida cuando no hay ejecución previa (vehículo recién incorporado o carga inicial). Propuesta: registrar la última ejecución conocida como un registro histórico `COMPLETED` sin costos; no se implementa sin confirmación.

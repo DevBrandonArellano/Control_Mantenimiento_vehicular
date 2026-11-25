@@ -15,7 +15,7 @@
 | `occurred_at` | `timestamptz` | NO | `now()` | Fecha y hora (instante de la transacción) |
 | `actor_id` | `bigint` | SÍ | | FK `users_user` `RESTRICT`. Usuario que realizó la acción. Nulo si fue un proceso del sistema |
 | `actor_username` | `varchar(150)` | SÍ | | Nombre de usuario en ese momento (el registro sigue siendo legible aunque el usuario cambie de nombre) |
-| `action` | `varchar(40)` | NO | | Tipo de operación: `CREATE`, `UPDATE`, `VOID`, `STATUS_CHANGE`, `AUTHORIZE`, `ODOMETER_CORRECTION`, `INSPECTION_AMENDMENT`, `LOGIN`, `LOGIN_FAILED`, `PERMISSION_CHANGE`… (lista cerrada en el código; P26) |
+| `action` | `varchar(40)` | NO | | Tipo de operación: `CREATE`, `UPDATE`, `VOID`, `STATUS_CHANGE`, `AUTHORIZE`, `ODOMETER_CORRECTION`, `COUPLE`, `UNCOUPLE`, `COUPLING_CORRECTION`, `DERIVED_KM_BASE_CORRECTION`, `INSPECTION_AMENDMENT`, `DOCUMENT_RENEWAL`, `DOCUMENT_REQUIREMENT_CHANGE`, `LICENSE_RENEWAL`, `LICENSE_POINTS_RECORD`, `LOGIN`, `LOGIN_FAILED`, `PERMISSION_CHANGE`… (lista cerrada en el código; P26) |
 | `entity_table` | `varchar(63)` | NO | | Tabla del registro afectado |
 | `entity_id` | `bigint` | NO | | Clave del registro afectado. Sin FK: apunta a cualquier tabla |
 | `old_values` | `jsonb` | SÍ | | Valores anteriores (solo campos cambiados en `UPDATE`; nulo en `CREATE`) |
@@ -39,4 +39,9 @@
   - los importes se serializan como texto decimal (no como número de coma flotante JSON) para no perder precisión.
 - Inmutabilidad: ni `UPDATE` ni `DELETE` (ver [`../integrity.md`](../integrity.md) § 10). La purga por retención (P26) la hace un procedimiento de mantenimiento con un rol distinto, y se documenta como migración o tarea operativa propia.
 - Volumen y particionado: ver [`../README.md`](../README.md) § 12. Si hiciera falta particionar por mes, la clave primaria pasaría a `(id, occurred_at)`; es un cambio que se decide con datos reales.
+- Operaciones de la flota mixta que este diseño propone como críticas (`CHANGE:flota-quito-remolques`; la lista definitiva es P26):
+  - enganche y desenganche (`COUPLE`, `UNCOUPLE`, con unidad, cabezal, instante y kilometraje del cabezal en `new_values`);
+  - corrección de un enganche (`COUPLING_CORRECTION`: anulación del erróneo y alta del correcto con el mismo `request_id`) y del punto de partida del kilometraje derivado (`DERIVED_KM_BASE_CORRECTION`);
+  - corrección de kilometraje (`ODOMETER_CORRECTION`), también la de un hubodómetro;
+  - excepciones de exigibilidad de documentos (`DOCUMENT_REQUIREMENT_CHANGE`) y registros de puntos de licencia (`LICENSE_POINTS_RECORD`).
 - **Pendiente (P26)**: qué operaciones son críticas (requerido antes de la Fase 3), retención y quién consulta. **Pendiente (P25)**: si los inicios de sesión se auditan aquí o en el registro de la librería de autenticación.

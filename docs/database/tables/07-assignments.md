@@ -4,7 +4,7 @@
 > Sección 8 de la especificación (asignaciones, Fase 6) y "novedades / incidencias" de las secciones 6, 8, 10 y 11 (Fase 5).
 
 ## `assignments_assignment`
-Uso de un camión por un conductor durante un periodo, con su entrega y recepción (sección 8). No se borra físicamente.
+Uso de una unidad por un conductor durante un periodo, con su entrega y recepción (sección 8). No se borra físicamente. **SUPUESTO (pendiente de confirmar, DB-7)**: solo se asignan unidades motorizadas (lo valida el servicio); el remolcado va con su cabezal por el historial de enganche.
 
 | Columna | Tipo | Nulo | Defecto | Notas |
 |---|---|---|---|---|
@@ -53,7 +53,9 @@ Ciclo de estados propuesto (**SUPUESTO P20**): `REQUESTED → AUTHORIZED → IN_
   - vehículo no `OUT_OF_SERVICE` (regla 3; **firme**). Qué otros estados impiden asignar: P3;
   - sin retención abierta en `vehicles_vehicle_hold` (regla 4 y sección 6.6; **firme** que una retención bloquea; qué crea retenciones: P10, P17);
   - conductor con licencia vigente: `expires_on >= fecha local de salida` (regla 5; **firme**). Si debe seguir vigente hasta la devolución prevista: P20;
-  - categoría de la licencia compatible con el vehículo (sección 7; **pendiente P7**).
+  - categoría de la licencia compatible con la unidad (sección 7; **firme** que se exige): la licencia vigente tiene al menos una de las categorías que `drivers_license_category_rule` permite para el tipo y el PBV de la unidad ([`06-drivers.md`](06-drivers.md)). **Pendiente (DB-8)**: si se comprueban también las unidades enganchadas y qué pasa si una unidad no tiene ninguna regla; **pendiente (P7)**: si una categoría habilita las inferiores.
+- Lo que **no** se valida al asignar: documentos legales vencidos o que faltan (solo alertan; decisión del usuario del 2026-11-24, `CHANGE:p34-p18-docs-legales-offline`) y, mientras DB-9 no diga otra cosa, el saldo de puntos de la licencia.
+- **Unidades remolcadas**: la asignación es de una unidad motorizada; qué remolcado llevaba se obtiene cruzando su `usage_period` con `vehicles_coupling.coupling_period` del cabezal, sin duplicarlo en la asignación. **Pendiente (DB-7)**: si el remolcado se asigna explícitamente al conductor (y si entonces pasa a `ASSIGNED`); **pendiente (DB-13)**: si una retención del remolcado enganchado bloquea la salida del cabezal.
 - Índices:
   - Los GiST de las dos exclusiones sirven "¿quién usó el camión V en la fecha T?" (`vehicle_id = V AND usage_period @> T`) y "asignaciones del conductor en un periodo".
   - `assignments_assignment_active_vehicle_idx` `(vehicle_id) WHERE status IN ('AUTHORIZED','IN_PROGRESS') AND voided_at IS NULL`: asignación en curso o pendiente de salida de un camión (pantalla del vehículo, indicador "camiones asignados").

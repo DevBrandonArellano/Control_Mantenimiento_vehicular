@@ -15,9 +15,13 @@ Plantilla lógica (p. ej. "Inspección semanal de camión").
 |---|---|---|---|---|
 | bloque **[C]** | | | | |
 | `purpose` | `varchar(24)` | NO | | `WEEKLY`, `ASSIGNMENT_DELIVERY`, `ASSIGNMENT_RETURN` |
+| `unit_type_id` | `bigint` | SÍ | | FK `vehicles_unit_type` `RESTRICT`. Tipo de unidad al que se aplica la plantilla. Nulo = plantilla general |
 
 - Restricciones: `inspections_template_purpose_chk`: `purpose IN ('WEEKLY','ASSIGNMENT_DELIVERY','ASSIGNMENT_RETURN')`; únicas de **[C]**.
-- **Pendiente (P18)**: si hay plantillas distintas por modelo de vehículo. Ampliación compatible: `vehicle_model_id bigint NULL` con única parcial `(purpose, vehicle_model_id)` entre plantillas activas. Mientras tanto: `inspections_template_purpose_active_uniq`: `UNIQUE (purpose) WHERE is_active` (**SUPUESTO**: una plantilla activa por propósito).
+- Las unidades remolcadas tienen inspecciones propias (`docs/PROJECT.md`): una plantilla por tipo de unidad permite que la del semirremolque no pregunte por luces de cabina, nivel de aceite o cinturones. Cuál se usa: la del tipo de la unidad si existe y está activa; si no, la general.
+- `inspections_template_purpose_active_uniq`: `UNIQUE (purpose, COALESCE(unit_type_id, 0)) WHERE is_active`. **SUPUESTO**: una plantilla activa por propósito y tipo de unidad.
+- **Pendiente (DB-11)**: si las remolcadas llevan inspección semanal propia, si se inspecciona el conjunto con el cabezal o si no se inspeccionan por separado. El esquema actual cubre la primera opción sin cambios y admite la segunda como ampliación compatible (`coupling_id` nulo en la inspección).
+- **Pendiente (P18)**: si hay plantillas distintas por modelo de vehículo. Ampliación compatible: `vehicle_model_id bigint NULL` incorporado a la misma única parcial.
 
 ## `inspections_template_version`
 | Columna | Tipo | Nulo | Defecto | Notas |
@@ -85,11 +89,11 @@ Inspección realizada a un vehículo. No se borra físicamente; finalizada, no s
 | `started_at` | `timestamptz` | NO | `now()` | Fecha y hora |
 | `finalized_at` | `timestamptz` | SÍ | | |
 | `period_start` | `date` | SÍ | | Inicio de la semana a la que corresponde (solo `WEEKLY`). Lo calcula la aplicación en `America/Guayaquil` según P16 |
-| `odometer_km` | `integer` | NO | | Kilometraje |
+| `odometer_km` | `integer` | NO | | Kilometraje de la unidad inspeccionada. En una remolcada sin hubodómetro lo rellena la aplicación con el derivado (`vehicles_unit_odometer`); no genera lectura |
 | `odometer_reading_id` | `bigint` | SÍ | | FK `vehicles_odometer_reading` `RESTRICT`. Lectura generada, si la inspección actualiza el kilometraje (P5) |
 | `general_comments` | `text` | SÍ | | Comentarios generales |
 | `has_critical_findings` | `boolean` | SÍ | | Se fija al finalizar: alguna respuesta `is_critical`. Sirve el bloqueo y las alertas sin recorrer respuestas |
-| `client_request_id` | `uuid` | SÍ | | Identificador generado por la tableta para que reenviar el formulario no duplique la inspección (idempotencia; útil si P18 pide modo sin conexión) |
+| `client_request_id` | `uuid` | SÍ | | Identificador generado por el navegador al abrir el formulario, para que reenviarlo (doble clic, reintento tras un corte de red) no duplique la inspección (idempotencia) |
 | `last_amendment_id` | `bigint` | SÍ | | FK `inspections_amendment` `RESTRICT`. Última enmienda autorizada aplicada |
 | bloques **[T]** y **[V]** | | | | |
 

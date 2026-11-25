@@ -41,11 +41,16 @@
   - **Llanta que pasa a otro camión**: el esquema ya lo admite (montajes en distintos vehículos); falta confirmar cómo se acumula la vida útil (propuesta: suma de km de todos sus montajes).
 
 ## `tires_tire_position_layout`
-Esquema de posiciones de un tipo de camión (configuración de ejes). **SUPUESTO (pendiente de confirmar, P13)**: se asigna a cada vehículo (`vehicles_vehicle.tire_layout_id`); varios vehículos comparten un mismo esquema.
+Esquema de posiciones de llantas de una unidad. **SUPUESTO (pendiente de confirmar, P13)**: se asigna a cada unidad (`vehicles_vehicle.tire_layout_id`); varias unidades comparten un mismo esquema. Las unidades remolcadas tienen sus propias llantas y su propio esquema (`docs/PROJECT.md`): un semirremolque `S2` tiene dos ejes sin dirección; un tractocamión, solo sus propias posiciones.
 
 | Columna | Tipo | Nulo | Defecto | Notas |
 |---|---|---|---|---|
-| bloque **[C]** | | | | p. ej. "6x4, 10 llantas y 1 repuesto" |
+| bloque **[C]** | | | | p. ej. "Tractocamión 3 ejes, 10 llantas y 1 repuesto", "Semirremolque 2 ejes, 8 llantas" |
+| `unit_type_id` | `bigint` | SÍ | | FK `vehicles_unit_type` `RESTRICT`. Tipo de unidad para el que se diseñó. Nulo = cualquiera |
+| `axle_configuration_id` | `bigint` | SÍ | | FK `vehicles_axle_configuration` `RESTRICT`. Configuración del MTOP para la que se diseñó. Nulo = cualquiera |
+
+- Uso: filtran los esquemas que se ofrecen al configurar una unidad. Al asignar un esquema, el servicio comprueba que, si están informados, coinciden con el tipo y la configuración de la unidad (cruza tablas; [`../integrity.md`](../integrity.md) § 9).
+- Índices: los de las FK de Django (listas filtradas, pocas filas).
 
 ## `tires_tire_position`
 Posición dentro de un esquema.
@@ -79,7 +84,7 @@ Periodo en que una llanta estuvo montada en una posición de un vehículo. No se
 | `vehicle_id` | `bigint` | NO | | FK `vehicles_vehicle` `RESTRICT` |
 | `position_id` | `bigint` | NO | | FK `tires_tire_position` `RESTRICT` |
 | `mounted_at` | `timestamptz` | NO | | Fecha de instalación |
-| `mounted_odometer_km` | `integer` | NO | | Kilometraje de instalación (del vehículo) |
+| `mounted_odometer_km` | `integer` | NO | | Kilometraje de instalación, **de la unidad donde se monta** (en una remolcada, su kilometraje propio o derivado de `vehicles_unit_odometer`, nunca el del cabezal) |
 | `removed_at` | `timestamptz` | SÍ | | Nulo mientras está montada |
 | `removed_odometer_km` | `integer` | SÍ | | |
 | `mounted_period` | `tstzrange` | NO | generada | Columna generada almacenada: `tstzrange(mounted_at, removed_at, '[)')`. Con `removed_at` nulo el rango no tiene límite superior (montaje abierto) |
@@ -131,9 +136,11 @@ Historial de movimientos de cada llanta (sección 5: "cada movimiento debe conse
 - Índices: `tires_tire_event_tire_idx` `(tire_id, occurred_at DESC)`: historial de la llanta. Sustituye al de la FK.
 
 ## Cálculos de vida útil (sección 5)
-No se almacenan; se calculan a partir de los montajes y del kilometraje actual del vehículo:
-- km consumidos = Σ (`removed_odometer_km − mounted_odometer_km`) de los montajes cerrados no anulados + (`current_odometer_km − mounted_odometer_km`) del montaje abierto;
+No se almacenan; se calculan a partir de los montajes y del kilometraje actual de la unidad, `vehicles_unit_odometer.current_km` (igual a `current_odometer_km` en una motorizada o con hubodómetro, y derivado del cabezal en una remolcada sin hubodómetro; ver [`12-coupling.md`](12-coupling.md)):
+- km consumidos = Σ (`removed_odometer_km − mounted_odometer_km`) de los montajes cerrados no anulados + (`current_km − mounted_odometer_km`) del montaje abierto;
 - vida restante = `estimated_life_km − km consumidos`; porcentaje de desgaste estimado = `km consumidos / estimated_life_km × 100`;
 - km estimado de reemplazo (montaje abierto) = `mounted_odometer_km + vida restante al montar`. En el ejemplo de la especificación: 120.000 + 40.000 = 160.000.
+
+Una llanta que pasa de un semirremolque a un camión (o al revés) acumula en cada montaje los kilómetros de la unidad donde estuvo montada, cada uno en su propia escala; la suma de tramos es coherente porque cada tramo es una diferencia dentro de la misma unidad.
 
 Son estimaciones administrativas que no sustituyen la inspección física (sección 5). Los porcentajes de alerta (75 %, 90 % y límite como ejemplo) son umbrales configurables en `notifications_alert_rule_threshold`, sin valores fijos en el esquema.
