@@ -42,6 +42,16 @@ Aprobación del usuario: `CHANGE:respuestas-lote1-flota-ampliada-roles` (2026-11
 Entrega: (1) en `project-management/tasks/TASK-002.md` §7, marcar RESPONDIDAS esas preguntas con su DU y su CHANGE y añadir las DU nuevas en el apartado de decisiones; ajustar los requisitos, reglas y casos de uso afectados que citen C4, P2, P4, P5, P24, P25, P26 o P46 (en especial licencias A/B, 2FA, separación de funciones del ADS y tipos de unidad); (2) ajustar la tabla de supuestos si algún SUP queda superado; (3) proponer el cambio de `docs/PROJECT.md` con la rutina de aprobación (tienes `ask` sobre ese archivo); (4) en Pendientes, la lista de preguntas que quedan abiertas por cada respuesta parcial y los impactos que ven TASK-001 (reglas de stack: 2FA, roles) y TASK-004 (tipos de unidad, categorías A/B, auditoría) para convertirlos en tareas nuevas, no editarlos.
 Restricciones: no toques `ROADMAP.md`, `docs/database/`, `.claude/rules/` ni `ARCHITECTURE.md`. Una pregunta respondida no se borra.
 
+### Registro de la entrega (requirements-analyst, 2026-11-25)
+- Decisiones registradas en `TASK-002.md` §0: DU-11 (C4) · DU-12 (P2, cambia DU-10) · DU-13 (P24) · DU-14 (P25) · DU-15 (P28, provisional) · DU-16 (P5) · DU-17 (P4) · DU-18 (P46) · DU-19 (P26).
+- Estado en `TASK-002.md` §7: **RESPONDIDAS** C4 y P46; **RESPONDIDAS en parte** P2, P4, P5, P24, P25, P26 y P28 (lo abierto, en la tabla 7.0 y en cada pregunta).
+- Requisitos y reglas nuevos: RF-USR-09 (separación de funciones), RF-USR-10 (acceso de red), RN-47 (estados), RN-48 (separación de funciones), RN-49 (kilometraje confirmado), UC-ADF-12 (cambio de estado).
+- Conflictos: C4, C5, C8 y C14 resueltos; C9, C16, C21 y C23 resueltos en parte; nuevos C29 (ADS y estados reservados) y C30 (categoría B frente a la descripción de C).
+- Subpreguntas nuevas, sin cambiar la numeración: P4 (5), P5 (mantenimiento registrado tarde), P7 (A, B y C30), P13 (posiciones de motos y camionetas), P15 (inspección de motos y camionetas), P18 (plantilla por tipo), P25 (5), P35 (datos por tipo), P55 (camioneta con remolque).
+- Supuestos: SUP-03 superado en parte; ninguno nuevo.
+- `docs/PROJECT.md`: visión, flota, categorías, roles, separación de funciones y acceso, aprobado en el diálogo de permisos.
+- Los criterios de aceptación de TASK-002 no se tocaron: los que cambian se listan en el informe para test-analyst.
+
 ## Criterios de aceptación
 _(test-analyst o technical-lead: escenarios Dado/Cuando/Entonces y casos límite)_
 
