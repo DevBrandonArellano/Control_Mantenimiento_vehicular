@@ -14,6 +14,11 @@
 - TASK-005
 - TASK-006
 - TASK-007
+- TASK-008
+- TASK-009
+- TASK-010
+- TASK-011
+- TASK-012
 <!-- PRIORITY:END -->
 
 ## Tablero
@@ -27,6 +32,11 @@
 | 5 | TASK-005 | Fase 1: plan de implementación por fases y hitos del roadmap | analysis | VERIFIED | R1 | project-manager | MILESTONE-01 |  |
 | 6 | TASK-006 | Registrar respuestas del usuario a las preguntas de la Fase 1 (lote 1) | analysis | IN_PROGRESS | R2 | requirements-analyst | MILESTONE-01 |  |
 | 7 | TASK-007 | Verificar la normativa ecuatoriana de licencias, pesos y documentación de vehículos (P7 y P62) | analysis | IN_PROGRESS | R2 | software-architect | MILESTONE-01 |  |
+| 8 | TASK-008 | Fase 2: roles y extensiones de PostgreSQL (initdb) | code | PLANNED | R3 | database-engineer | MILESTONE-02 |  |
+| 9 | TASK-009 | Fase 2: infraestructura base con Docker Compose, Dockerfiles, nginx y ensure-env | code | PLANNED | R3 | devops-engineer | MILESTONE-02 | TASK-008 |
+| 10 | TASK-010 | Fase 2: esqueleto de Django, DRF y Celery con conexión a PostgreSQL | code | PLANNED | R3 | backend-developer | MILESTONE-02 | TASK-009 |
+| 11 | TASK-011 | Fase 2: esqueleto de React, TypeScript, Vite y Tailwind | code | PLANNED | R2 | frontend-developer | MILESTONE-02 | TASK-009 |
+| 12 | TASK-012 | Fase 2: prueba de humo de la comunicación entre servicios | code | PLANNED | R2 | qa-automation | MILESTONE-02 | TASK-010,TASK-011 |
 
-_Actualizado: 2026-11-25 10:10_
+_Actualizado: 2026-11-25 14:10_
 <!-- GENERATED:END -->
