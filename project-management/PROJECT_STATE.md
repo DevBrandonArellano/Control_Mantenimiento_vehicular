@@ -10,8 +10,8 @@ MILESTONE-01
 
 ## Active Task
 TASK-001 (IN_REVIEW)
-TASK-002 (IN_PROGRESS)
-TASK-004 (IN_PROGRESS)
+TASK-002 (IN_REVIEW)
+TASK-004 (IN_REVIEW)
 
 ## Last Completed Task
 TASK-005
@@ -25,8 +25,8 @@ Dejar aprobables el stack del proyecto (ADR-001 en PROPOSED), las reglas de stac
 
 ## In Progress
 - [ ] Definir stack y reglas del proyecto (TASK-001 · IN_REVIEW)
-- [ ] Fase 1: análisis de requerimientos, reglas de negocio, casos de uso y criterios de aceptación (TASK-002 · IN_PROGRESS)
-- [ ] Fase 1: modelo entidad-relación y propuesta de tablas PostgreSQL (TASK-004 · IN_PROGRESS)
+- [ ] Fase 1: análisis de requerimientos, reglas de negocio, casos de uso y criterios de aceptación (TASK-002 · IN_REVIEW)
+- [ ] Fase 1: modelo entidad-relación y propuesta de tablas PostgreSQL (TASK-004 · IN_REVIEW)
 
 ## Blocked
 - None
@@ -51,7 +51,8 @@ _TASK-004_
 - Implementation: PASS
 - Documentation: PASS
 - Review code-reviewer: PENDING
-- Review documentation-engineer: PENDING
+- Review documentation-engineer: APROBADO
+- Review software-architect: PENDING
 
 ## Next Actions
 1. Abrir la sesión dentro de la carpeta del proyecto con `claude --continue`, que conserva la conversación con la especificación del usuario (si se abre una sesión nueva, pedirle que vuelva a pegarla), y confirmar que el modelo de la sesión es Fable 5.2. TASK-ID: ninguno.

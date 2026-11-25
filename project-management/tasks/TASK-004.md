@@ -2,11 +2,11 @@
 id: TASK-004
 title: Fase 1: modelo entidad-relación y propuesta de tablas PostgreSQL
 kind: docs
-status: IN_PROGRESS
+status: IN_REVIEW
 risk: R2
 milestone: MILESTONE-01
 owner: database-engineer
-specialists: 
+specialists: software-architect
 depends_on: 
 branch: task/TASK-004-fase-1-modelo-entidad-relaci-on-y-propue
 worktree: .worktrees/TASK-004
@@ -16,7 +16,7 @@ blocked_from:
 blocked_reason:
 risks: Se diseña en paralelo al análisis de requerimientos; habrá que reconciliarlo con las respuestas del usuario
 created: 2026-11-16
-updated: 2026-11-16
+updated: 2026-11-24
 ---
 
 # TASK-004: Fase 1: modelo entidad-relación y propuesta de tablas PostgreSQL
@@ -44,3 +44,6 @@ _(technical-lead: ISSUE-NNN abiertos por esta tarea)_
 |---|---|---|
 | 2026-11-16 12:13 | — → PLANNED | creada |
 | 2026-11-16 12:14 | PLANNED → IN_PROGRESS | iniciada |
+| 2026-11-24 22:27 | IN_PROGRESS → IMPLEMENTED | evidencia comprobada por state.sh |
+| 2026-11-24 22:27 | especialistas [] → especialistas [software-architect] | - |
+| 2026-11-24 22:27 | IMPLEMENTED → IN_REVIEW | evidencia comprobada por state.sh |
