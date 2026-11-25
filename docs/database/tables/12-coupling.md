@@ -85,7 +85,9 @@ Fórmula (en SQL equivalente, solo como especificación; la implementación es l
 ```text
 current_km(unidad U, instante T) =
   si U.distance_source <> 'DERIVED':
-      última lectura no anulada de U con recorded_at <= T         (T = ahora: U.current_odometer_km)
+      reading_km de la última lectura no anulada (y confirmada, si P5 crea la confirmación
+      posterior) de U con recorded_at <= T, ordenando por recorded_at DESC, id DESC
+      (T = ahora: U.current_odometer_km, que ordena por id; ver la nota de orden)
   si U.distance_source = 'DERIVED':
       U.derived_initial_km
       + Σ sobre los enganches E de U no anulados con E.coupled_at <= T:
@@ -98,6 +100,7 @@ current_km(unidad U, instante T) =
 ```
 
 - Con `at=None` (T = ahora) da el kilometraje actual; con un instante, el de ese instante (registros con fecha atrasada: un montaje de llanta o un mantenimiento cargados después). Es la misma expresión cortando cada tramo en `T`.
+- **Orden de "última lectura"** (regla de stack final de TASK-001, tipo 3): `current_odometer_km`, que es lo que devuelve el selector con `at=None` para una unidad `ODOMETER` o `HUBODOMETER`, es la última lectura vigente en **orden de registro** (`id`); con `at=T` el selector ordena por `recorded_at` (fecha de observación), porque busca el valor observado hasta `T`. Los dos criterios **coinciden mientras `recorded_at` siga el orden de registro**, es decir, mientras ninguna lectura nueva tenga una fecha de observación anterior a la de la última vigente. Si P5 admite lecturas con `recorded_at` anterior a la última, pueden divergir: entonces P5 fija un solo criterio y cambian la regla de stack (función del tipo 3, privilegios y pruebas) o este selector, para que `at=None` y `at=ahora` den siempre lo mismo ([`../integrity.md`](../integrity.md) § 3, Pendiente (P5)).
 - **Tipo del resultado**: `SUM` sobre `integer` devuelve `bigint` en PostgreSQL, así que la anotación usa `output_field=BigIntegerField()` (hallazgo de code-reviewer sobre el tipo de la vista retirada). El valor cabe holgadamente en `integer`; las columnas que lo guardan como instantánea (`tires_tire_mount.mounted_odometer_km`, `maintenance_record.odometer_km`) siguen siendo `integer` y el servicio rechaza un valor fuera de rango.
 - **Tramo abierto con el cabezal por debajo del kilometraje de enganche** (hallazgo de software-architect): restaría kilómetros. No se recorta en silencio con `GREATEST(…, 0)`: lo impiden el servicio de enganche (el kilometraje declarado no supera el del cabezal en ese instante) y el de corrección del cabezal ([`../integrity.md`](../integrity.md) § 13). Una consulta de consistencia en `src/database/scripts/` detecta tramos negativos tras una restauración o una carga inicial.
 - **Tramos cerrados tras corregir el cabezal** — **SUPUESTO (pendiente de confirmar, P57)**: cada tramo cerrado usa los kilómetros guardados en el propio enganche (`towing_km_at_coupling`, `towing_km_at_uncoupling`), así que corregir después una lectura del cabezal que cae dentro de un tramo ya cerrado **no** cambia por sí sola el derivado de la remolcada. P57 recomienda recalcular siempre; el esquema admite esa respuesta sin cambios: recalcular es anular y registrar de nuevo los enganches afectados (`COUPLING_CORRECTION`) en la misma transacción que la corrección del cabezal. Cuál se aplica lo decide el usuario. El tramo **abierto** sí sigue al cabezal al instante, porque su fin es el kilometraje actual del cabezal.
