@@ -69,7 +69,7 @@ Intervención de mantenimiento preventivo o correctivo (sección 4). No se borra
 | `labor_cost` | `numeric(12,2)` | NO | `0` | Costo de mano de obra |
 | `parts_cost` | `numeric(12,2)` | NO | `0` | Costo de repuestos |
 | `tax_amount` | `numeric(12,2)` | SÍ | | IVA. **SUPUESTO (pendiente de confirmar, P12)** |
-| `total_cost` | `numeric(12,2)` | NO | generado | Columna generada almacenada: `labor_cost + parts_cost + coalesce(tax_amount, 0)`. Una sola fuente de verdad para el costo total (Django `GeneratedField`, disponible desde Django 5.0; si `ADR-001` fija una versión anterior, se sustituye por un `CHECK` de igualdad) |
+| `total_cost` | `numeric(12,2)` | NO | generado | Columna generada almacenada: `labor_cost + parts_cost + coalesce(tax_amount, 0)`. Una sola fuente de verdad para el costo total (Django `GeneratedField`, disponible en Django 6.1 de ADR-001) |
 | `invoice_number` | `varchar(40)` | SÍ | | Número de factura (el archivo va en `maintenance_attachment`) |
 | `start_status_change_id` | `bigint` | SÍ | | FK `vehicles_vehicle_status_change` `RESTRICT`. Cambio de estado de la unidad que provocó el inicio del mantenimiento (p. ej. a `IN_MAINTENANCE`), si lo hubo (P4). La FK vive aquí y no en el cambio de estado, porque `maintenance` está por encima de `vehicles` |
 | `end_status_change_id` | `bigint` | SÍ | | FK `vehicles_vehicle_status_change` `RESTRICT`. Cambio de estado al terminar, si lo hubo |

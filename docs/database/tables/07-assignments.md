@@ -5,7 +5,7 @@
 > **Apps**: `assignments` (depende de `vehicles`, `drivers` e `inspections`; de `maintenance` solo si P9 lo decide y de `incidents` solo si P21 o P54 lo deciden) e `incidents` (depende de `vehicles` y de los niveles inferiores). `assignments` está en lo alto del grafo: guarda las FK hacia las lecturas, los cambios de estado y las inspecciones que genera cada asignación, y no al revés (ISSUE-009). La app `assignments` se crea en MILESTONE-05 con `assignments_license_category_rule` (abajo) y recibe `assignments_assignment` en MILESTONE-06 (`docs/ARCHITECTURE.md`, "Dónde viven los catálogos").
 
 ## `assignments_assignment`
-Uso de una unidad por un conductor durante un periodo, con su entrega y recepción (sección 8). No se borra físicamente. **SUPUESTO (pendiente de confirmar, DB-7)**: solo se asignan unidades motorizadas (lo valida el servicio); el remolcado va con su cabezal por el historial de enganche.
+Uso de una unidad por un conductor durante un periodo, con su entrega y recepción (sección 8). No se borra físicamente. **SUPUESTO (pendiente de confirmar, DB-7 ↔ P53)**: solo se asignan unidades motorizadas (lo valida el servicio); el remolcado va con su cabezal por el historial de enganche.
 
 | Columna | Tipo | Nulo | Defecto | Notas |
 |---|---|---|---|---|

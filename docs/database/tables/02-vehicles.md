@@ -38,7 +38,7 @@ Ficha de cada unidad, motorizada o remolcada (sección 3 y `CHANGE:flota-quito-r
 | `plate` | `varchar(10)` | NO | | Placa normalizada: mayúsculas, sin espacios ni guiones. Las unidades remolcadas también tienen placa propia (`docs/PROJECT.md`) |
 | `unit_type_id` | `bigint` | NO | | Tipo de unidad. FK simple a `vehicles_unit_type` `RESTRICT` y, además, FK compuesta con `is_motorized` (ver restricciones) |
 | `is_motorized` | `boolean` | NO | | Copia de `vehicles_unit_type.is_motorized`, garantizada por la FK compuesta. Existe para que los `CHECK` de esta fila (motor, combustible, fuente del kilometraje) puedan depender del tipo sin consultar otra tabla |
-| `axle_configuration_id` | `bigint` | NO | | FK `vehicles_axle_configuration` `RESTRICT`. Configuración según la Tabla del MTOP (DB-14) |
+| `axle_configuration_id` | `bigint` | NO | | FK `vehicles_axle_configuration` `RESTRICT`. Configuración según la Tabla del MTOP (DB-14 ↔ P35) |
 | `gross_vehicle_weight_kg` | `numeric(10,2)` | NO | | Peso bruto vehicular (PBV), en kg. Decide, con el tipo, qué categorías de licencia permite la unidad (`assignments_license_category_rule`, [`07-assignments.md`](07-assignments.md)) |
 | `vehicle_model_id` | `bigint` | NO | | FK `vehicles_vehicle_model` `RESTRICT`. La marca se obtiene del modelo (sin columna de marca: evita incoherencias). También para remolcadas (fabricante y modelo del semirremolque) |
 | `manufacture_year` | `smallint` | NO | | Año de fabricación |
@@ -49,7 +49,7 @@ Ficha de cada unidad, motorizada o remolcada (sección 3 y `CHANGE:flota-quito-r
 | `current_odometer_km` | `integer` | SÍ | | Último kilometraje confirmado del odómetro o del hubodómetro. Lo mantiene el disparador de kilometraje, nunca se edita directamente (ver [`../integrity.md`](../integrity.md) § 3). Nulo si y solo si `distance_source = 'DERIVED'`. Sin valor por defecto: el alta exige una lectura inicial |
 | `derived_initial_km` | `integer` | SÍ | | Solo `DERIVED`: kilómetros acumulados por la unidad antes de registrarse en el sistema (punto de partida de la derivación). Cambiarlo es una corrección autorizada y auditada |
 | `acquisition_date` | `date` | NO | | Fecha de adquisición |
-| `load_capacity_kg` | `numeric(10,2)` | SÍ | | Capacidad de carga. **SUPUESTO (DB-2)**: kg. Nula si la unidad no transporta carga propia (un tractocamión); la obligatoriedad por tipo la valida la aplicación |
+| `load_capacity_kg` | `numeric(10,2)` | SÍ | | Capacidad de carga. **SUPUESTO (DB-2 ↔ P35)**: kg. Nula si la unidad no transporta carga propia (un tractocamión); la obligatoriedad por tipo la valida la aplicación |
 | `operational_status` | `varchar(20)` | NO | | Estado operativo (ver abajo). Sin valor por defecto: el estado inicial lo decide P4 |
 | `notes` | `text` | SÍ | | Observaciones |
 | bloques **[T]** y **[A]** | | | | |
@@ -78,7 +78,7 @@ Columnas retiradas del diseño (no hay migración que revertir, porque la v1 no 
   - `vehicles_vehicle_unit_type_idx` `(unit_type_id)`: filtro por tipo de unidad (tabla de unidades, dashboard, selector de remolcados al enganchar). Es el índice de la FK simple.
   - Los índices de las restricciones únicas sirven la búsqueda por placa y por código interno.
 - Cambiar el tipo de una unidad con enganches registrados lo impiden las FK compuestas de `vehicles_coupling`: un error de alta se corrige antes de enganchar, o anulando los enganches (auditado).
-- **Pendiente (DB-12)**: qué pasa si se instala, se avería o se sustituye un hubodómetro (o el odómetro de una motorizada), y si una unidad puede pasar de `DERIVED` a `HUBODOMETER`.
+- **Pendiente (DB-12 ↔ P5, P45 y P57)**: qué pasa si se instala, se avería o se sustituye un hubodómetro (o el odómetro de una motorizada), y si una unidad puede pasar de `DERIVED` a `HUBODOMETER`.
 - Estado operativo:
   - Es un `varchar` con `CHECK` porque gobierna lógica (qué estados permiten asignar, P3).
   - **Pendiente (P3, P4)**: quién cambia cada estado, qué transiciones existen y cuáles son automáticas. El esquema no impone transiciones; cada cambio queda en `vehicles_vehicle_status_change`.

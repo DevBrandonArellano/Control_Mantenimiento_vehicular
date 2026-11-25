@@ -20,7 +20,7 @@ Plantilla lógica (p. ej. "Inspección semanal de camión").
 - Restricciones: `inspections_template_purpose_chk`: `purpose IN ('WEEKLY','ASSIGNMENT_DELIVERY','ASSIGNMENT_RETURN')`; únicas de **[C]**.
 - Las unidades remolcadas tienen inspecciones propias (`docs/PROJECT.md`): una plantilla por tipo de unidad permite que la del semirremolque no pregunte por luces de cabina, nivel de aceite o cinturones. Cuál se usa: la del tipo de la unidad si existe y está activa; si no, la general.
 - `inspections_template_purpose_active_uniq`: `UNIQUE (purpose, COALESCE(unit_type_id, 0)) WHERE is_active`. **SUPUESTO**: una plantilla activa por propósito y tipo de unidad.
-- **Pendiente (DB-11)**: si las remolcadas llevan inspección semanal propia, si se inspecciona el conjunto con el cabezal o si no se inspeccionan por separado. El esquema actual cubre la primera opción sin cambios y admite la segunda como ampliación compatible (`coupling_id` nulo en la inspección).
+- **Pendiente (DB-11 ↔ P56)**: si las remolcadas llevan inspección semanal propia, si se inspecciona el conjunto con el cabezal o si no se inspeccionan por separado. El esquema actual cubre la primera opción sin cambios y admite la segunda como ampliación compatible (`coupling_id` nulo en la inspección).
 - **Pendiente (P18)**: si hay plantillas distintas por modelo de vehículo. Ampliación compatible: `vehicle_model_id bigint NULL` incorporado a la misma única parcial.
 
 ## `inspections_template_version`

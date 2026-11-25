@@ -90,7 +90,7 @@ Saldo de puntos de la licencia del conductor (30 iniciales, `docs/PROJECT.md`), 
 | `created_at` | `timestamptz` | NO | `now()` | |
 | bloque **[V]** | | | | |
 
-- **Decisión: historial de saldos observados, no solo el saldo actual ni un libro de movimientos.** **SUPUESTO (pendiente de confirmar, DB-10)**.
+- **Decisión: historial de saldos observados, no solo el saldo actual ni un libro de movimientos.** **SUPUESTO (pendiente de confirmar, DB-10 ↔ P52)**.
   - Solo el saldo actual (una columna en el conductor) perdería la evolución, que es lo que permite ver una tendencia y justificar una alerta pasada; la auditoría la conservaría, pero no es una fuente para consultar.
   - Un libro de movimientos (infracción, puntos restados, recuperación) obligaría a conocer y registrar cada infracción, dato que el sistema no recibe y que la especificación no pide.
   - El historial de saldos refleja lo que la empresa realmente sabe (lo que dice la ANT en cada consulta). El saldo vigente es el del registro más reciente; la diferencia entre dos registros da el movimiento.
