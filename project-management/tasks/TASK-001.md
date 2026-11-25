@@ -2,7 +2,7 @@
 id: TASK-001
 title: Definir stack y reglas del proyecto
 kind: docs
-status: IN_REVIEW
+status: IN_PROGRESS
 risk: R3
 milestone: MILESTONE-01
 owner: software-architect
@@ -37,7 +37,9 @@ _(test-analyst o technical-lead: escenarios Dado/Cuando/Entonces y casos límite
 _(si cambia la API: referencia a docs/api/openapi.yaml y a la tarea de api-architect)_
 
 ## Hallazgos
-_(technical-lead: ISSUE-NNN abiertos por esta tarea)_
+- ISSUE-013, ISSUE-015 a ISSUE-020: abiertos en la revisión del 2026-11-24/25 y cerrados con 20b1b9f.
+- Orden de integración obligado: TASK-004 se integra antes que TASK-001 (ARCHITECTURE.md:13 remite a docs/database/, que llega con TASK-004). No se registra con `state.sh depends` porque solo admite cambios en PLANNED.
+- security-engineer: veredicto BLOQUEADO solo por `security_scan` NOT_CONFIGURED (no ejecutable hasta la Fase 2, RT-19); requiere `approve.sh TASK-001:exempt:security_scan` del usuario.
 
 ## Historial de estados
 | Fecha | Transición | Motivo |
@@ -53,3 +55,4 @@ _(technical-lead: ISSUE-NNN abiertos por esta tarea)_
 | 2026-11-25 02:43 | IN_REVIEW → IN_PROGRESS | CAMBIOS de security-engineer (ISSUE-015 a 017), code-reviewer (ISSUE-018 a 020) y documentation-engineer (ISSUE-013) |
 | 2026-11-25 02:55 | IN_PROGRESS → IMPLEMENTED | evidencia comprobada por state.sh |
 | 2026-11-25 02:55 | IMPLEMENTED → IN_REVIEW | evidencia comprobada por state.sh |
+| 2026-11-25 02:59 | IN_REVIEW → IN_PROGRESS | Ronda de MINOR de las revisiones y 4 consultas de diseño de database-engineer, antes de la exención de security_scan |

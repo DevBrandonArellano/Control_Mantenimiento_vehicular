@@ -67,42 +67,42 @@
 - Origen: TASK-002
 - Resolución: 4d87829: criterios incorporados (AC-ENG-02, AC-ENG-09 a 12, AC-DRV-09, AC-DOC-09); confirmado por test-analyst en la 3.ª revisión (2026-11-25) (2026-11-25)
 
-## ISSUE-013 [MAJOR] [OPEN] TASK-001: ARCHITECTURE.md:111-123 cita nombres de tablas de TASK-004 que no coinciden con su rama (assignments_license_category_rule frente a drivers_license_category_rule; alerts_alert_rule* frente a notifications_alert_rule*) y enlaza a docs/database aún no integrado; alinear e integrar TASK-004 antes que TASK-001 (TASK-001)
+## ISSUE-013 [MAJOR] [CLOSED] TASK-001: ARCHITECTURE.md:111-123 cita nombres de tablas de TASK-004 que no coinciden con su rama (assignments_license_category_rule frente a drivers_license_category_rule; alerts_alert_rule* frente a notifications_alert_rule*) y enlaza a docs/database aún no integrado; alinear e integrar TASK-004 antes que TASK-001 (TASK-001)
 - Detectado: 2026-11-25
 - Origen: TASK-001
-- Resolución: _(pendiente)_
+- Resolución: 20b1b9f: ARCHITECTURE.md:119-131 con los nombres de referencia, que coinciden con la rama de TASK-004; nota de que docs/database llega con TASK-004. Orden de integración obligado: TASK-004 antes que TASK-001. Confirmado por documentation-engineer (2026-11-25) (2026-11-25)
 
 ## ISSUE-014 [MINOR] [OPEN] TASK-002: redacción: AC-ENG-10 y AC-ENG-11 deben terminar con 'hasta que P57 responda, ninguna prueba trata como aprobada ninguna opción' (n-1); AC-DRV-09 remite a AC-ASG-08 para la revalidación de categoría, que AC-ASG-08 no recoge (n-2) (TASK-002)
 - Detectado: 2026-11-25
 - Origen: TASK-002
 - Resolución: _(pendiente)_
 
-## ISSUE-015 [MAJOR] [OPEN] TASK-001: adjuntos servidos en el mismo origen sin detección de tipo por contenido, nosniff, Content-Disposition ni CSP sandbox (XSS almacenado, infra.md:64, ARCHITECTURE.md:76) (TASK-001)
+## ISSUE-015 [MAJOR] [CLOSED] TASK-001: adjuntos servidos en el mismo origen sin detección de tipo por contenido, nosniff, Content-Disposition ni CSP sandbox (XSS almacenado, infra.md:64, ARCHITECTURE.md:76) (TASK-001)
 - Detectado: 2026-11-25
 - Origen: TASK-001
-- Resolución: _(pendiente)_
+- Resolución: 20b1b9f: corregido en backend.md, infra.md y database.md; confirmado por security-engineer en la 2.ª revisión (2026-11-25) (2026-11-25)
 
-## ISSUE-016 [MAJOR] [OPEN] TASK-001: sin política de cabeceras HTTP de seguridad (CSP, frame-ancestors, nosniff, Referrer-Policy, Permissions-Policy) en nginx y Django (infra.md:52, backend.md:20) (TASK-001)
+## ISSUE-016 [MAJOR] [CLOSED] TASK-001: sin política de cabeceras HTTP de seguridad (CSP, frame-ancestors, nosniff, Referrer-Policy, Permissions-Policy) en nginx y Django (infra.md:52, backend.md:20) (TASK-001)
 - Detectado: 2026-11-25
 - Origen: TASK-001
-- Resolución: _(pendiente)_
+- Resolución: 20b1b9f: corregido en backend.md, infra.md y database.md; confirmado por security-engineer en la 2.ª revisión (2026-11-25) (2026-11-25)
 
-## ISSUE-017 [MAJOR] [OPEN] TASK-001: roles de BD: TRUNCATE salta los disparadores anti-DELETE y de auditoría; credencial del rol propietario en el contenedor backend por migrate; faltan privilegios explícitos, ALTER DEFAULT PRIVILEGES y exclusión de CREATEDB (database.md:31-43, infra.md:36) (TASK-001)
+## ISSUE-017 [MAJOR] [CLOSED] TASK-001: roles de BD: TRUNCATE salta los disparadores anti-DELETE y de auditoría; credencial del rol propietario en el contenedor backend por migrate; faltan privilegios explícitos, ALTER DEFAULT PRIVILEGES y exclusión de CREATEDB (database.md:31-43, infra.md:36) (TASK-001)
 - Detectado: 2026-11-25
 - Origen: TASK-001
-- Resolución: _(pendiente)_
+- Resolución: 20b1b9f: corregido en backend.md, infra.md y database.md; confirmado por security-engineer en la 2.ª revisión (2026-11-25) (2026-11-25)
 
-## ISSUE-018 [MAJOR] [OPEN] TASK-001: la FK de audit hacia AUTH_USER_MODEL va de un módulo inferior a uno superior (ARCHITECTURE.md:173 frente a :169, :180 y database.md:80); la prueba de dirección de FK fallaría; system:<tarea> no cabe en la FK (TASK-001)
+## ISSUE-018 [MAJOR] [CLOSED] TASK-001: la FK de audit hacia AUTH_USER_MODEL va de un módulo inferior a uno superior (ARCHITECTURE.md:173 frente a :169, :180 y database.md:80); la prueba de dirección de FK fallaría; system:<tarea> no cabe en la FK (TASK-001)
 - Detectado: 2026-11-25
 - Origen: TASK-001
-- Resolución: _(pendiente)_
+- Resolución: 20b1b9f: excepción única y cerrada para columnas de actor hacia AUTH_USER_MODEL (ARCHITECTURE.md:189-197), actor_id anulable + actor_username con CHECK system:; confirmado por code-reviewer (2026-11-25) (2026-11-25)
 
-## ISSUE-019 [MAJOR] [OPEN] TASK-001: el comando lint de factory.config.json no ejecuta ruff/mypy sobre tests/, como exige testing.md:198 (TASK-001)
+## ISSUE-019 [MAJOR] [CLOSED] TASK-001: el comando lint de factory.config.json no ejecuta ruff/mypy sobre tests/, como exige testing.md:198 (TASK-001)
 - Detectado: 2026-11-25
 - Origen: TASK-001
-- Resolución: _(pendiente)_
+- Resolución: 20b1b9f: lint ejecuta ruff y mypy sobre tests/ en integration-tests (factory.config.json:12, testing.md:37,50,81); confirmado por code-reviewer (2026-11-25) (2026-11-25)
 
-## ISSUE-020 [MAJOR] [OPEN] TASK-001: backend-developer puede escribir apps/*/models* y migrations/ (de database-engineer); falta agents.backend-developer.deny en factory.config.json (TASK-001)
+## ISSUE-020 [MAJOR] [CLOSED] TASK-001: backend-developer puede escribir apps/*/models* y migrations/ (de database-engineer); falta agents.backend-developer.deny en factory.config.json (TASK-001)
 - Detectado: 2026-11-25
 - Origen: TASK-001
-- Resolución: _(pendiente)_
+- Resolución: 20b1b9f: agents.backend-developer.deny = [@database] (factory.config.json:63); confirmado por code-reviewer (2026-11-25) (2026-11-25)
