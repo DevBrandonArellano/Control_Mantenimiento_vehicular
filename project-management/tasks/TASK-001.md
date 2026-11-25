@@ -16,7 +16,7 @@ blocked_from:
 blocked_reason:
 risks: 
 created: 2026-11-16
-updated: 2026-11-16
+updated: 2026-11-25
 ---
 
 # TASK-001: Definir stack y reglas del proyecto
@@ -47,3 +47,6 @@ _(technical-lead: ISSUE-NNN abiertos por esta tarea)_
 | 2026-11-16 13:52 | IN_PROGRESS → IMPLEMENTED | evidencia comprobada por state.sh |
 | 2026-11-16 13:52 | especialistas [] → especialistas [security-engineer] | - |
 | 2026-11-16 13:52 | IMPLEMENTED → IN_REVIEW | evidencia comprobada por state.sh |
+| 2026-11-24 22:34 | IN_REVIEW → IN_PROGRESS | Incorporar DU-7 a DU-10 (sin móvil ni offline, flota mixta, documentos de empresa) y la política de RunSQL/disparadores que piden las revisiones de TASK-002 y TASK-004 antes de lanzar sus revisores |
+| 2026-11-25 02:32 | IN_PROGRESS → IMPLEMENTED | evidencia comprobada por state.sh |
+| 2026-11-25 02:32 | IMPLEMENTED → IN_REVIEW | evidencia comprobada por state.sh |

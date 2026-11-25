@@ -11,7 +11,7 @@ MILESTONE-01
 ## Active Task
 TASK-001 (IN_REVIEW)
 TASK-002 (IN_REVIEW)
-TASK-004 (IN_REVIEW)
+TASK-004 (IN_PROGRESS)
 
 ## Last Completed Task
 TASK-005
@@ -26,16 +26,18 @@ Dejar aprobables el stack del proyecto (ADR-001 en PROPOSED), las reglas de stac
 ## In Progress
 - [ ] Definir stack y reglas del proyecto (TASK-001 · IN_REVIEW)
 - [ ] Fase 1: análisis de requerimientos, reglas de negocio, casos de uso y criterios de aceptación (TASK-002 · IN_REVIEW)
-- [ ] Fase 1: modelo entidad-relación y propuesta de tablas PostgreSQL (TASK-004 · IN_REVIEW)
+- [ ] Fase 1: modelo entidad-relación y propuesta de tablas PostgreSQL (TASK-004 · IN_PROGRESS)
 
 ## Blocked
 - None
 
 ## Known Risks
 - TASK-004: Se diseña en paralelo al análisis de requerimientos; habrá que reconciliarlo con las respuestas del usuario
-- ISSUE-005 [MAJOR] [OPEN] TASK-002: la conectividad y el modo sin conexión (P18) figuran como FASE 5 pero condicionan la arquitectura (TASK-001) y ROADMAP exige decidirlos en la Fase 1; RNF-12, AC-INS-09 y UC-CON-02 A2 fijan el borrador local sin marca SUPUESTO (TASK-002)
-- ISSUE-006 [MAJOR] [OPEN] TASK-002: incorporar CHANGE:flota-quito-remolques y p34-p18 (flota mixta y remolques, catálogos de licencias y documentos, SPPAT, Quito, sin móvil ni offline) en requerimientos, casos de uso y criterios (TASK-002)
-- ISSUE-007 [MAJOR] [OPEN] TASK-004: modelar tipos de unidad, peso/configuración MTOP, enganche tractocamión-remolque con kilometraje derivado, catálogos de categorías de licencia y documentos (nivel empresa y unidad), puntos de licencia (CHANGE:flota-quito-remolques) (TASK-004)
+- ISSUE-008 [MAJOR] [OPEN] TASK-004: los CHECK de motivo no vacío (bloque [V] de README.md:100, vehicles_odometer_reading_correction_chk, vehicles_vehicle_hold_release_chk, drivers_license_points_record_source_chk) aceptan NULL porque un CHECK que da NULL se cumple (TASK-004)
+- ISSUE-009 [MAJOR] [OPEN] TASK-004: FK de módulos inferiores hacia superiores contra el grafo acíclico de ARCHITECTURE (arco de adjuntos y de alertas hacia dominios, vehicle_status_change y vehicle_hold hacia assignments/maintenance/inspections/incidents, tire_layout_id hacia tires, license_category_rule hacia vehicles); el vínculo debe vivir en el módulo del dominio (TASK-004)
+- ISSUE-010 [MAJOR] [OPEN] TASK-002: criterios ENG incompletos: límites exactos y anulados en solapes de enganche (E1), enganche/desenganche concurrentes (E2), corrección del cabezal con enganche abierto (E3), kilometraje del enganche frente al historial del cabezal (E4), lecturas manuales y hubodómetro en remolcadas (E5) (TASK-002)
+- ISSUE-011 [MAJOR] [OPEN] TASK-002: AC-DRV-09 no prueba límites exactos de peso (3.500 frente a 3.501 kg), conductor con varias categorías, tipo sin fila ni revalidación en la entrega; RF-DRV-09 no fija límites inclusivos (D1) (TASK-002)
+- ISSUE-012 [MAJOR] [OPEN] TASK-002: el certificado de operación MTOP condicional (solo si excede la Tabla) no tiene criterio de aceptación (C1, falta AC-DOC-09) (TASK-002)
 
 ## Last Validation
 _TASK-001_
@@ -45,14 +47,14 @@ _TASK-001_
 - Review documentation-engineer: PENDING
 - Review security-engineer: PENDING
 _TASK-002_
-- Review software-architect: CAMBIOS
+- Review software-architect: APROBADO
 - Review test-analyst: CAMBIOS
 _TASK-004_
 - Implementation: PASS
 - Documentation: PASS
-- Review code-reviewer: PENDING
+- Review code-reviewer: STALE
 - Review documentation-engineer: APROBADO
-- Review software-architect: PENDING
+- Review software-architect: STALE
 
 ## Next Actions
 1. Abrir la sesión dentro de la carpeta del proyecto con `claude --continue`, que conserva la conversación con la especificación del usuario (si se abre una sesión nueva, pedirle que vuelva a pegarla), y confirmar que el modelo de la sesión es Fable 5.2. TASK-ID: ninguno.
@@ -63,4 +65,4 @@ _TASK-004_
 6. No iniciar ninguna tarea de código hasta que `ADR-001` esté aceptado y la Fase 1 esté verificada.
 
 ## Last Updated
-2026-11-24
+2026-11-25

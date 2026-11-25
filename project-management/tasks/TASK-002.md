@@ -16,7 +16,7 @@ blocked_from:
 blocked_reason:
 risks: 
 created: 2026-11-16
-updated: 2026-11-24
+updated: 2026-11-25
 ---
 
 # TASK-002: Fase 1: análisis de requerimientos, reglas de negocio, casos de uso y criterios de aceptación
@@ -48,7 +48,7 @@ R2: análisis que abarca todos los módulos del producto y condiciona las fases 
     - Historial de enganche tractocamión ↔ semirremolque o remolque (desde, hasta y kilometraje del cabezal). El kilometraje de la unidad remolcada se deriva del cabezal mientras estuvo enganchada, o de su hubodómetro si lo tiene.
     - Categorías de licencia ANT precargadas C, E y G, con correspondencia configurable tipo de unidad y peso → categorías permitidas. Por conductor se registran la vigencia de la licencia (5 años) y sus puntos (30 iniciales), con alerta por umbral de puntos configurable.
     - Responde en parte P2, P7, P19 y P30.
-- **Prefijos**: `RF-<MÓDULO>-NN` (funcional) · `RNF-NN` (no funcional) · `RN-NN` (regla de negocio) · `UC-<ROL>-NN` (caso de uso) · `C-N` o `CN` (conflicto) · `PN` (pregunta; P1 a P28 vienen del análisis previo, P29 a P50 de la primera versión de este análisis y P51 en adelante de la corrección del 2026-11-24; ninguna cambia de número) · `SUP-NN` (supuesto) · `AC-<MÓDULO>-NN` (criterio de aceptación). Una pregunta respondida no se borra: se marca **RESPONDIDA** con su DU y su CHANGE.
+- **Prefijos**: `RF-<MÓDULO>-NN` (funcional) · `RNF-NN` (no funcional) · `RN-NN` (regla de negocio) · `UC-<ROL>-NN` (caso de uso) · `C-N` o `CN` (conflicto) · `PN` (pregunta; P1 a P28 vienen del análisis previo, P29 a P50 de la primera versión de este análisis, P51 a P62 de la corrección del 2026-11-24 y P63 de la segunda corrección del mismo día; ninguna cambia de número) · `DB-N` (pregunta surgida del diseño de datos de TASK-004, en `docs/database/open-questions.md`; su texto vive en la P equivalente de la sección 7, que es la fuente única, ver 7.3) · `SUP-NN` (supuesto) · `AC-<MÓDULO>-NN` (criterio de aceptación). Una pregunta respondida no se borra: se marca **RESPONDIDA** con su DU y su CHANGE.
 - **Unidad y vehículo**: por DU-10, "unidad" designa cualquier registro de la flota, motorizado (camión rígido, tractocamión, volqueta) o remolcado (semirremolque, remolque). En este documento "vehículo" equivale a "unidad", salvo que se diga "unidad motorizada", "cabezal" (unidad tractora) o "unidad remolcada".
 - **Módulos**:
   - VEH: vehículos (unidades) y kilometraje
@@ -227,7 +227,7 @@ R2: análisis que abarca todos los módulos del producto y condiciona las fases 
   - Qué es una asignación "incompatible", si hay asignaciones futuras, cuál es el flujo completo y si quien crea puede autorizar (P20, P46) [SO].
   - Qué estados del vehículo permiten asignar (P3) [SO].
   - Si bloquea un mantenimiento vencido (P9) [SO]. Un documento vencido no bloquea (DU-8).
-  - Qué se asigna cuando el cabezal lleva una unidad remolcada: solo el cabezal o la combinación, y qué categoría exige (P53) [SO]; si la condición del remolcado afecta al cabezal (P54) [SO]; cuántos remolcados puede llevar un cabezal (P55) [SO] (C28).
+  - Qué se asigna cuando el cabezal lleva una unidad remolcada: solo el cabezal o la combinación, y qué categoría exige (P53) [SO]; si la condición del remolcado afecta al cabezal (P54) [SO]; cuántos remolcados puede llevar un cabezal (P55, hecho de la flota, sin [SO]) (C28).
   - Unidad del nivel de combustible (P21).
   - Estructura de la "condición física" y si reutiliza la plantilla de inspección (P38).
   - Devolución tardía o no registrada, y quién registra la devolución si el conductor no puede (P45).
@@ -327,8 +327,9 @@ R2: análisis que abarca todos los módulos del producto y condiciona las fases 
   - Que un remolcado solo está enganchado a un cabezal a la vez (integridad física, RN-43).
   - Que los 12 datos de `§3` valen para todas las unidades, cuando las remolcadas no tienen motor ni combustible (C26).
 - **Qué falta**:
-  - Reglas del kilometraje derivado: hubodómetro frente a derivado, discrepancias, correcciones del cabezal que afectan a un período de enganche, kilometraje inicial del remolcado y quién registra el enganche [SO] (P57).
-  - Cuántos remolcados puede llevar un cabezal (doble remolque) y si un camión rígido puede llevar remolque, como sugiere la configuración 2R2 [SO] (P55).
+  - Reglas del kilometraje derivado: hubodómetro frente a derivado, discrepancias, correcciones del cabezal que afectan a un período de enganche (cerrado o abierto), coherencia del kilometraje declarado en el enganche con las lecturas del cabezal, instalación o sustitución de un hubodómetro, kilometraje inicial del remolcado, y quién registra, anula o corrige un enganche [SO] (P57).
+  - Qué estado o condición de una unidad impide engancharla (baja, fuera de servicio, suspendida, en mantenimiento, retención abierta) [SO] (P63).
+  - Cuántos remolcados puede llevar un cabezal (doble remolque) y si un camión rígido puede llevar remolque, como sugiere la configuración 2R2 (P55). Es un hecho de la flota real, sin marca [SO] desde la segunda revisión del 2026-11-24; la legalidad de cada combinación está en P62.
   - Qué se asigna al conductor (cabezal o combinación) y qué categoría exige [SO] (P53).
   - Si la condición del remolcado (estado, inspección crítica pendiente, mantenimiento vencido, falta de inspección) afecta al cabezal enganchado o a su asignación [SO] (P54). Sus documentos vencidos solo generan alerta (DU-8).
   - Si las unidades remolcadas tienen inspección semanal propia [SO] (P56).
@@ -357,12 +358,12 @@ Cada requerimiento indica quién actúa, qué hace, en qué condición y qué re
 - **RF-VEH-16**: el kilometraje de una unidad remolcada sin hubodómetro no se introduce como lectura: se deriva de los enganches (RF-ENG-04). Origen: DU-10.
 
 #### 2.1b ENG — Enganche de unidades remolcadas y kilometraje derivado
-- **RF-ENG-01**: el rol responsable (P24, P57) registra el enganche de una unidad remolcada a una unidad tractora con la fecha y hora de inicio y el kilometraje del cabezal en ese momento. El desenganche registra la fecha y hora de fin y el kilometraje del cabezal. Qué tipos de unidad pueden remolcar (tractocamión y, según P55, camión rígido con remolque) depende de P55. Origen: DU-10.
-- **RF-ENG-02**: el historial de enganche se consulta por unidad, tanto desde el cabezal como desde el remolcado, con desde, hasta y kilometraje del cabezal al inicio y al fin. Un enganche no se borra físicamente: se anula de forma lógica con motivo (P47), queda visible como anulado y deja de contar para el kilometraje derivado. Origen: DU-10, `§12`.
-- **RF-ENG-03**: una unidad remolcada está enganchada, como mucho, a un cabezal a la vez (RN-43). Cuántos remolcados puede llevar a la vez un cabezal depende de P55 [SO]. Origen: DU-10, `§17.8`.
-- **RF-ENG-04**: el kilometraje recorrido por una unidad remolcada sin hubodómetro es la suma, por cada período de enganche no anulado, del kilometraje del cabezal al fin menos el del inicio; en un enganche abierto se usa el kilometraje confirmado actual del cabezal. Si la unidad tiene hubodómetro se usan sus lecturas (RF-VEH-06). El kilometraje inicial del remolcado, la precedencia y las discrepancias entre hubodómetro y derivado, y el efecto de una corrección del kilometraje del cabezal sobre un período cerrado dependen de P57 [SO]. Origen: DU-10.
+- **RF-ENG-01**: el rol responsable (P24, P57) registra el enganche de una unidad remolcada a una unidad tractora con la fecha y hora de inicio y el kilometraje del cabezal en ese momento. El desenganche registra la fecha y hora de fin y el kilometraje del cabezal. Qué tipos de unidad pueden remolcar (tractocamión y, según P55, camión rígido con remolque) depende de P55. Si el kilometraje declarado en el enganche o el desenganche debe cuadrar con las lecturas confirmadas del cabezal, y si crea una lectura del cabezal cuando es superior a la última, dependen de P57 y P5 [SO]. Qué estado o condición de las unidades impide registrar el enganche depende de P63 [SO]. Origen: DU-10.
+- **RF-ENG-02**: el historial de enganche se consulta por unidad, tanto desde el cabezal como desde el remolcado, con desde, hasta y kilometraje del cabezal al inicio y al fin. Un enganche no se borra físicamente: se anula de forma lógica con motivo, queda visible como anulado y deja de contar para el kilometraje derivado. Como anular o corregir un enganche puede bajar el kilometraje derivado, equivale a una corrección a la baja (RN-02): quién lo hace y con qué autorización depende de P57 [SO] (antes remitía a P47). Origen: DU-10, `§12`.
+- **RF-ENG-03**: una unidad remolcada está enganchada, como mucho, a un cabezal a la vez (RN-43). Cuántos remolcados puede llevar a la vez un cabezal depende de P55, que describe la flota real y no lleva marca [SO] (la legalidad de cada combinación es de P62). Origen: DU-10, `§17.8`.
+- **RF-ENG-04**: el kilometraje recorrido por una unidad remolcada sin hubodómetro es la suma, por cada período de enganche no anulado, del kilometraje del cabezal al fin menos el del inicio; en un enganche abierto se usa el kilometraje confirmado actual del cabezal. Si la unidad tiene hubodómetro se usan sus lecturas (RF-VEH-06). El kilometraje inicial del remolcado, la precedencia y las discrepancias entre hubodómetro y derivado, el efecto de una corrección del kilometraje del cabezal sobre un período cerrado o abierto (incluida una corrección por debajo del kilometraje de inicio del enganche abierto) y la instalación, retirada o sustitución de un hubodómetro en una unidad existente (DB-12) dependen de P57 [SO]. Origen: DU-10.
 - **RF-ENG-05**: el kilometraje de la unidad remolcada alimenta sus cálculos de mantenimiento y de llantas igual que el de una unidad motorizada (RF-VEH-10), y se recalcula sin intervención manual al confirmarse una lectura del cabezal enganchado, al registrarse o anularse un enganche o desenganche y al aprobarse una corrección del cabezal (P57) [SO]. Origen: DU-10, `§17.8`.
-- **RF-ENG-06**: el sistema rechaza un enganche cuyo período se solape con otro no anulado del mismo remolcado y un desenganche con kilometraje del cabezal inferior al del enganche o con fecha anterior a la de inicio. Origen: DU-10, `§17.8` (integridad física, RN-43).
+- **RF-ENG-06**: el sistema rechaza un enganche cuyo período se solape con otro no anulado del mismo remolcado, un desenganche con kilometraje del cabezal inferior al del enganche o con fecha anterior a la de inicio, el enganche de una unidad motorizada como remolcada (RF-VEH-13) y el de una unidad a sí misma. Si una remolcada puede engancharse a otra remolcada depende de P55; un desenganche con la misma fecha de inicio y 0 km recorridos, de P57. Origen: DU-10, `§17.8` (integridad física, RN-43).
 - **RF-ENG-07**: el ADF, el SUP y el ADS consultan a qué cabezal estaba enganchada una unidad remolcada en una fecha y hora dadas, con la misma convención de límites de intervalo que las asignaciones (P20). Origen: DU-10, `§8` (por analogía con "quién usó un camión").
 
 #### 2.2 DOC — Documentación legal de la empresa y de las unidades
@@ -432,7 +433,7 @@ Se construye en MILESTONE-05 (DU-8). Todo lo que sigue aplica igual a unidades m
 - **RF-DRV-06**: el conductor puede vincularse a un usuario del sistema con rol Conductor para consultar sus asignaciones e inspeccionar. Si todo conductor es usuario depende de P19 y P48. Origen: `§11`.
 - **RF-DRV-07**: un conductor con historial no se elimina físicamente, sino que se desactiva de forma lógica. Origen: `§12`.
 - **RF-DRV-08**: cada licencia registra su fecha de emisión y de vencimiento. La vigencia de 5 años (DU-10) es un dato precargado y configurable; si el sistema copia el vencimiento del documento, lo propone a partir de la emisión o lo valida contra ella depende de P19. Origen: `§7`, DU-10.
-- **RF-DRV-09**: el ADS mantiene sin modificar código la correspondencia tipo de unidad y peso bruto vehicular → categorías de licencia permitidas. Es la fuente de la regla RN-20. La tabla inicial la aporta el usuario en P7: las descripciones de C, E y G orientan, pero esta tarea no la precarga como regla aprobada [SO]. Qué categoría exige una combinación cabezal + remolcado depende de P53. Origen: `§7`, DU-10.
+- **RF-DRV-09**: el ADS mantiene sin modificar código la correspondencia tipo de unidad y peso bruto vehicular → categorías de licencia permitidas. Es la fuente de la regla RN-20. La tabla inicial la aporta el usuario en P7: las descripciones de C, E y G orientan, pero esta tarea no la precarga como regla aprobada [SO]. Qué categoría exige una combinación cabezal + remolcado depende de P53. También dependen de P7 [SO]: si los límites de peso de cada fila son inclusivos o exclusivos, qué ocurre con una unidad cuyo tipo o peso no tiene ninguna fila aplicable, si se admiten filas que se solapen para un mismo tipo, si una categoría habilita implícitamente otras y qué pasa con una asignación activa cuando un cambio de la correspondencia deja al conductor sin la categoría exigida. Ninguno de esos casos se implementa como rechazo ni como permiso por defecto hasta la respuesta. Origen: `§7`, DU-10.
 - **RF-DRV-10**: cada conductor tiene un saldo de puntos de licencia, que se inicia en 30 (valor precargado y configurable, DU-10). Cada cambio del saldo registra el valor anterior y el nuevo, la fecha, el usuario y el motivo u origen, y queda en un historial que no se edita ni se borra. La fuente de los datos (registro manual, consulta a la ANT) y su frecuencia dependen de P52. El saldo se valida como entero no negativo. Origen: DU-10, `§12`.
 - **RF-DRV-11**: el motor de alertas genera una alerta de puntos de licencia cuando el saldo de un conductor alcanza el umbral configurado por el ADS. El usuario no ha dado el umbral, así que no hay valor precargado; si "alcanzar" es menor o igual o estrictamente menor lo fija P52. Origen: DU-10, `§9`.
 - **RF-DRV-12**: el efecto de unos puntos bajos o agotados sobre la asignación no está definido. No se implementa ningún bloqueo ni permiso por defecto hasta que el usuario responda P51 [SO]. Origen: DU-10, `§17.1`.
@@ -609,7 +610,7 @@ Las cifras marcadas SUPUESTO son propuestas para tener una meta verificable. No 
   
   Origen: `§2`, `§16` Fase 8.
 - **RNF-12 — Usabilidad en el equipo de trabajo de planta** (reescrito el 2026-11-24 por DU-9; la versión anterior pedía teléfono y borrador local):
-  - Las pantallas de inspección, entrega, devolución y novedades se completan en el navegador del equipo que fije P58, en su resolución mínima, sin desplazamiento horizontal.
+  - Las pantallas de inspección, entrega, devolución y novedades se completan en el navegador del equipo que fije P58, en la resolución mínima en píxeles que fije P58, sin desplazamiento horizontal.
   - Todas requieren conexión al servidor (DU-9). No hay versión para celular, ni borrador local, ni modo sin conexión. Lo único que se conserva es lo que el servidor ya confirmó.
   - Controles táctiles, contraste al aire libre y captura de foto con cámara solo aplican si P58 incluye tableta; si no, la foto se adjunta como archivo.
   
@@ -704,14 +705,19 @@ Las reglas **[SO]** afectan a la seguridad operativa. "Abierta" significa que el
 - Qué efecto tiene sobre la asignación una condición física defectuosa registrada en la entrega o una novedad crítica informada en la devolución: impedir la entrega, bloquear el vehículo para la siguiente asignación o solo alertar (P10, P21, P38).
 - Si unos puntos de licencia bajos o agotados impiden asignar (P51).
 - Si la asignación de un cabezal incluye la unidad remolcada y qué categoría exige la combinación (P53).
-- Si la condición de la unidad remolcada (estado no disponible, inspección crítica pendiente, mantenimiento vencido, falta de inspección) afecta al cabezal enganchado o a su asignación (P54).
-- Cuántas unidades remolcadas puede llevar a la vez un cabezal y qué tipos de unidad pueden remolcar (P55).
+- Qué pasa con una unidad cuyo tipo o peso no tiene ninguna fila en la correspondencia de categorías: rechazar la asignación o permitirla con advertencia (P7, DB-8 parte 2). Si los límites de peso de cada fila son inclusivos (P7).
+- Qué pasa con una asignación ya activa cuando el ADS cambia la correspondencia de categorías y el conductor deja de cumplirla, caso análogo a P44 (P7; antes UC-ADS-02 A2 fijaba que "no se modifican solas").
+- Si la condición de la unidad remolcada (estado no disponible, inspección crítica pendiente, mantenimiento vencido, falta de inspección) afecta al cabezal enganchado o a su asignación (P54, DB-13 parte 2).
+- Si se puede enganchar una unidad dada de baja, "Fuera de servicio", "Suspendida por seguridad", "En mantenimiento" o con una retención abierta (P63, DB-13 parte 1).
 - Si las unidades remolcadas deben inspección semanal propia (P56) y si la deben las unidades fuera de servicio o dadas de baja (P15).
-- Cómo se resuelven las discrepancias del kilometraje derivado y las correcciones del cabezal que afectan a un remolcado (P57).
+- Cómo se resuelven las discrepancias del kilometraje derivado, las correcciones del cabezal que afectan a un remolcado (período cerrado o abierto), la coherencia del kilometraje declarado en el enganche con las lecturas del cabezal, y quién anula o corrige un enganche, que baja el kilometraje derivado (P57).
+- Cómo se registra la instalación, avería o sustitución de un odómetro o un hubodómetro, que de otro modo haría retroceder el kilometraje (P5 y P57 fuera de una asignación, P45 durante ella; DB-12).
 
-Ya **no** está en esta lista: si un documento legal vencido impide asignar. DU-8 lo decidió el 2026-11-24 (no impide; RN-42).
+Ya **no** están en esta lista:
+- Si un documento legal vencido impide asignar. DU-8 lo decidió el 2026-11-24 (no impide; RN-42).
+- Cuántas unidades remolcadas puede llevar a la vez un cabezal y qué tipos de unidad pueden remolcar (P55). Se retiró la marca [SO] en la segunda revisión del 2026-11-24 (hallazgo 8 de software-architect): es un hecho físico de la flota, que se registra en el catálogo de reglas de enganche, y su parte legal (qué combinación permite la Tabla MTOP) está en P62. Sigue sin respuesta y sigue bloqueando el inicio de la Fase 3, pero TASK-004 puede modelarla como provisional (DB-6).
 
-La fase que necesita cada regla (Fase 3 para P55 y P57; Fase 5 para P56; Fase 6, de asignaciones, para el resto) no se inicia sin la respuesta. Tampoco se implementa un "permitir" por defecto presentado como regla aprobada.
+La fase que necesita cada regla (Fase 3 para P5, P57 y la parte de estados de P63; Fase 5 para P56 y la parte de retenciones de P63; Fase 6, de asignaciones, para el resto, incluidas las de P7) no se inicia sin la respuesta. Tampoco se implementa un "permitir" ni un "rechazar" por defecto presentado como regla aprobada.
 
 ### 5. Casos de uso por rol
 
@@ -742,7 +748,7 @@ Precondición común a todos los casos: el usuario está autenticado (RF-USR-01)
   3. El sistema guarda los cambios.
 - Flujos alternativos:
   - A1: el ADS intenta eliminar un valor en uso. El sistema lo impide y ofrece desactivarlo; los registros históricos conservan el valor.
-  - A2: el ADS cambia la correspondencia de categorías. La siguiente validación de asignación usa la nueva; las asignaciones ya activas no se modifican solas (su tratamiento, si procede, lo decide el usuario junto a P7).
+  - A2: el ADS cambia la correspondencia de categorías. La siguiente validación de asignación usa la nueva. El efecto sobre una asignación ya activa cuyo conductor deja de cumplir la correspondencia no está definido [SO]: lo decide el usuario en P7 y, hasta entonces, no se implementa ni como permiso ni como bloqueo (sección 4, "Reglas que NO existen"). Corregido el 2026-11-24: la versión anterior fijaba que "no se modifican solas", un permitir por defecto.
 - Reglas: RN-35, RN-37, RN-40, RN-45, P7, P30, P62.
 
 **UC-ADS-03 — Configurar alertas** (`§11`)
@@ -797,15 +803,16 @@ Precondición común a todos los casos: el usuario está autenticado (RF-USR-01)
 - Precondiciones: el cabezal y la unidad remolcada existen y no están anulados.
 - Flujo principal:
   1. El usuario indica el cabezal, la unidad remolcada, la fecha y hora y el kilometraje del cabezal.
-  2. El sistema valida que el remolcado no está enganchado a otro cabezal ni tiene un período que se solape (RN-43) y que el cabezal admite otro remolcado (P55).
+  2. El sistema valida que el remolcado no está enganchado a otro cabezal ni tiene un período que se solape (RN-43), que el cabezal admite otro remolcado y ese tipo de remolcado (P55), que el estado y las retenciones de ambas unidades permiten el enganche (P63) y que el kilometraje declarado es coherente con las lecturas del cabezal (P57).
   3. El sistema registra el enganche abierto.
   4. Al desengancharse, el usuario registra fecha y hora y kilometraje del cabezal; el sistema cierra el período y recalcula el kilometraje, el mantenimiento y las llantas del remolcado (RF-ENG-05).
 - Flujos alternativos:
   - A1: el remolcado ya está enganchado. El sistema lo rechaza indicando a qué cabezal.
   - A2: kilometraje o fecha de desenganche anteriores a los del enganche. El sistema lo rechaza.
   - A3: el cabezal ya lleva un remolcado. El resultado depende de P55.
-  - A4: hay que corregir un enganche erróneo. Se anula con motivo (P47) y se recalcula el remolcado.
-- Reglas: RN-43, RN-44, P47, P55, P57.
+  - A4: hay que corregir un enganche erróneo. Se anula o se corrige con motivo, con la autorización que fije P57 (equivale a una corrección a la baja, RN-02), y se recalcula el remolcado. Antes remitía a P47.
+  - A5: una de las unidades está dada de baja, fuera de servicio, suspendida, en mantenimiento o con una retención abierta. El resultado depende de P63.
+- Reglas: RN-02, RN-43, RN-44, P55, P57, P63.
 
 **UC-ADF-02 — Registrar una lectura de kilometraje** (`§3`)
 - Actor: ADF u otro rol según P24.
@@ -1090,15 +1097,18 @@ Precondición común a todos los casos: el usuario está autenticado (RF-USR-01)
 | C25 | La `§14` pide una interfaz "especialmente cómoda para utilizarse desde tablets y teléfonos durante las inspecciones"; el usuario decide que no hay versión para celular ni modo sin conexión | `§14`, DU-9 | **RESUELTO** en parte (DU-9) | Manda la decisión posterior del usuario: teléfonos fuera. Se mantiene el diseño responsive de `§2`. Si la tableta entra, y desde qué equipo inspecciona el conductor, queda en P58 |
 | C26 | Los 12 datos de `§3` (motor, combustible, kilometraje propio) suponen unidades motorizadas; las unidades remolcadas de DU-10 no tienen motor ni combustible y su kilometraje es derivado | `§3`, DU-10 | ABIERTO | P35 (datos aplicables) y P57 (kilometraje). Afecta a TASK-004 |
 | C27 | La `§9` relaciona cada alerta con un "vehículo o conductor", pero los documentos de nivel empresa de DU-10 (autorización ANT de cuenta propia) no se refieren a ninguno de los dos | `§9`, DU-10 | ABIERTO (técnico, menor) | RF-ALR-03 y RF-DOC-03 relacionan esas alertas con la empresa. El modelo lo resuelve TASK-004 (ISSUE-007) |
-| C28 | La `§8` asigna "un camión" a un conductor; con DU-10 un tractocamión circula con una o más unidades remolcadas que también tienen estado, inspección, documentos y mantenimiento | `§8`, DU-10 | ABIERTO | P53, P54 y P55 [SO] |
+| C28 | La `§8` asigna "un camión" a un conductor; con DU-10 un tractocamión circula con una o más unidades remolcadas que también tienen estado, inspección, documentos y mantenimiento | `§8`, DU-10 | ABIERTO | P53 y P54 [SO]; P55 (hecho de la flota); P63 [SO] |
 
 ### 7. Requerimientos faltantes y preguntas al usuario
 
-**Estado de P1**: respondida en parte por DU-1 (vías públicas y documentación legal dentro del alcance). El detalle pendiente pasó a P29, P30, P31 y P34. Las preguntas P2 a P28 conservan su número; P29 a P50 son de la primera versión de este análisis; P51 a P62 son de la corrección del 2026-11-24.
+**Estado de P1**: respondida en parte por DU-1 (vías públicas y documentación legal dentro del alcance). El detalle pendiente pasó a P29, P30, P31 y P34. Las preguntas P2 a P28 conservan su número; P29 a P50 son de la primera versión de este análisis; P51 a P62 son de la corrección del 2026-11-24; P63 es de la segunda corrección del mismo día.
+
+**Fuente única**: esta sección 7 es la única lista de preguntas al usuario. Las preguntas DB-n que surgieron del diseño de datos de TASK-004 (`docs/database/open-questions.md`) están incorporadas aquí, en la P equivalente que se cita en cada una (tabla en 7.3); `open-questions.md` solo explica su impacto en el esquema y remite a estos números.
 
 **Prioridad**:
-- **BLOQUEA-INICIO**: hace falta para cerrar la Fase 1 (modelo de TASK-004 y arquitectura de TASK-001) o para iniciar las Fases 2 y 3.
+- **BLOQUEA-INICIO**: hace falta para cerrar la Fase 1 (modelo de TASK-004 y arquitectura de TASK-001) o para iniciar las Fases 2 y 3. Cada pregunta indica cuál de esas cosas bloquea; una pregunta que bloquea el inicio de la Fase 3 no bloquea el cierre de TASK-004 si el esquema admite cualquier respuesta.
 - **FASE-N**: puede esperar, pero debe estar respondida antes de crear las tareas de la fase N. TASK-004 puede modelar esa parte como provisional.
+- Una pregunta con un SUPUESTO vigente (sección 8) no se marca a la vez como BLOQUEA-INICIO: el supuesto permite avanzar y la pregunta indica antes de qué fase hay que confirmarlo. Las reglas [SO] nunca tienen supuesto.
 
 #### 7.0 Preguntas respondidas por decisión del usuario (no se borran)
 
@@ -1128,7 +1138,9 @@ Precondición común a todos los casos: el usuario está autenticado (RF-USR-01)
      - ¿Hay un salto máximo que exija confirmación? Recomiendo un umbral configurable, sin valor por defecto hasta que el usuario lo dé.
      - ¿Puede una corrección dejar el kilometraje por debajo de una lectura válida anterior a la errónea? Recomiendo que no: la corrección solo puede bajar hasta la última lectura válida previa.
      - Mientras hay una corrección pendiente en un vehículo, ¿se admiten nuevas lecturas u otra solicitud? Recomiendo admitir lecturas superiores a la pendiente y rechazar una segunda solicitud.
+     - Nueva el 2026-11-24 (segunda revisión, DB-12): si se sustituye, se avería o se reinicia el odómetro de una unidad motorizada **fuera de una asignación**, ¿cómo se registra? Opciones: (a) como corrección a la baja de RN-02, autorizada y auditada, a la lectura del instrumento nuevo; (b) como un evento propio de cambio de instrumento, autorizado y auditado, en el que el kilometraje de la unidad sigue siendo acumulado (lectura del instrumento + desfase) y nunca retrocede. Recomiendo (b): con (a) los tramos de llantas y planes ya montados quedarían negativos. Es [SO] porque toca RN-01. El mismo caso durante una asignación está en P45, y el del hubodómetro de una remolcada en P57.
      - Para las unidades remolcadas, las reglas equivalentes se deciden en P57.
+   - Equivalencia en `open-questions.md`: DB-12 (parte de motorizadas).
 2. **P4 — Estados del vehículo: transiciones, responsables y automatismos** (VEH) [SO] · BLOQUEA-INICIO (Fase 3, TASK-004)
    - Por qué importa: los 5 estados se crean en la Fase 3, y "Asignado", "En mantenimiento" y "Suspendido por seguridad" chocan con otros módulos (C8, C9 y C23).
    - Opciones:
@@ -1210,8 +1222,11 @@ Precondición común a todos los casos: el usuario está autenticado (RF-USR-01)
       - ¿Qué datos de `§3` aplican a las unidades remolcadas, que no tienen motor ni combustible (C26)?
       - ¿Se compara la placa normalizada (mayúsculas, sin guiones ni espacios)?
       - ¿Se puede reutilizar la placa o el código de una unidad dada de baja?
+    - Nueva el 2026-11-24 (segunda revisión, DB-14): en una unidad articulada (tractocamión y semirremolque), ¿qué código de la Tabla Nacional de Pesos y Dimensiones del MTOP se registra? Opciones: (a) cada unidad guarda el código del conjunto que suele formar (por ejemplo, 3S2 en el tractocamión y en el semirremolque, como en el ejemplo de `PROJECT.md`); (b) cada unidad guarda su propio código y el conjunto real se registra en el enganche. Recomiendo (a) en el alta, porque la Tabla clasifica los conjuntos y así lo expresa el usuario, y registrar además la combinación real en el enganche cuando difiera. La versión vigente de la Tabla y sus pesos máximos están **a verificar** (P62). Condiciona la precarga de configuraciones de la Fase 3.
+    - Qué estado de una unidad impide engancharla, incluida la dada de baja, se pregunta en P63.
     - Opciones: (a) los cuatro identificadores únicos y obligatorios; (b) solo código y placa únicos.
     - Recomendación: (a) para código, placa y chasis, y motor único pero editable (los motores se reemplazan), no aplicable a remolcadas, igual que el combustible. Capacidad y peso en kg. Placa normalizada. La placa de una unidad dada de baja no se reutiliza, porque identifica su historial. Baja lógica con motivo y fecha.
+    - Equivalencia en `open-questions.md`: DB-1 (baja definitiva), DB-2 (unidad de la capacidad de carga) y DB-14 (código MTOP de las unidades articuladas).
 14. **P48 — Equipos compartidos** (USR/INS) [R3] · BLOQUEA-INICIO (Fase 3, condiciona P25) · cambiada el 2026-11-24 (DU-9 excluye el teléfono)
     - Pregunta: ¿el equipo desde el que se inspecciona y se registran entregas y devoluciones (P58) lo comparten varios conductores?
     - Por qué importa: de ello depende cómo se garantiza "quién realizó la inspección" (RN-15).
@@ -1223,35 +1238,52 @@ Precondición común a todos los casos: el usuario está autenticado (RF-USR-01)
 17. **P7 — Correspondencia entre categoría de licencia y vehículo** (DRV/VEH) [SO] · recomendado antes de la Fase 3 (afecta al modelo de la unidad); obligatorio antes de la Fase 5 · **RESPONDIDA en parte** por DU-10
     - Ya decidido: catálogo de categorías ANT precargado con C, E y G, y correspondencia configurable tipo de unidad y peso → categorías permitidas (opción (b), ampliada con el peso).
     - Sigue abierto: la tabla inicial de correspondencias, que el usuario debe aportar o validar. Las descripciones de C, E y G sugieren, por ejemplo, E para tractocamiones, volquetas y camiones de más de 3,5 t, pero esta tarea no lo da por aprobado [SO]. La vigencia de esas categorías ante la ANT está **a verificar** (P62). Qué categoría exige una combinación cabezal + remolcado está en P53.
-    - Recomendación: que el usuario valide la tabla antes de la Fase 3; nunca dejar la decisión al ADF en cada asignación.
-18. **P42 — Accesibilidad y condiciones de campo** (UI) · BLOQUEA-INICIO (diseño UX de la Fase 3) · movida desde 7.2 el 2026-11-24 (A-m: según la propia definición de BLOQUEA-INICIO). Texto completo en 7.2, "Interfaz e infraestructura".
-19. **P43 — Horario de operación y disponibilidad** (INF) · BLOQUEA-INICIO (dimensionamiento de la Fase 2) · movida desde 7.2 el 2026-11-24. Texto completo en 7.2.
-20. **P55 — Unidades remolcadas por cabezal y unidades que remolcan** (ENG) [SO] · BLOQUEA-INICIO (Fase 3, TASK-004) · nueva
-    - Pregunta: ¿cuántas unidades remolcadas puede llevar a la vez un cabezal (doble remolque, por ejemplo un semirremolque más un remolque) y qué tipos de unidad pueden remolcar (solo tractocamión, o también camión rígido con remolque, como la configuración 2R2)?
-    - Por qué importa: fija la estructura del historial de enganche, que se construye en la Fase 3, y qué combinaciones circulan.
+    - Subpreguntas nuevas el 2026-11-24 (segunda revisión), todas [SO] (ISSUE-011, DB-8 parte 2, hallazgo 10 de software-architect):
+      - **Límites de cada fila**: ¿el límite de peso es inclusivo? Por ejemplo, con "C: hasta 3,5 t" y "E: más de 3,5 t", ¿un camión de exactamente 3.500 kg es de C? Opciones: (a) límite superior inclusivo y límite inferior exclusivo (≤ 3.500 → C; > 3.500 → E); (b) al revés; (c) cada fila declara si su límite es inclusivo. Recomiendo (a), que coincide con la redacción "hasta" y "más de" de las descripciones precargadas; el peso se compara sin redondear.
+      - **Unidad sin fila aplicable** (DB-8 parte 2): si el tipo o el peso de una unidad no tienen ninguna fila en la correspondencia, ¿qué pasa al asignarla? Opciones: (a) se rechaza la asignación hasta que el ADS configure la fila; (b) se permite con advertencia; (c) no se permite dar de alta una unidad de un tipo sin fila. Recomiendo (a), porque sin fila no se puede comprobar "la categoría correspondiente al vehículo" (`§7`), pero es [SO]: hasta la respuesta no se implementa ni el rechazo ni el permiso.
+      - **Filas que se solapan**: ¿puede el ADS guardar para un mismo tipo dos filas con rangos de peso que se solapan? Recomiendo que se rechace al guardar, para que cada unidad tenga una sola fila aplicable.
+      - **Equivalencias**: ¿una categoría habilita implícitamente otras (por ejemplo, E también para lo que exige C)? Recomiendo que no haya equivalencias implícitas: cada fila enumera todas las categorías permitidas.
+      - **Cambio de la correspondencia con asignaciones activas**: si el ADS cambia la correspondencia y un conductor con una asignación activa deja de cumplirla, ¿qué pasa? Opciones, como en P44: (a) nada hasta la siguiente asignación; (b) alerta crítica; (c) cerrar o bloquear la asignación. La decide el usuario; antes UC-ADS-02 A2 daba por hecho (a).
+    - Recomendación: que el usuario valide la tabla antes de la Fase 3; nunca dejar la decisión al ADF en cada asignación. Las subpreguntas deben estar respondidas antes de la Fase 5 (configuración de la correspondencia) y, la del cambio con asignaciones activas, antes de la Fase 6.
+    - Equivalencia en `open-questions.md`: DB-8 (parte 1, junto con P53; parte 2, aquí).
+18. **P42 — Accesibilidad y condiciones de campo** (UI) · se devolvió a la sección 7.2 el 2026-11-24 (segunda revisión, hallazgo 12 de software-architect): queda como **SUPUESTO vigente** (SUP-08, WCAG 2.1 AA) y no como BLOQUEA-INICIO. Motivo: el supuesto es la opción más exigente, así que la UX de la Fase 3 puede diseñarse con él y, si el usuario elige "sin nivel formal", no hay que rehacer nada. Ver 7.2, "Interfaz e infraestructura".
+19. **P43 — Horario de operación y disponibilidad** (INF) · se devolvió a la sección 7.2 el 2026-11-24 (segunda revisión, hallazgo 12): queda como **SUPUESTO vigente** (SUP-06 y SUP-07) y no como BLOQUEA-INICIO. Motivo: la Fase 2 configura Docker Compose con reinicio automático, que vale tanto para horario laboral como para 24/7; el horario solo cambia las ventanas de respaldo y de mantenimiento y las metas de disponibilidad, que se fijan y se prueban en la Fase 8. Ver 7.2.
+20. **P55 — Unidades remolcadas por cabezal y unidades que remolcan** (ENG) · BLOQUEA-INICIO (Fase 3; no bloquea el cierre de TASK-004, cuyo esquema admite cualquier respuesta) · nueva · **marca [SO] retirada** el 2026-11-24 (segunda revisión)
+    - Pregunta: ¿cuántas unidades remolcadas puede llevar a la vez un cabezal (doble remolque, por ejemplo un semirremolque más un remolque) y qué tipos de unidad pueden remolcar a cuáles (solo tractocamión → semirremolque, o también camión rígido → remolque, como la configuración 2R2; ¿remolca alguna volqueta?)? ¿Puede una remolcada engancharse a otra (dolly o tren de carretera)?
+    - Por qué importa: fija la estructura del historial de enganche y la precarga del catálogo de reglas de enganche, que se construyen en la Fase 3, y qué combinaciones circulan.
     - Opciones: (a) solo un remolcado por cabezal y solo tractocamiones remolcan; (b) un remolcado, y también camiones rígidos con remolque; (c) hasta N remolcados según la configuración MTOP de la combinación.
-    - Recomendación: la decide el usuario según su flota real; si no hay doble remolque hoy, (b). La legalidad de cada combinación según la Tabla MTOP está **a verificar** (P62).
-21. **P57 — Kilometraje derivado de las unidades remolcadas** (ENG) [SO] · BLOQUEA-INICIO (Fase 3, TASK-004) · nueva
+    - Recomendación: la decide el usuario según su flota real; si no hay doble remolque hoy, (b), con la precarga tractocamión → semirremolque y camión rígido → remolque, y sin reglas para la volqueta. La legalidad de cada combinación según la Tabla MTOP está **a verificar** (P62).
+    - Por qué ya no lleva [SO] (hallazgo 8 de software-architect, que acepto): cuántos remolcados lleva un cabezal y qué tipos remolcan describe la flota física que tiene la empresa y se registra como datos del catálogo; no es una regla que permita o prohíba una operación insegura. La parte que sí afecta a la seguridad y a la legalidad, qué combinaciones permite la Tabla MTOP, está en P62. Consecuencia: TASK-004 puede mantener como provisional la restricción de un remolcado por cabezal (DB-6), reversible, pero ninguna prueba la trata como aprobada (AC-ENG-03) y la Fase 3 no se inicia sin la respuesta.
+    - Equivalencia en `open-questions.md`: DB-6 (número de remolcados) y DB-15 (qué tipos remolcan a cuáles).
+21. **P57 — Kilometraje derivado de las unidades remolcadas** (ENG) [SO] · BLOQUEA-INICIO (Fase 3; no bloquea el cierre de TASK-004, cuyo esquema admite cualquier respuesta con `distance_source`) · nueva · ampliada el 2026-11-24 (segunda revisión)
     - Pregunta: ¿cómo se obtiene y se corrige el kilometraje de una unidad remolcada?
     - Subpreguntas:
       - Con hubodómetro: ¿manda el hubodómetro, o el derivado del cabezal? ¿Qué pasa si discrepan más de un margen?
       - Kilometraje inicial de un remolcado al darlo de alta.
       - Si se corrige a la baja una lectura del cabezal que cae dentro de un período de enganche ya cerrado, ¿se recalcula el remolcado?
       - ¿Quién registra el enganche y el desenganche, y qué pasa si se olvida registrar uno?
+      - Nuevas (segunda revisión):
+        - **Corrección con enganche abierto** (E3): si se aprueba una corrección del cabezal mientras tiene un enganche abierto, el derivado del remolcado baja. ¿Se admite esa bajada sin el procedimiento de RN-02 del remolcado? ¿Y si la corrección deja el cabezal por debajo del kilometraje de inicio del enganche abierto: se rechaza la corrección o se exige corregir antes el enganche?
+        - **Coherencia del kilometraje del enganche** (E4): el kilometraje del cabezal que se declara en un enganche o un desenganche, ¿debe ser coherente con las lecturas confirmadas del cabezal en esa fecha (ni inferior a la última anterior ni superior a la siguiente)? Si es superior a la última lectura del cabezal, ¿se rechaza o crea una lectura del cabezal (en relación con P5)?
+        - **Anulación y corrección de enganches** (hallazgo 1 de software-architect): anular o corregir un enganche baja el kilometraje derivado, igual que una corrección a la baja (RN-02). ¿Quién lo hace y con qué autorización? Antes se remitía a la recomendación de P47 con una regla provisional; ahora se decide aquí, sin regla provisional.
+        - **Enganche de duración cero** (E1): ¿se admite un desenganche con la misma fecha y hora de inicio y 0 km recorridos?
+        - **Instalación, avería o sustitución del hubodómetro** (DB-12, E5): ¿cómo pasa una remolcada de kilometraje derivado a hubodómetro, o de un hubodómetro a otro, sin que su kilometraje retroceda?
     - Opciones de precedencia: (a) siempre el hubodómetro si existe; (b) siempre el derivado; (c) el hubodómetro, con alerta si discrepa del derivado más de un margen configurable.
-    - Recomendación: (c), con el margen sin valor por defecto hasta que el usuario lo dé; kilometraje inicial introducido por el ADF al dar de alta; recalcular siempre tras una corrección aprobada del cabezal, con auditoría; el ADF registra los enganches. El olvido de un desenganche lo decide el usuario.
-22. **P58 — Equipo desde el que se trabaja en planta** (UI/INS) · BLOQUEA-INICIO (TASK-001, navegadores de la Fase 2, UX de la Fase 3) · nueva
-    - Pregunta: sin versión para celular (DU-9), ¿desde qué equipo hace el conductor la inspección, la entrega, la devolución y las novedades?
-    - Opciones: (a) PC de escritorio de la planta, con las fotos subidas como archivo; (b) tableta con navegador conectada a la red interna, con fotos de su cámara; (c) ambos.
-    - Recomendación: no la supongo; la decide el usuario. Señalo que con (a) la inspección no se hace junto al vehículo, y que (b) exige cobertura de red interna donde se inspecciona, porque no hay modo sin conexión.
-23. **P59 — Archivos: formatos, tamaño, volumen y retención** (INF/MNT/INS) [DP] · BLOQUEA-INICIO (dimensionamiento de volúmenes y respaldos en la Fase 2); detalle por módulo, FASE-4 (facturas) y FASE-5 (fotos) · nueva (`ROADMAP.md`, "Fotos de inspección", la proponía sin número)
-    - Pregunta: ¿qué formatos y tamaño máximo se admiten en fotos y facturas, cuántas se esperan al mes y cuánto tiempo se conservan?
-    - Opciones de retención: (a) indefinida; (b) un plazo fijo por tipo de archivo; (c) según la política documental de la empresa.
-    - Recomendación: (c) si existe; si no, (b), con PDF, JPG y PNG y un tamaño máximo configurable. El almacenamiento técnico lo decide software-architect en TASK-001.
+    - Recomendación: (c), con el margen sin valor por defecto hasta que el usuario lo dé; kilometraje inicial introducido por el ADF al dar de alta; recalcular siempre tras una corrección aprobada del cabezal, con auditoría; el ADF registra los enganches. El olvido de un desenganche lo decide el usuario. Para las nuevas: admitir la bajada del derivado que provoca una corrección aprobada del cabezal, y rechazar la corrección que lo deje por debajo del inicio del enganche abierto hasta corregir el enganche; exigir coherencia con las lecturas del cabezal y que un kilometraje superior a la última lectura cree una lectura del cabezal (si P5 lo admite como fuente); anular o corregir un enganche con la misma autorización que la corrección a la baja de P5, por un rol distinto del solicitante (P46); rechazar el enganche de duración cero; registrar la instalación o sustitución del hubodómetro como un evento de cambio de instrumento con desfase, como en P5 (DB-12). Todo es [SO]: son recomendaciones, no supuestos.
+    - Equivalencia en `open-questions.md`: DB-12 (parte de hubodómetros). Afecta también a `12-coupling.md` de TASK-004 (precedencia y tramos cerrados, que database-engineer debe dejar como provisionales ligados a esta pregunta).
+22. **P58 — Equipo desde el que se trabaja en planta** · se trasladó a la sección 7.2 el 2026-11-24 (segunda revisión, hallazgo 12 de software-architect): FASE-5. Motivo: toda la aplicación es navegador en línea (DU-9), así que ninguna opción cambia la arquitectura (TASK-001) ni la Fase 2, y las pantallas de la Fase 3 son de administración en escritorio, cubiertas por SUP-09 con cualquier respuesta. La inspección, la entrega y la devolución, que son las que se hacen desde ese equipo, llegan en las Fases 5 y 6. Ver 7.2, "Interfaz e infraestructura".
+23. **P59 — Archivos: formatos, tamaño, volumen y retención** · se trasladó a la sección 7.2 el 2026-11-24 (segunda revisión, hallazgo 12 de software-architect): FASE-4 (facturas), FASE-5 (fotos) y FASE-8 (volumen y retención para dimensionar los respaldos). Motivo: la arquitectura usa un volumen de archivos cualquiera que sea la respuesta, así que la Fase 2 no depende de ella. Ver 7.2, "Interfaz e infraestructura".
 24. **P62 — Verificación de la normativa ecuatoriana** (DOC/DRV/VEH) · BLOQUEA-INICIO (cierre de MILESTONE-01, `PROJECT.md` Restricciones) · nueva
     - Pregunta: ¿quién confirma, y antes de cuándo, la resolución vigente de transporte por cuenta propia, si la AMT revisa los semirremolques por separado, la periodicidad de la revisión técnica de los vehículos de carga y la versión vigente de la Tabla Nacional de Pesos y Dimensiones del MTOP?
     - Opciones: (a) el área legal o administrativa de la empresa; (b) el equipo consulta las fuentes oficiales y el usuario lo valida; (c) se deja como dato configurable y se verifica antes de la puesta en marcha (MILESTONE-08).
     - Recomendación: (a) para la resolución y la Tabla MTOP, que precargan catálogos; (c) para la periodicidad de la revisión técnica, porque las fechas se registran desde cada documento y no cambian el modelo.
+    - Incluye, desde la segunda revisión del 2026-11-24, qué combinaciones de cabezal y remolcados permite la Tabla MTOP (la parte legal de P55).
+25. **P63 — Estado y condición de las unidades para registrar un enganche** (ENG) [SO] · BLOQUEA-INICIO (Fase 3: estados y baja); la parte de retenciones, FASE-5 · nueva el 2026-11-24 (segunda revisión; DB-13 parte 1, hallazgo 6 de software-architect y m-h de test-analyst)
+    - Pregunta: ¿se puede registrar el enganche de una unidad remolcada, o a un cabezal, que está dada de baja, "Fuera de servicio", "Suspendida por seguridad" o "En mantenimiento"? Y, desde la Fase 5, ¿una retención abierta por condición crítica (RF-INS-08) del remolcado o del cabezal impide engancharlos?
+    - Por qué importa: el enganche es una operación propia, distinta de la asignación, y existe desde la Fase 3 junto con los estados; las retenciones llegan en la Fase 5. P54 solo trata el efecto de la condición del remolcado sobre la asignación del cabezal (Fase 6).
+    - Opciones: (a) se rechaza el enganche en todos esos casos; (b) se rechaza con baja, "Fuera de servicio", "Suspendida por seguridad" o retención abierta, y se permite "En mantenimiento" (por ejemplo, para llevar el remolcado al taller); (c) se permite siempre y solo se valida al asignar (P54).
+    - Recomendación: la decide el usuario. Señalo que una unidad dada de baja ya no forma parte de la flota operativa, por lo que lo coherente es rechazarla en cualquier opción, y que con (c) el sistema registraría como enganchada una unidad que no puede circular. Hasta la respuesta no se implementa ni el rechazo ni el permiso.
+    - Equivalencia en `open-questions.md`: DB-13 parte 1 (la parte 2 está en P54).
 
 #### 7.2 Pueden esperar a su fase (agrupadas por módulo)
 
@@ -1304,6 +1336,7 @@ Precondición común a todos los casos: el usuario está autenticado (RF-USR-01)
   - Opciones de garantía: por fecha, por kilometraje o por ambos.
   - IVA: subtotal + IVA desglosado, o importes con IVA incluido.
   - Recomendación: garantía por fecha y, opcionalmente, por km. Subtotal e IVA desglosados, con la tarifa de IVA configurable, sin fijar el porcentaje vigente (**a verificar**). Adjuntos en PDF, JPG o PNG con un tamaño máximo configurable.
+  - Equivalencia en `open-questions.md`: DB-3 (costos con o sin IVA y desglose).
 - **P36 — ¿Un defecto o una novedad origina un mantenimiento correctivo?** (también INS)
   - Opciones: (a) vínculo opcional; (b) vínculo obligatorio para liberar el vehículo; (c) sin vínculo.
   - Recomendación: (a).
@@ -1325,6 +1358,8 @@ Precondición común a todos los casos: el usuario está autenticado (RF-USR-01)
 - **P13 — Posiciones, repuesto y bodega**
   - Opciones: (a) posiciones libres en texto; (b) esquema de posiciones por configuración de ejes asociado al tipo o modelo de vehículo.
   - Recomendación: (b), con las llantas de repuesto como posición propia y la bodega como ubicación sin vehículo. Resolver también C10. Cambiada el 2026-11-24: con DU-10 cada unidad tiene configuración MTOP; recomiendo derivar de ella el esquema de ejes y que las remolcadas tengan sus propias posiciones.
+  - Subpregunta (segunda revisión del 2026-11-24, DB-4): ¿hay un solo esquema de posiciones por modelo o puede variar entre unidades del mismo modelo? Recomiendo que el esquema se asigne a cada unidad, con el del modelo o la configuración MTOP como valor sugerido.
+  - Equivalencia en `open-questions.md`: DB-4.
 - **P14 — Vida útil en reinstalaciones, reencauche, labrado y límite** [SO para el límite]
   - Opciones de acumulación: (a) suma de los km recorridos en cada montaje; (b) se reinicia en cada instalación.
   - Recomendación: (a). Vida útil por llanta, con valor sugerido desde el modelo de llanta. Número de serie único. El reencauche como un nuevo ciclo de vida que conserva el historial. El labrado como dato opcional de la inspección. Si el límite bloquea, lo decide el usuario.
@@ -1341,6 +1376,8 @@ Precondición común a todos los casos: el usuario está autenticado (RF-USR-01)
   - Opciones: (a) el conductor asignado en esa semana; (b) cualquier conductor habilitado; (c) una persona designada por camión.
   - Recomendación: la obligación es por camión, la ejecuta un conductor autenticado y el sistema registra quién fue, opción (b). Confirmar.
   - Cambiada el 2026-11-24 [SO]: ¿deben inspección semanal los vehículos "Fuera de servicio", "En mantenimiento" o dados de baja? Recomiendo que los dados de baja no; para los otros dos, lo decide el usuario. Las unidades remolcadas se tratan en P56.
+  - Subpregunta (segunda revisión del 2026-11-24, DB-5): ¿puede haber más de una inspección semanal del mismo vehículo en el mismo período (P16), por el mismo conductor o por varios? Recomiendo que sí, sin límite, y que cuente como hecha la primera finalizada.
+  - Equivalencia en `open-questions.md`: DB-5 (también con P16).
 - **P16 — Período semanal**
   - Opciones: (a) semana calendario de lunes a domingo en `America/Guayaquil`; (b) 7 días desde la última inspección.
   - Recomendación: (a).
@@ -1359,6 +1396,7 @@ Precondición común a todos los casos: el usuario está autenticado (RF-USR-01)
   - Pregunta: DU-10 dice que cada unidad remolcada tiene sus inspecciones. ¿Deben una inspección semanal propia, con su propio pendiente y su propia alerta?
   - Opciones: (a) sí, con una plantilla propia para remolcadas; (b) sí, pero como sección de la inspección del cabezal al que están enganchadas esa semana; (c) no semanal, solo en la entrega o el enganche.
   - Recomendación: la decide el usuario. Señalo que con (b) un remolcado desenganchado toda la semana quedaría sin inspeccionar, y que con (a) hace falta decidir quién la hace si no tiene conductor asignado.
+  - Equivalencia en `open-questions.md`: DB-11 (el modelo de TASK-004 la deja como provisional, opción (a), lo que admite la definición de FASE-N; no es una regla aprobada).
 
 **Conductores (DRV)**: FASE 5.
 - **P19 — Conductor como usuario, varias licencias, estado laboral, puntos y exámenes** · **RESPONDIDA en parte** por DU-10 (vigencia de 5 años y 30 puntos iniciales; los puntos ya no están fuera de alcance)
@@ -1378,10 +1416,13 @@ Precondición común a todos los casos: el usuario está autenticado (RF-USR-01)
   - Pregunta: si el saldo de puntos de un conductor alcanza el umbral, o llega a cero, ¿se le pueden asignar vehículos?
   - Opciones: (a) solo alerta, nunca bloquea; (b) bloquea al llegar a cero; (c) bloquea al alcanzar un umbral configurable; (d) bloquea solo cuando la licencia consta como suspendida, con un estado de licencia registrado aparte.
   - Recomendación: la decide el usuario. Señalo que el efecto legal de agotar los puntos sobre la licencia está **a verificar**, y que (d) exige registrar el estado de la licencia, que hoy no está en ningún requisito.
+  - Equivalencia en `open-questions.md`: DB-9. Su situación allí debe leerse como pendiente de esta pregunta: ni "solo alerta" ni el bloqueo están aprobados.
 - **P52 — Registro de los puntos de licencia** · FASE 5 · nueva
   - Pregunta: ¿de dónde salen los puntos y cada cuánto se actualizan? ¿"Alcanzar el umbral" es menor o igual, o estrictamente menor? ¿Se recuperan puntos con el tiempo?
   - Opciones de fuente: (a) el ADF los registra a mano tras consultarlos en la ANT, con fecha; (b) integración con la ANT.
   - Recomendación: (a), con frecuencia de consulta que fije el usuario y alerta si un conductor lleva más de N días sin actualización (N sin valor por defecto); "alcanzar" = menor o igual; la integración (b), fuera de la primera versión (P50). La recuperación de puntos se registra como un cambio más del saldo, sin calcularla.
+  - Subpregunta (segunda revisión del 2026-11-24, m-d de test-analyst): ¿tiene el saldo un máximo (por ejemplo, el saldo inicial de 30) o puede superarlo? Recomiendo que no supere el saldo inicial configurado, salvo que la normativa de la ANT diga otra cosa (**a verificar**).
+  - Equivalencia en `open-questions.md`: DB-10. La forma de guardar los puntos (historial de saldos o libro de movimientos) es decisión de diseño de TASK-004, no del usuario; aquí solo se pregunta la fuente, la frecuencia y los límites.
 
 **Vencimientos (DOC, DRV, MNT)**: FASE 4 (garantías), con efecto en las Fases 5 y 6.
 - **P60 — Límite del día de vencimiento y cálculo de los hitos** [SO para las licencias] · FASE 4 · nueva
@@ -1389,6 +1430,7 @@ Precondición común a todos los casos: el usuario está autenticado (RF-USR-01)
   - Por qué importa: decide si una licencia que vence hoy permite asignar hoy (RN-19), el estado de los documentos (RF-DOC-02) y las garantías vigentes (RF-MNT-08). No hay una pregunta equivalente a P30 para las licencias.
   - Opciones: (a) D válido hasta las 23:59:59, vencido desde D+1 a las 00:00, aviso "al vencer" en D+1; (b) vencido desde D a las 00:00, aviso en D.
   - Recomendación: (a), que coincide con la lectura habitual de una fecha impresa; "D − N meses" sobre un día inexistente toma el último día de ese mes. Para las licencias, la decide el usuario, porque es [SO].
+  - Subpregunta (segunda revisión del 2026-11-24, m-e de test-analyst): la misma regla para sumar años o meses, por ejemplo la vigencia de una licencia emitida el 2028-02-29 más 5 años (el 2033-02-29 no existe). Recomiendo la misma regla del último día del mes (2033-02-28); como la vigencia solo se usa para proponer o avisar (P19), no fija ningún vencimiento sin confirmación del usuario.
 
 **Asignaciones (ASG)**: FASE 6.
 - **P20 — Incompatibilidad, flujo y asignaciones futuras** [SO]
@@ -1402,15 +1444,19 @@ Precondición común a todos los casos: el usuario está autenticado (RF-USR-01)
 - **P45 — Devoluciones anómalas**
   - Pregunta: ¿qué pasa si el conductor no registra la devolución o la registra tarde? ¿Quién la registra en su lugar?
   - Recomendación: el SUP o el ADF pueden registrarla con motivo auditado, con una alerta por devolución vencida respecto a la hora prevista.
-  - Cambiada el 2026-11-24: un kilometraje final inferior al inicial se rechaza por integridad (RN-41). ¿Qué se hace si el odómetro se sustituyó o se reinició durante la asignación? Recomiendo registrarlo como un evento propio de cambio de odómetro, autorizado y auditado, que no pase por la corrección a la baja de RN-02.
+  - Cambiada el 2026-11-24: un kilometraje final inferior al inicial se rechaza por integridad (RN-41). ¿Qué se hace si el odómetro se sustituyó o se reinició durante la asignación? Recomiendo registrarlo como un evento propio de cambio de odómetro, autorizado y auditado, que no pase por la corrección a la baja de RN-02. El mismo caso fuera de una asignación está en P5, y el del hubodómetro de una remolcada en P57; conviene responder las tres igual.
+  - Equivalencia en `open-questions.md`: DB-12 (parte de la asignación activa).
 - **P53 — Asignación con unidades remolcadas** [SO] · FASE 6 (recomendado antes de cerrar TASK-004) · nueva
   - Pregunta: cuando un tractocamión sale con un semirremolque o un remolque enganchado, ¿se asigna al conductor solo el cabezal o la combinación? ¿Qué categoría de licencia exige la combinación?
   - Opciones: (a) solo el cabezal; el remolcado se sigue por el historial de enganche; (b) la combinación, de modo que el remolcado también tiene una asignación activa y aparece en "quién usó"; (c) solo el cabezal, pero la validación de categoría usa el peso de la combinación.
-  - Recomendación: la decide el usuario. Señalo que con (a) la categoría se valida solo con el cabezal, y que la categoría E precargada menciona "con o sin remolque", lo que sugiere validar la combinación.
+  - Recomendación: la decide el usuario. Señalo que con (a) la categoría se valida solo con el cabezal, y que la categoría E precargada menciona "con o sin remolque", lo que sugiere validar la combinación. Una cuarta opción, que propone TASK-004 (DB-8 parte 1, B), es validar la categoría del conductor contra el cabezal y contra cada unidad enganchada al salir.
+  - Equivalencia en `open-questions.md`: DB-7 (si se asigna el remolcado) y DB-8 parte 1 (qué unidades se comprueban para la categoría). La parte 2 de DB-8 está en P7.
 - **P54 — Efecto de la condición del remolcado sobre el cabezal** [SO] · FASE 6 · nueva
   - Pregunta: si la unidad remolcada enganchada está "Fuera de servicio", "Suspendida por seguridad" o "En mantenimiento", tiene una inspección crítica pendiente, le falta la inspección semanal o tiene un mantenimiento vencido, ¿afecta a la asignación del cabezal?
   - Opciones: (a) no; cada unidad se valida por separado; (b) sí, las mismas reglas de asignación del cabezal se aplican al remolcado enganchado; (c) solo algunas (por ejemplo, fuera de servicio e inspección crítica).
   - Recomendación: la decide el usuario. Los documentos vencidos del remolcado no bloquean (DU-8), salvo que el usuario diga que esa decisión no cubre a las remolcadas.
+  - Si esas mismas condiciones impiden registrar el enganche, que es una operación distinta de la asignación, se pregunta en P63.
+  - Equivalencia en `open-questions.md`: DB-13 parte 2 (la parte 1 está en P63).
 
 **Alertas (ALR)**
 - **P23 — Estados, responsable, resolución, escalamiento, destinatarios y frecuencia** · FASE 4 (estados, responsable y frecuencia), FASE 7 (resto)
@@ -1443,20 +1489,52 @@ Precondición común a todos los casos: el usuario está autenticado (RF-USR-01)
   - Recomendación: (b) para los gráficos y (a) para el indicador del momento. Reportes de costos por vehículo, tipo y mes, con exportación a Excel/CSV, y PDF si se pide.
 
 **Interfaz e infraestructura**
-- **P42 — Accesibilidad y condiciones de campo** · **BLOQUEA-INICIO** (diseño UX de la Fase 3; reclasificada el 2026-11-24, figura también en 7.1)
+- **P42 — Accesibilidad y condiciones de campo** · SUPUESTO vigente (SUP-08); confirmar antes de la FASE 8 (pruebas) · historial: BLOQUEA-INICIO desde la primera corrección del 2026-11-24; devuelta aquí en la segunda revisión del mismo día (hallazgo 12 de software-architect), porque tener a la vez supuesto y bloqueo es incoherente y el supuesto es la opción más exigente.
   - Opciones: (a) WCAG 2.1 AA; (b) sin nivel formal.
   - Recomendación: (a) como referencia (RNF-13). La prueba en exteriores solo aplica si P58 incluye tableta.
-- **P43 — Horario de operación y disponibilidad** · **BLOQUEA-INICIO** (dimensionamiento de la Fase 2; reclasificada el 2026-11-24, figura también en 7.1) y FASE 8
+- **P43 — Horario de operación y disponibilidad** · SUPUESTO vigente (SUP-06 y SUP-07); FASE 8 · historial: BLOQUEA-INICIO desde la primera corrección del 2026-11-24; devuelta aquí en la segunda revisión del mismo día (hallazgo 12), porque la configuración de la Fase 2 (reinicio automático) vale para cualquier horario.
   - Opciones: (a) horario laboral; (b) 24/7 por turnos.
-  - Recomendación: preguntarlo a operaciones. Influye en las ventanas de respaldo y de mantenimiento.
+  - Recomendación: preguntarlo a operaciones. Influye en las ventanas de respaldo y de mantenimiento y en las metas de disponibilidad (Fase 8).
+- **P58 — Equipo desde el que se trabaja en planta** (UI/INS) · FASE-5 (antes de crear las tareas de inspección; también la usan la entrega y la devolución de la Fase 6) · nueva · historial: BLOQUEA-INICIO de TASK-001 y la Fase 2 en la primera corrección del 2026-11-24; en la segunda revisión del mismo día se dejó primero como bloqueo de la UX de la Fase 3 y después se trasladó aquí (hallazgo 12 de software-architect). Si ux-ui-designer necesita los tamaños de tableta para el sistema visual de la Fase 3, lo eleva a technical-lead y la pregunta vuelve a 7.1.
+  - Pregunta: sin versión para celular (DU-9), ¿desde qué equipo hace el conductor la inspección, la entrega, la devolución y las novedades?
+  - Subpregunta (m-c de test-analyst): ¿cuál es la resolución mínima de pantalla, en píxeles de ancho y alto, de ese equipo? La necesitan RNF-12 y AC-INS-09.
+  - Opciones: (a) PC de escritorio de la planta, con las fotos subidas como archivo; (b) tableta con navegador conectada a la red interna, con fotos de su cámara; (c) ambos.
+  - Recomendación: no la supongo; la decide el usuario. Señalo que con (a) la inspección no se hace junto al vehículo, y que (b) exige cobertura de red interna donde se inspecciona, porque no hay modo sin conexión. La resolución la da el usuario a partir de los equipos reales.
+- **P59 — Archivos: formatos, tamaño, volumen y retención** [DP] · FASE 4 (formatos y tamaño de facturas), FASE 5 (fotos) y FASE 8 (volumen y retención, para dimensionar los respaldos) · nueva (`ROADMAP.md`, "Fotos de inspección", la proponía sin número) · historial: BLOQUEA-INICIO de la Fase 2 hasta la segunda revisión del 2026-11-24 (hallazgo 12 de software-architect: la arquitectura usa un volumen de archivos sea cual sea la respuesta).
+  - Pregunta: ¿qué formatos y tamaño máximo se admiten en fotos y facturas, cuántas se esperan al mes y cuánto tiempo se conservan?
+  - Opciones de retención: (a) indefinida; (b) un plazo fijo por tipo de archivo; (c) según la política documental de la empresa.
+  - Recomendación: (c) si existe; si no, (b), con PDF, JPG y PNG y un tamaño máximo configurable. El almacenamiento técnico lo decide software-architect en TASK-001.
 
 **Auditoría (AUD)**
-- **P47 — Quién anula cada tipo de registro** · FASE 4 (primeros registros anulables: mantenimientos y movimientos de llanta) · reclasificada el 2026-11-24 desde BLOQUEA-INICIO: en la Fase 3 la baja de vehículos la cubre P35, la de usuarios RF-USR-02 y el kilometraje se corrige por RN-02. La anulación de enganches (Fase 3) se cubre con la recomendación de abajo hasta que el usuario responda.
+- **P47 — Quién anula cada tipo de registro** · FASE 4 (primeros registros anulables: mantenimientos y movimientos de llanta) · reclasificada el 2026-11-24 desde BLOQUEA-INICIO: en la Fase 3 la baja de vehículos la cubre P35, la de usuarios RF-USR-02 y el kilometraje se corrige por RN-02. Corregido en la segunda revisión del 2026-11-24 (hallazgo 1 de software-architect): la anulación y la corrección de enganches ya no se cubren con la recomendación de abajo. Bajan el kilometraje derivado, así que equivalen a la corrección a la baja de RN-02 [SO] y se deciden en P57, que bloquea el inicio de la Fase 3, sin regla provisional.
   - Opciones: (a) el dueño del registro; (b) solo ADF o SUP con motivo; (c) solo el ADS.
   - Recomendación: (b), con motivo obligatorio y auditado. El kilometraje va siempre por la corrección de RN-02, nunca por anulación directa.
   - Cambiada el 2026-11-24 [SO]: ¿qué pasa al anular una asignación **activa**? ¿El vehículo vuelve solo a "Disponible"? ¿El kilometraje de entrega registrado se conserva? Recomiendo exigir antes una devolución (aunque sea registrada por el SUP, P45) y no permitir anular una asignación activa; la decide el usuario.
 - **P50 — Integraciones** (GPS o telemetría, facturación electrónica, nómina o RR. HH., ERP) · sin fase hasta decisión (`PROJECT.md`, Excluido)
   - Recomendación: fuera de la primera versión, con la API documentada como punto de integración futuro.
+
+#### 7.3 Equivalencia con las preguntas DB-n de TASK-004 (fuente única)
+Añadida en la segunda revisión del 2026-11-24. Comprobada contra la tabla de software-architect y contra `docs/database/open-questions.md`. Corrijo dos puntos de esa tabla: DB-1 y DB-2 van las dos a P35 (no hay una P por cada DB), y DB-5 corresponde a P15 y a P16. El texto que el usuario responde es el de la P. `open-questions.md` solo conserva el impacto en el esquema y cita la P.
+
+| DB-n | Pregunta de esta sección | Cómo quedó incorporada |
+|---|---|---|
+| DB-1 | P35 | Baja definitiva de la unidad (ya estaba) |
+| DB-2 | P35 | Unidad de la capacidad de carga y del peso (ya estaba) |
+| DB-3 | P12 | IVA desglosado (ya estaba) |
+| DB-4 | P13 | Subpregunta nueva: esquema por modelo o por unidad |
+| DB-5 | P15 y P16 | Subpregunta nueva en P15: varias inspecciones en la misma semana |
+| DB-6 | P55 | Número de remolcados por cabezal |
+| DB-7 | P53 | Si se asigna el remolcado |
+| DB-8 parte 1 | P53 (y P7) | Qué unidades se comprueban para la categoría |
+| DB-8 parte 2 | P7 | Subpregunta nueva: unidad sin fila en la correspondencia |
+| DB-9 | P51 | Puntos bajos y asignación (pendiente; ninguna opción aprobada) |
+| DB-10 | P52 | Fuente y límites del saldo; la forma de guardarlo es de diseño |
+| DB-11 | P56 | Inspección semanal de las remolcadas |
+| DB-12 | P5 (motorizadas, fuera de una asignación), P45 (durante una asignación) y P57 (hubodómetro) | Subpreguntas nuevas en P5 y P57 |
+| DB-13 parte 1 | P63 | Pregunta nueva: estado y retención al enganchar |
+| DB-13 parte 2 | P54 | Condición del remolcado y salida del cabezal |
+| DB-14 | P35 | Subpregunta nueva: código MTOP propio o del conjunto |
+| DB-15 | P55 | Qué tipos de unidad remolcan a cuáles |
 
 ### 8. Supuestos adoptados (pendientes de confirmar)
 
@@ -1469,9 +1547,9 @@ Ninguno de estos supuestos afecta a la seguridad operativa. Las reglas [SO] abie
 | SUP-03 | Reparto provisional de las funciones sin dueño:<br>- ADS edita la plantilla de inspección.<br>- ADF gestiona llantas y documentación legal de la empresa y de las unidades.<br>- ADF registra lecturas de kilometraje (también el conductor en entrega, devolución e inspección, según P5).<br>- SUP y ADF consultan llantas.<br>Corregido el 2026-11-24: se retiró "SUP o ADS autorizan la corrección de kilometraje", porque es el autorizador de una regla [SO] (RN-02); queda solo como recomendación en P5. Tampoco incluye quién registra los enganches (P57), que afecta al kilometraje. | P24, P5 | UC-ADS-04, UC-ADF-06, UC-ADF-09 |
 | SUP-04 | Las plantillas de inspección se versionan: un cambio no altera las inspecciones ya finalizadas | P18 | RF-INS-10, UC-ADS-04 |
 | SUP-05 | Los documentos legales conservan un historial de renovaciones, como las licencias, y admiten adjunto | P30 | RF-DOC-04 |
-| SUP-06 | Las cifras de rendimiento de RNF-09 (2 s en listados y 3 s en el dashboard) son metas provisionales | P2, P43 | RNF-09 |
-| SUP-07 | Disponibilidad durante el horario operativo con reinicio automático de servicios | P43 | RNF-10 |
-| SUP-08 | WCAG 2.1 AA como referencia de accesibilidad | P42 | RNF-13 |
+| SUP-06 | Las cifras de rendimiento de RNF-09 (2 s en listados y 3 s en el dashboard) son metas provisionales. Confirmar antes de la Fase 8 (P43 dejó de ser BLOQUEA-INICIO el 2026-11-24) | P2, P43 | RNF-09 |
+| SUP-07 | Disponibilidad durante el horario operativo con reinicio automático de servicios. Confirmar antes de la Fase 8 | P43 | RNF-10 |
+| SUP-08 | WCAG 2.1 AA como referencia de accesibilidad. Confirmar antes de la Fase 8 (P42 dejó de ser BLOQUEA-INICIO el 2026-11-24) | P42 | RNF-13 |
 | SUP-09 | Navegadores soportados: últimas dos versiones de Chrome, Edge y Firefox de escritorio y, si P58 incluye tableta, el navegador que fije P58. Corregido el 2026-11-24: se retiraron Chrome Android y Safari iOS por DU-9 | P28, P58 | RNF-18 |
 | SUP-10 | **RETIRADO el 2026-11-24** (DU-7): el término genérico "seguro obligatorio" ya no hace falta; el seguro es el SPPAT y va incluido en la matrícula | P29 (respondida) | — |
 | SUP-11 | La identificación del conductor es única entre conductores no desactivados | P19 | UC-ADF-07, AC-DRV-01 |
@@ -1485,6 +1563,7 @@ Ninguno de estos supuestos afecta a la seguridad operativa. Las reglas [SO] abie
 - Los valores numéricos que aparecen (por ejemplo 75 % o 10.000 km) son datos de ejemplo de la prueba, no valores del producto (RN-05).
 - Estos criterios son de nivel de módulo. Los escenarios detallados y los casos límite los completa test-analyst en las tareas de cada fase.
 - Revisión del 2026-11-24: incorpora los criterios reescritos y nuevos del informe de test-analyst (M1 a M11, m1 a m10), adaptados a DU-7 a DU-10. Ningún criterio existente cambia de número.
+- Segunda revisión del 2026-11-24: incorpora E1 a E5, D1, C1 y m-a a m-h de test-analyst (AC-ENG-02 ampliado, AC-ENG-09 a AC-ENG-12, AC-DRV-09 reescrito y AC-DOC-09 nuevos) y los hallazgos de software-architect sobre AC-UI-04 y AC-INS-09. Donde la propuesta daba por aprobada una regla [SO] abierta (por ejemplo, "denegar por defecto" para un tipo sin fila), el criterio queda condicionado a la pregunta.
 - **Reloj y zona horaria**: toda prueba con fechas usa reloj congelado, `America/Guayaquil` (UTC−5, sin horario de verano) y el servidor en UTC.
 - **Marcas**: [SO] seguridad operativa · [R3] seguridad · [DP] datos personales. Todos los AC-USR tratan datos de usuarios y llevan [DP] implícito; todos los AC-ASG son [SO].
 - **Tipo de prueba** (lo ejecuta qa-automation según `testing-policy.md`):
@@ -1496,9 +1575,9 @@ Ninguno de estos supuestos afecta a la seguridad operativa. Las reglas [SO] abie
 - **Criterio transversal AC-GEN-01** (RN-31, RN-36): toda regla de negocio de este documento se cumple también cuando la operación se invoca directamente contra la API, sin pasar por la interfaz. Se verifica en cada criterio [SO] con su propia prueba de integración, no con una prueba global.
 - **Criterio transversal AC-GEN-02** (RNF-07): ningún error devuelto al usuario contiene trazas, SQL ni rutas internas.
 - **AC-GEN-03** (RN-05, RNF-15): cambiar cada parámetro de negocio configurable (intervalos, umbrales, antelaciones, vida útil, puntos iniciales, umbral de puntos, vigencia de licencia) a un valor distinto del de ejemplo o del precargado cambia el comportamiento observable, sin desplegar código.
-- **AC-GEN-04** (RN-35, RF-AUD-03, RF-MNT-14, RF-ASG-07, RF-TIR-07, RF-VEH-09, RF-ENG-02; condicionado a P47): para mantenimientos, inspecciones, asignaciones, movimientos de llanta, enganches y lecturas de kilometraje (estas solo si P47 lo admite):
+- **AC-GEN-04** (RN-35, RF-AUD-03, RF-MNT-14, RF-ASG-07, RF-TIR-07, RF-VEH-09, RF-ENG-02; condicionado a P47 y, para los enganches, a P57): para mantenimientos, inspecciones, asignaciones, movimientos de llanta, enganches y lecturas de kilometraje (estas solo si P47 lo admite):
   - (a) sin motivo, o con un motivo vacío o de solo espacios, la anulación se rechaza;
-  - (b) un rol no autorizado por P47, incluidos GER y CON, se rechaza sin cambios;
+  - (b) un rol no autorizado por P47 (por P57 en los enganches), incluidos GER y CON, se rechaza sin cambios;
   - (c) volver a anular algo ya anulado se rechaza y la primera anulación queda intacta;
   - (d) un registro anulado no se edita;
   - (e) un DELETE por la API se rechaza y el registro sigue en la base de datos;
@@ -1536,14 +1615,53 @@ Ninguno de estos supuestos afecta a la seguridad operativa. Las reglas [SO] abie
 - **AC-VEH-17** (RF-VEH-14; condicionado a P35 y P62): Se rechaza un peso bruto vehicular cero, negativo o no numérico, y una configuración MTOP que no está en el catálogo. El catálogo de configuraciones refleja la versión de la Tabla que confirme P62; hasta entonces, ninguna prueba trata su contenido como definitivo.
 
 ### AC-ENG — Enganche y kilometraje derivado
-- **AC-ENG-01** (RF-ENG-01, RF-ENG-02): Dado el tractocamión TST-0010 con kilometraje 200.000 y el semirremolque TST-0020 libre, cuando se registra el enganche el 2027-03-01 a las 08:00, entonces el historial de ambos muestra un enganche abierto desde esa fecha con 200.000 km del cabezal. Cuando se registra el desenganche el 2027-03-05 a las 18:00 con 201.200 km, entonces el período queda cerrado con su fecha y kilometraje de fin.
-- **AC-ENG-02** (RF-ENG-03, RF-ENG-06, RN-43) [SO]: Dado TST-0020 enganchado a TST-0010, cuando se intenta engancharlo a TST-0011, entonces se rechaza indicando el cabezal actual. Se rechazan también un período que se solape con otro ya cerrado del mismo remolcado y un desenganche con kilometraje o fecha anteriores a los del enganche. Con dos peticiones simultáneas que enganchan TST-0020 a dos cabezales, solo una tiene éxito. Tipo: integración.
-- **AC-ENG-03** (RF-ENG-01, RF-ENG-03; condicionado a P55) [SO]: Dado un cabezal con un remolcado enganchado, cuando se intenta enganchar un segundo, entonces el resultado sigue P55. Lo mismo para un camión rígido que intenta llevar un remolque. Hasta que P55 responda, ninguna prueba ni configuración trata como aprobado el permiso ni el rechazo.
-- **AC-ENG-04** (RF-ENG-04, RN-44; condicionado a P57) [SO]: Dado TST-0020 sin hubodómetro, enganchado a TST-0010 de 200.000 a 201.200, a TST-0011 de 50.000 a 50.800, y otra vez a TST-0010 desde 201.500 con un actual de 201.900, entonces su kilometraje recorrido desde el alta es 1.200 + 800 + 400 = 2.400, sumado al kilometraje inicial que fije P57. Tipo: unitaria.
+- **AC-ENG-01** (RF-ENG-01, RF-ENG-02; rol que registra condicionado a P24 y P57): Dado el tractocamión TST-0010 con kilometraje 200.000 y el semirremolque TST-0020 libre, cuando se registra el enganche el 2027-03-01 a las 08:00, entonces el historial de ambos muestra un enganche abierto desde esa fecha con 200.000 km del cabezal. Cuando se registra el desenganche el 2027-03-05 a las 18:00 con 201.200 km, entonces el período queda cerrado con su fecha y kilometraje de fin.
+- **AC-ENG-02 (ampliado)** (RF-ENG-03, RF-ENG-06, RN-43; límites condicionados a P20, duración cero a P57, remolcada a remolcada a P55) [SO]: Dado TST-0020 enganchado a TST-0010, cuando se intenta engancharlo a TST-0011, entonces se rechaza indicando el cabezal actual. Con dos peticiones simultáneas que enganchan TST-0020 a dos cabezales, solo una tiene éxito. Dado TST-0020 con un enganche cerrado a TST-0010 del 2027-03-01 08:00 al 2027-03-05 18:00:
+  - un enganche nuevo a TST-0011 desde el 2027-03-04 10:00 se rechaza;
+  - uno desde las 18:00 exactas del 2027-03-05 sigue la convención de P20 (recomendación: se acepta) y la prueba la documenta;
+  - uno desde el 2027-03-05 18:01 se acepta;
+  - un enganche retroactivo abierto, sin fin, desde el 2027-02-28 se rechaza;
+  - un desenganche con kilometraje o fecha anteriores a los del enganche se rechaza.
+
+  Si el enganche cerrado está anulado, el enganche desde el 2027-03-04 10:00 se acepta (RF-ENG-06: "no anulado"). Se rechazan también:
+  - enganchar una unidad motorizada como remolcada;
+  - enganchar una unidad a sí misma;
+  - enganchar una remolcada a otra remolcada, salvo que P55 lo admita.
+
+  Un desenganche con la misma fecha y hora de inicio y 0 km sigue P57. Tipo: integración.
+- **AC-ENG-03** (RF-ENG-01, RF-ENG-03; condicionado a P55): Dado un cabezal con un remolcado enganchado, cuando se intenta enganchar un segundo, entonces el resultado sigue P55. Lo mismo para un camión rígido que intenta llevar un remolque. Hasta que P55 responda, ninguna prueba ni configuración trata como aprobado el permiso ni el rechazo, y la Fase 3 no se inicia (sección 7.1 y AC-ASG-13). Desde la segunda revisión del 2026-11-24, P55 no lleva [SO] (hecho de la flota; la parte legal es P62), por lo que este criterio deja de llevar la marca; la restricción provisional que mantenga TASK-004 (DB-6) no cuenta como regla aprobada.
+- **AC-ENG-04** (RF-ENG-04, RN-44; condicionado a P57) [SO]: Dado TST-0020 sin hubodómetro, enganchado a TST-0010 del 2027-03-01 08:00 al 2027-03-05 18:00 (de 200.000 a 201.200), a TST-0011 del 2027-03-07 08:00 al 2027-03-09 18:00 (de 50.000 a 50.800), y otra vez a TST-0010, abierto desde el 2027-03-10 08:00 (desde 201.500, con un actual de 201.900), entonces su kilometraje recorrido desde el alta es 1.200 + 800 + 400 = 2.400, sumado al kilometraje inicial que fije P57. Cuando se anula el enganche a TST-0011 (con la autorización de P57), el recorrido pasa de 2.400 a 1.600. Tipo: unitaria.
 - **AC-ENG-05** (RF-ENG-05, RF-VEH-10; condicionado a P57) [SO]: Dado TST-0020 enganchado a TST-0010, cuando se confirma una nueva lectura de TST-0010, entonces el kilometraje de TST-0020, el restante de su plan y el desgaste de sus llantas se recalculan sin intervención manual. Una lectura de TST-0010 en un momento en que TST-0020 no estaba enganchado no cambia TST-0020.
-- **AC-ENG-06** (RF-ENG-04, RF-ENG-05; condicionado a P57) [SO]: Dado un remolcado con hubodómetro, entonces su kilometraje sigue las lecturas del hubodómetro y una discrepancia con el derivado se trata según P57. Dada una corrección aprobada del kilometraje del cabezal dentro de un período de enganche cerrado, entonces el remolcado se recalcula o no según P57, y la prueba lo documenta.
-- **AC-ENG-07** (RF-ENG-07; límites condicionados a P20): Con los enganches de AC-ENG-04, cuando se consulta TST-0020 el 2027-03-03 a las 10:00, entonces el resultado es TST-0010; en un momento sin enganche, ninguno; en el instante exacto del desenganche, se aplica la convención de límites de P20.
-- **AC-ENG-08** (RF-ENG-02, AC-GEN-04; condicionado a P47): Dado un enganche registrado por error, cuando se anula con motivo, entonces sigue visible como anulado, deja de contar para el kilometraje derivado, el remolcado se recalcula y la anulación queda auditada (P26).
+- **AC-ENG-06** (RF-ENG-04, RF-ENG-05; condicionado a P57) [SO]: Dado un remolcado con hubodómetro, entonces su kilometraje sigue las lecturas del hubodómetro y una discrepancia con el derivado se trata según P57. Dada una corrección aprobada del kilometraje del cabezal dentro de un período de enganche cerrado, entonces el remolcado se recalcula o no según P57, y la prueba lo documenta. Hasta que P57 responda, ninguna prueba trata como aprobada ninguna de las dos opciones (AC-ASG-13).
+- **AC-ENG-07** (RF-ENG-07; límites condicionados a P20): Con los enganches de AC-ENG-04 (TST-0010 del 2027-03-01 08:00 al 2027-03-05 18:00; TST-0011 del 2027-03-07 08:00 al 2027-03-09 18:00; TST-0010 abierto desde el 2027-03-10 08:00), cuando se consulta TST-0020:
+  - el 2027-03-03 a las 10:00: TST-0010;
+  - el 2027-03-06 a las 10:00: ninguno;
+  - el 2027-03-05 a las 18:00 exactas: se aplica la convención de límites de P20;
+  - el 2027-03-12 a las 10:00: TST-0010.
+- **AC-ENG-08** (RF-ENG-02, RN-02, AC-GEN-04; condicionado a P57, antes a P47) [SO]: Dado un enganche registrado por error, cuando se anula con motivo por el rol y con la autorización que fije P57, entonces sigue visible como anulado, deja de contar para el kilometraje derivado, el remolcado se recalcula y la anulación queda auditada (P26). Una anulación sin motivo o de un rol no autorizado se rechaza. La marca [SO] se añadió en la segunda revisión del 2026-11-24: la anulación baja el kilometraje derivado (RN-44).
+- **AC-ENG-09** (RF-ENG-03, RF-ENG-06, RN-43, RN-37) [SO]: Dado TST-0020 enganchado a TST-0010:
+  - con dos desenganches simultáneos, solo uno cierra el período y el otro se rechaza; queda un único fin;
+  - con un desenganche de TST-0010 y un enganche a TST-0011 simultáneos, nunca quedan dos enganches abiertos: o se aplican en orden desenganche → enganche, o se rechaza el enganche;
+  - con un desenganche simultáneo a una lectura confirmada de TST-0010, el kilometraje derivado final es el mismo que con cualquier orden secuencial coherente con las fechas.
+
+  Tipo: integración con transacciones reales.
+- **AC-ENG-10** (RF-ENG-04, RF-ENG-05, RF-VEH-08, RN-44; condicionado a P5, P23 y P57) [SO]: Dado TST-0020 enganchado (abierto) a TST-0010 desde 201.500, con el actual del cabezal en 201.900 y el derivado del remolcado en 2.400 (datos de AC-ENG-04):
+  - cuando se aprueba la corrección del cabezal a 201.700, el derivado pasa a 2.200, y el restante del plan y el desgaste de las llantas del remolcado se recalculan;
+  - las alertas del remolcado que solo provocó el valor anterior se tratan según P23, igual que en AC-VEH-14;
+  - cuando la corrección pedida es 201.400, inferior al kilometraje de inicio del enganche abierto, el resultado sigue P57 o P5 (rechazar la corrección o exigir corregir el enganche) y nunca queda un segmento con kilometraje negativo;
+  - la bajada del derivado no se rechaza por RN-01 del remolcado salvo que P57 lo decida.
+
+  Hasta que P57 responda, ninguna prueba trata como aprobada la opción elegida para 201.400.
+- **AC-ENG-11** (RF-ENG-01, RF-ENG-04, RN-37, RN-01; condicionado a P5 y P57) [SO]: Dadas lecturas confirmadas de TST-0010 de 201.000 el 2027-03-05 12:00 y de 201.500 el 2027-03-06 08:00, un desenganche el 2027-03-05 18:00:
+  - con 200.900 km se rechaza (inferior a la última lectura confirmada anterior del cabezal: el mismo odómetro no retrocede);
+  - con 201.600 km se rechaza o registra una lectura del cabezal, según P57 y P5;
+  - con 201.200 km se acepta.
+
+  En ningún caso el kilometraje del enganche baja el actual del cabezal.
+- **AC-ENG-12** (RF-VEH-06, RF-VEH-07, RF-VEH-16, RN-01, RN-44; condicionado a P57) [SO]:
+  - Dado TST-0020 sin hubodómetro, una lectura manual enviada directamente a la API se rechaza y no crea registro (RF-VEH-16, decidido por DU-10).
+  - Dado TST-0021 con hubodómetro en 30.000, una lectura de 29.999 se rechaza como en AC-VEH-04 y una de 30.400 se acepta; con enganches abiertos, sus cálculos usan la fuente que fije P57 y la prueba la documenta.
+  - Instalar, retirar o sustituir un hubodómetro en una unidad existente sigue P57 (DB-12); en ningún caso el kilometraje de la unidad retrocede.
 
 ### AC-DOC — Documentación legal de la empresa y de las unidades (MILESTONE-05, DU-8)
 - **AC-DOC-01** (RF-DOC-01, RF-DOC-06, RN-38, RN-45; condicionado a P30): Dada una instalación nueva, entonces el catálogo de tipos de documento contiene, a nivel de empresa, la autorización de operación de la ANT para transporte por cuenta propia y, a nivel de unidad, la habilitación, la póliza de responsabilidad civil, la matrícula (que incluye el SPPAT), la revisión técnica vehicular y el certificado de operación del MTOP; no contiene ningún tipo "SOAT" ni "SPPAT" aparte (DU-7). Cuando el rol responsable registra la matrícula y la revisión técnica de una unidad con su vencimiento, entonces la ficha de la unidad muestra cada documento con su estado. Cuando registra la autorización de la ANT, entonces aparece en la vista de documentos de la empresa y no en la ficha de ninguna unidad.
@@ -1554,11 +1672,24 @@ Ninguno de estos supuestos afecta a la seguridad operativa. Las reglas [SO] abie
   - el 2027-03-16 a las 00:00:00 (05:00:00Z): vencido.
   El resultado no cambia con otra zona horaria del servidor o del navegador. (La versión anterior afirmaba el resultado y a la vez lo dejaba abierto.)
 - **AC-DOC-03** (RF-DOC-03, RN-38, RN-30; condicionado a P30 y P40): Dado un documento que entra en el período de antelación de su tipo, cuando se ejecuta la evaluación de alertas, entonces existe una única alerta "Documentación pendiente" abierta para ese documento. Un documento de empresa genera la alerta relacionada con la empresa (C27).
-- **AC-DOC-04 (reescrito)** (RF-DOC-05, RN-42, DU-8) [SO]: Dada una unidad con la matrícula y la revisión técnica vencidas, la autorización de la ANT de la empresa vencida, y un conductor y una unidad que cumplen todas las demás reglas de asignación, cuando se crea, se autoriza y se entrega una asignación, entonces ninguna de las tres operaciones se rechaza por los documentos, existe una alerta "Documentación pendiente" abierta por cada documento vencido y el estado de la unidad no cambia. Lo mismo vale para los documentos de una unidad remolcada. La parte de alertas se verifica en MILESTONE-05; la parte de asignación, en MILESTONE-06. (La versión anterior describía un "permitir por defecto" mientras P31 estaba abierta; DU-8 lo decidió.)
+- **AC-DOC-04 (reescrito)** (RF-DOC-05, RN-42, DU-8) [SO]: Dada una unidad con la matrícula y la revisión técnica vencidas, la autorización de la ANT de la empresa vencida, y un conductor y una unidad que cumplen todas las demás reglas de asignación, cuando se crea, se autoriza y se entrega una asignación, entonces ninguna de las tres operaciones se rechaza por los documentos, existe una alerta "Documentación pendiente" abierta por cada documento vencido y el estado de la unidad no cambia. Para los documentos de una unidad remolcada, la parte de alertas vale igual; la parte de asignación queda condicionada a P53 (si el remolcado forma parte de la asignación) y a P54 (si su condición afecta al cabezal), y solo se prueba con la opción que el usuario elija. La parte de alertas se verifica en MILESTONE-05; la parte de asignación, en MILESTONE-06. (La versión anterior describía un "permitir por defecto" mientras P31 estaba abierta; DU-8 lo decidió.)
 - **AC-DOC-05** (RF-DOC-04, SUP-05; condicionado a P30): Dado un documento vigente, cuando se registra su renovación, entonces el documento anterior pasa al historial y el estado refleja el nuevo.
-- **AC-DOC-06** (RF-DOC-03, RN-38, RN-30; condicionado a P23, P30 y P40): Dado un documento vencido, o ausente para un tipo que aplica a la unidad, cuando se ejecuta la evaluación, entonces existe una única alerta "Documentación pendiente" para él. Al renovarse, la alerta se resuelve según P23.
-- **AC-DOC-07** (RF-DOC-06, RN-45): Cuando el ADS añade un tipo de documento de prueba ("TST documento") de nivel unidad, que aplica solo a volquetas, que vence y con una antelación de 45 días, entonces solo las volquetas lo muestran como aplicable y su alerta usa 45 días, sin desplegar código. Un tipo marcado como "no vence" nunca figura como próximo ni vencido.
+- **AC-DOC-06** (RF-DOC-03, RN-38, RN-30; condicionado a P23, P30 y P40): Dado un documento vencido, o ausente para un tipo que aplica a la unidad, cuando se ejecuta la evaluación, entonces existe una única alerta "Documentación pendiente" para él. Al renovarse, la alerta se resuelve según P23. Dada la empresa sin ninguna autorización de operación de la ANT registrada (documento de empresa ausente), la evaluación genera una única alerta "Documentación pendiente" relacionada con la empresa y con ninguna unidad (C27). Si "ausente" significa "aplica y no hay documento vigente" lo fija P30.
+- **AC-DOC-07** (RF-DOC-06, RN-45): Cuando el ADS añade un tipo de documento de prueba ("TST documento") de nivel unidad, que aplica solo a volquetas, que vence y con una antelación de 45 días, entonces solo las volquetas lo muestran como aplicable y su alerta usa 45 días, sin desplegar código. Un tipo marcado como "no vence" nunca figura como próximo ni vencido. Además (m-f de la segunda revisión; condicionado a P30):
+  - un tractocamión no muestra "TST documento" como aplicable ni como "ausente", y no genera alerta por él;
+  - registrar "TST documento" en un tractocamión se rechaza, igual que registrar un tipo de nivel empresa en una unidad o un tipo de nivel unidad en la empresa;
+  - un adjunto en un tipo que no admite adjuntos se rechaza;
+  - cambiar la aplicabilidad del tipo (por ejemplo, quitar las volquetas) no borra los documentos ya registrados, que siguen en el historial;
+  - un tipo sin antelación configurada se comporta según P30, que no tiene valor precargado; ninguna prueba supone una antelación por defecto.
 - **AC-DOC-08** (RF-DOC-01): Un documento de un tipo que vence, registrado sin fecha de vencimiento, se rechaza. El sistema no rellena la fecha de vencimiento por sí mismo (por ejemplo, a partir de la placa): siempre es la que introduce el usuario.
+- **AC-DOC-09** (RF-DOC-01, RF-DOC-02, RF-DOC-03, RF-DOC-06, RN-42; condicionado a P23 y P30): Dados TST-0020 y TST-0021, cuando el ADF marca solo TST-0020 como unidad que requiere el certificado de operación del MTOP (o se cumple la condición que fije P30):
+  - TST-0020 sin certificado figura como "ausente" y tiene una única alerta "Documentación pendiente";
+  - TST-0021 no lo muestra como aplicable, no figura como ausente y no genera alerta;
+  - al quitar la marca, TST-0020 deja de figurar como ausente y la alerta se resuelve según P23;
+  - ninguna asignación se rechaza por el certificado (DU-8, RN-42);
+  - el sistema no deduce la exigencia del peso ni de la configuración MTOP salvo que P30 lo decida (la opción (b) de P30 depende además de la Tabla vigente, P62).
+
+  Si P30 elige deducir la exigencia en lugar de marcarla, este criterio se reescribe con la regla aprobada antes de crear las tareas de la Fase 5. Tipo: integración.
 
 ### AC-MNT — Mantenimiento
 - **AC-MNT-01** (RF-MNT-01, RF-MNT-04): Dado un ADF, cuando registra un mantenimiento con los datos de `§4`, entonces queda en el historial del vehículo. Si la fecha de vencimiento de la garantía es anterior a la de inicio, o si algún costo es negativo, se rechaza. Una fecha de realización futura sigue P11.
@@ -1577,7 +1708,7 @@ Ninguno de estos supuestos afecta a la seguridad operativa. Las reglas [SO] abie
 - **AC-MNT-14** (RF-MNT-10): Un plan desactivado no calcula ni alerta, y cambiar un intervalo no modifica los mantenimientos ya registrados.
 - **AC-MNT-15** (RF-MNT-11, RN-06; condicionado a P41): Sin mantenimiento previo del tipo, el restante parte del valor de P41 y nunca queda en blanco ni da error. Con dos mantenimientos del tipo registrados fuera de orden (el más reciente por fecha tiene menos kilometraje), K0 se elige según P41.
 - **AC-MNT-16** (RF-MNT-15; condicionado a P37): El calendario muestra los mantenimientos y planes que fije P37 en su fecha, con las fechas en `America/Guayaquil`.
-- **AC-MNT-17** (RF-MNT-09, RF-ENG-05; condicionado a P57) [SO]: Dado un semirremolque con un plan de intervalo 7.300 km (dato de prueba) y kilometraje derivado, cuando su cabezal enganchado recorre la distancia que lo lleva al umbral de "próximo", entonces su restante y su alerta se actualizan igual que los de una unidad motorizada.
+- **AC-MNT-17** (RF-MNT-09, RF-ENG-05; condicionado a P57) [SO]: Dado un semirremolque con un plan de intervalo 7.300 km (dato de prueba) y kilometraje derivado, cuando su cabezal enganchado recorre la distancia que lo lleva al umbral de "próximo", entonces su restante y su alerta se actualizan igual que los de una unidad motorizada. Con cifras (m-f; condicionado también a P41 y P9): con K0 = 0 (valor inicial de prueba registrado según P41) y "próximo" a 1.500 km, un kilometraje derivado de 5.799 (restante 1.501) no es próximo y uno de 5.800 (restante 1.500) sí, y la alerta aparece una sola vez (P40).
 
 ### AC-TIR — Llantas
 - **AC-TIR-01** (RF-TIR-02, RF-TIR-03, RN-08): Dada una llanta con vida útil estimada V instalada a los K0 km, entonces el kilometraje de retiro estimado es K0 + V. Ejemplo de `§5`: 120.000 + 40.000 = 160.000.
@@ -1596,7 +1727,7 @@ Ninguno de estos supuestos afecta a la seguridad operativa. Las reglas [SO] abie
 - **AC-TIR-09** (RF-TIR-03; condicionado a P14): Dada una llanta retirada del camión A después de recorrer 15.000 km e instalada en el camión B, entonces su consumo se calcula según la regla de acumulación que fije P14.
 - **AC-TIR-10** (RF-TIR-04): Con la llanta de AC-TIR-01 y el kilometraje actual a 170.000, se muestran 50.000 km consumidos y un desgaste del 125 %, con el restante como "excedido en 10.000 km" y sin error. Con el actual a 120.000, el desgaste es 0 %.
 - **AC-TIR-11** (RF-TIR-01; condicionado a P14 y P24): Se rechaza el alta de una llanta con vida útil 0, negativa o vacía, y, si P14 confirma la unicidad, con un número de serie repetido.
-- **AC-TIR-12** (RF-TIR-02, RF-ENG-05; condicionado a P13 y P57) [SO]: Dada una llanta instalada en un semirremolque a los 10.000 km derivados, con vida útil 40.000 (dato de prueba), cuando el kilometraje derivado del semirremolque llega a 40.000 tras engancharse a distintos cabezales (30.000 km recorridos con la llanta), entonces su desgaste es del 75 % y se genera la alerta del primer umbral, igual que en una unidad motorizada.
+- **AC-TIR-12** (RF-TIR-02, RF-ENG-05; condicionado a P13 y P57) [SO]: Dada una llanta instalada en un semirremolque a los 10.000 km derivados, con vida útil 40.000 (dato de prueba), cuando el kilometraje derivado del semirremolque llega a 40.000 tras engancharse a distintos cabezales (30.000 km recorridos con la llanta), entonces su desgaste es del 75 % y se genera la alerta del primer umbral, igual que en una unidad motorizada. Segmentos de prueba (m-f), todos después de instalar la llanta: enganche a TST-0010 de 300.000 a 312.000 (12.000 km), a TST-0011 de 50.000 a 60.000 (10.000 km) y a TST-0010 de nuevo, abierto desde 315.000 con el actual en 323.000 (8.000 km): 12.000 + 10.000 + 8.000 = 30.000. Con el actual de TST-0010 en 322.999, el desgaste es 74,9975 % y no hay alerta (AC-TIR-03).
 
 ### AC-INS — Inspecciones y novedades
 - **AC-INS-01** (RF-INS-01, RN-40; condicionado a P24): Dado un rol autorizado, cuando añade un elemento a la plantilla y la publica desde la aplicación, entonces la siguiente inspección muestra el elemento, sin desplegar código.
@@ -1616,12 +1747,12 @@ Ninguno de estos supuestos afecta a la seguridad operativa. Las reglas [SO] abie
 - **AC-INS-06** (RF-INS-07, RN-17; condicionado a P10 y P40) [SO]: Dada una inspección con un resultado que cumple la definición de crítico de P10, cuando se finaliza, entonces existe una alerta "Defectos críticos detectados" ligada al vehículo, y una sola aunque haya varios elementos críticos (P40).
 - **AC-INS-07** (RF-INS-08, RF-INS-09, RN-18, RN-29; condicionado a P10 y P46) [SO]: Dado un vehículo bloqueado por una condición crítica, cuando se intenta asignarlo, entonces se rechaza nombrando el bloqueo. Cuando el SUP registra la liberación con motivo, entonces la asignación vuelve a ser posible y la liberación queda auditada. Una liberación sin motivo, o de un rol no autorizado, se rechaza.
 - **AC-INS-08** (RF-INS-10, SUP-04; condicionado a P18): Dada una inspección finalizada con la versión 1 de la plantilla, cuando se publica la versión 2, entonces la inspección sigue mostrando los elementos y resultados de la versión 1.
-- **AC-INS-09 (reescrito)** (RF-INS-12, RNF-12, RF-UI-06, DU-9; condicionado a P58): Dado el equipo y el navegador que fije P58, en su resolución mínima, entonces la inspección completa se rellena sin desplazamiento horizontal (el ancho del documento no supera el de la ventana) y admite aportar la foto por el medio que fije P58 (cámara del equipo o archivo). Si se corta la conexión con el servidor antes de finalizar, la finalización no se confirma, el sistema lo indica y no queda una inspección a medias: solo existe lo que el servidor ya había guardado. No hay almacenamiento local ni sincronización posterior (DU-9). (La versión anterior pedía un teléfono de gama media y conservar lo respondido sin conexión; DU-9 lo excluye, y con él el viewport de 360 px propuesto en m5.)
+- **AC-INS-09 (reescrito)** (RF-INS-12, RNF-12, RF-UI-06, DU-9; condicionado a P58): Dado el equipo y el navegador que fije P58, con la ventana en la resolución mínima en píxeles (ancho y alto) que fije P58 (subpregunta de m-c; hasta la respuesta, la prueba no tiene un tamaño de referencia y no se da por VERIFIED), entonces la inspección completa se rellena sin desplazamiento horizontal (el ancho del documento no supera el de la ventana) y admite aportar la foto por el medio que fije P58 (cámara del equipo o archivo). Si se corta la conexión con el servidor antes de finalizar, la finalización no se confirma, el sistema lo indica y la inspección no queda finalizada: solo existe lo que el servidor ya había guardado, como borrador del servidor si RF-INS-05 lo admite. No hay almacenamiento local ni sincronización posterior (DU-9). (La versión anterior pedía un teléfono de gama media y conservar lo respondido sin conexión; DU-9 lo excluye, y con él el viewport de 360 px propuesto en m5.)
 - **AC-INS-10** (RF-INS-11; condicionado a P21): Dado un conductor, cuando reporta una novedad sobre un vehículo, entonces el SUP la ve entre las novedades abiertas y puede cerrarla con una resolución.
 - **AC-INS-11** (RF-VEH-15, RF-INS-06; condicionado a P56) [SO]: Dada una unidad remolcada, entonces su inspección semanal, su pendiente y su alerta existen o no según P56. Hasta que P56 responda, ninguna prueba ni configuración trata como aprobada la obligación ni la exención (ver AC-ASG-13).
 
 ### AC-DRV — Conductores y licencias
-- **AC-DRV-01** (RF-DRV-01, SUP-11; condicionado a P19) [DP]: Dado un ADF, cuando registra un conductor con los datos de `§7`, entonces queda registrado con un saldo inicial de 30 puntos (valor precargado). Una identificación repetida (SUP-11) o un vencimiento anterior a la emisión se rechazan.
+- **AC-DRV-01** (RF-DRV-01, SUP-11; condicionado a P19) [DP]: Dado un ADF, cuando registra un conductor con los datos de `§7`, entonces queda registrado con un saldo inicial de 30 puntos (valor precargado). Una identificación repetida (SUP-11) o un vencimiento anterior a la emisión se rechazan. Cuando el ADS cambia los puntos iniciales a 25 (dato de prueba), un conductor registrado después parte de 25 y el saldo de los conductores existentes no cambia (m-e).
 - **AC-DRV-02 (reescrito)** (RF-DRV-04, RN-21, RN-39; condicionado a P40 y P60) [SO]: Dada una licencia que vence el 2027-08-31 con hitos de 6, 3 y 1 mes:
   - el 2027-02-27 no hay aviso;
   - el 2027-02-28 se genera el de 6 meses (el 31 de febrero no existe; se toma el último día del mes si P60 lo confirma);
@@ -1633,12 +1764,37 @@ Ninguno de estos supuestos afecta a la seguridad operativa. Las reglas [SO] abie
 - **AC-DRV-04** (RF-DRV-05; condicionado a P23): Dado un conductor con licencia vigente, cuando se registra su renovación, entonces la licencia nueva pasa a ser la vigente, la anterior aparece en el historial y las alertas de la anterior se resuelven según P23.
 - **AC-DRV-05** (RF-DRV-02, RNF-08; condicionado a P24 y P32) [R3][DP]: Dado un usuario con rol Conductor o Gerencia, cuando solicita los datos personales de otro conductor, incluso llamando a la API, entonces se rechaza. Los logs de la aplicación no contienen la identificación, el teléfono ni el correo de los conductores.
 - **AC-DRV-06** (RF-DRV-03, RN-45): Dada una instalación nueva, entonces el catálogo de categorías contiene C, E y G con su descripción. El ADS añade una categoría de prueba y la desactiva sin desplegar código; una categoría en uso no se borra y las licencias existentes la conservan.
-- **AC-DRV-07** (RF-DRV-06; condicionado a P19 y P48): Un usuario con rol Conductor sin conductor vinculado no ve ninguna asignación ni inspección.
+- **AC-DRV-07** (RF-DRV-06; condicionado a P19 y P48) [R3][DP]: Un usuario con rol Conductor sin conductor vinculado no ve ninguna asignación ni inspección.
 - **AC-DRV-08** (RF-DRV-07; asignabilidad condicionada a P19) [SO]: Un conductor desactivado sigue con su historial visible y no se puede borrar físicamente. Si se le puede asignar un vehículo lo fija P19; hasta entonces, ninguna prueba lo trata como regla aprobada (AC-ASG-13).
-- **AC-DRV-09** (RF-DRV-09, RN-20, RN-45; condicionado a P7 y P53) [SO]: Dada una correspondencia de prueba "camión rígido de más de 3.500 kg → E", cuando se intenta asignar un camión rígido de 8.000 kg a un conductor que solo tiene la categoría C, entonces se rechaza (en la Fase 6). Cuando el ADS cambia la correspondencia, la siguiente validación usa la nueva sin desplegar código. La tabla real la aporta el usuario en P7; ninguna prueba usa la de prueba como definitiva.
-- **AC-DRV-10** (RF-DRV-10, RN-46; condicionado a P52) [DP]: Dado un conductor con 30 puntos, cuando el ADF registra un saldo de 24 con fecha y origen, entonces el saldo actual es 24 y el historial guarda 30 → 24, la fecha, el usuario y el origen. Un saldo negativo se rechaza. El historial de puntos no se edita ni se borra.
-- **AC-DRV-11** (RF-DRV-11, RN-46; condicionado a P40 y P52): Dado un umbral de puntos configurado en 10 (dato de prueba), cuando el saldo pasa de 11 a 10, entonces se genera una única alerta de puntos de licencia si P52 fija "alcanzar" como menor o igual; si fija estrictamente menor, la alerta aparece al pasar a 9. Una bajada posterior a 5 sigue P40 (una alerta que escala o una nueva).
-- **AC-DRV-12** (RF-DRV-08; condicionado a P19): Dada una licencia con emisión el 2027-01-10 y un vencimiento registrado que no coincide con emisión + 5 años, entonces el sistema actúa según la opción de P19 (copiar, proponer o avisar). En ningún caso calcula un vencimiento que el usuario no haya confirmado.
+- **AC-DRV-09 (reescrito)** (RF-DRV-09, RN-20, RN-45; condicionado a P7, P35 y P53) [SO]: Dada la correspondencia de prueba "camión rígido ≤ 3.500 kg → C o E; camión rígido > 3.500 kg → E" (datos de prueba, no la tabla de P7; los límites siguen la opción (a) recomendada en P7 solo como dato de la prueba), cuando se intenta asignar (en la Fase 6):
+  - un rígido de 3.500 kg a un conductor que solo tiene C: se acepta;
+  - uno de 3.501 kg a un conductor que solo tiene C: se rechaza nombrando RN-20 y la categoría exigida;
+  - uno de 3.501 kg a un conductor que tiene C y E: se acepta;
+  - uno de 8.000 kg a un conductor que solo tiene C: se rechaza;
+  - si P35 admite decimales en el peso, uno de 3.500,4 kg a un conductor que solo tiene C: se rechaza, porque se compara sin redondear;
+  - una unidad de un tipo sin fila en la correspondencia (el "TST tipo" de AC-VEH-16): el resultado sigue la subpregunta "unidad sin fila aplicable" de P7 (DB-8 parte 2) [SO]; hasta la respuesta, ninguna prueba ni configuración trata como aprobado ni el rechazo ni el permiso (AC-ASG-13);
+  - dos filas del mismo tipo con rangos de peso que se solapan: el resultado al guardarlas sigue la subpregunta "filas que se solapan" de P7;
+  - si el peso de la unidad cambia entre la autorización y la entrega, la entrega revalida la categoría (AC-ASG-08).
+
+  Cuando el ADS cambia la correspondencia, la siguiente validación usa la nueva sin desplegar código; el efecto sobre una asignación ya activa sigue P7 (AC-ASG-13). Si P7 elige otra convención de límites, los casos de 3.500 y 3.501 kg se reescriben con ella. La tabla real la aporta el usuario en P7; ninguna prueba usa la de prueba como definitiva. Tipo: unitaria e integración por la API.
+- **AC-DRV-10** (RF-DRV-10, RN-46; condicionado a P52) [DP]: Dado un conductor con 30 puntos, cuando el ADF registra un saldo de 24 con fecha y origen, entonces el saldo actual es 24 y el historial guarda 30 → 24, la fecha, el usuario y el origen. Además (m-d):
+  - un saldo de 0 se acepta;
+  - −1, 24,5, vacío o no numérico se rechazan sin cambios;
+  - un saldo por encima del máximo sigue P52 (subpregunta del máximo);
+  - un cambio sin origen se rechaza;
+  - un usuario CON o GER que registra puntos por la API es rechazado [R3];
+  - un PUT o un DELETE sobre el historial de puntos se rechaza y el historial queda intacto;
+  - con dos cambios simultáneos, el valor anterior registrado de uno es el valor nuevo del otro (no se pierde ninguno). Tipo: integración.
+- **AC-DRV-11** (RF-DRV-11, RN-46; condicionado a P23, P40 y P52) [DP]: Dado un umbral de puntos configurado en 10 (dato de prueba), cuando el saldo pasa de 11 a 10, entonces se genera una única alerta de puntos de licencia si P52 fija "alcanzar" como menor o igual; si fija estrictamente menor, la alerta aparece al pasar a 9. Una bajada posterior a 5 sigue P40 (una alerta que escala o una nueva). Además (m-d):
+  - sin umbral configurado no se genera ninguna alerta de puntos ni ningún error (no hay valor por defecto, RF-DRV-11);
+  - una bajada de 11 a 3 en una sola actualización genera una única alerta;
+  - una subida de 10 a 15 resuelve la alerta según P23;
+  - si el ADS sube el umbral a 20 con un saldo de 15, la siguiente evaluación genera la alerta.
+
+  La alerta no impide ninguna asignación: ese efecto es de P51 [SO] (AC-ASG-13).
+- **AC-DRV-12** (RF-DRV-08; condicionado a P19 y P60) [DP]: Dada una licencia con emisión el 2027-01-10 y un vencimiento registrado que no coincide con emisión + 5 años, entonces el sistema actúa según la opción de P19 (copiar, proponer o avisar). En ningún caso calcula un vencimiento que el usuario no haya confirmado. Además (m-e):
+  - con una emisión del 2028-02-29, "emisión + 5 años" se calcula con la regla de fin de mes de P60 (recomendación: 2033-02-28) y la prueba documenta la opción elegida;
+  - con la vigencia configurada en 3 años (dato de prueba, AC-GEN-03), la comparación usa emisión + 3 años sin desplegar código.
 
 ### AC-ASG — Asignaciones
 - **AC-ASG-01** (RF-ASG-05a, RF-ASG-06, RN-22; condicionado a P20) [SO]: Dado un vehículo con una asignación activa, cuando se intenta crear, autorizar o entregar otra asignación activa del mismo vehículo, entonces se rechaza. Con dos peticiones simultáneas sobre el mismo vehículo libre, solo una tiene éxito. Con dos peticiones simultáneas para el mismo conductor y dos vehículos libres distintos, solo una tiene éxito.
@@ -1657,7 +1813,7 @@ Ninguno de estos supuestos afecta a la seguridad operativa. Las reglas [SO] abie
   - la entrega que un conductor registra sobre una asignación de otro conductor;
   - un kilometraje inicial menor que el actual del vehículo, si P5 hace de la entrega una fuente que confirma (RN-01).
   Si todo es válido, queda activa con autorizador, condición física, kilometraje y combustible inicial. Un documento legal vencido no impide la entrega (AC-DOC-04).
-- **AC-ASG-09** (RF-ASG-04, RF-ASG-12, RN-41, RN-27) [SO]: Dada una asignación activa con kilometraje inicial Ki, cuando se registra la devolución con un kilometraje final Kf < Ki, entonces se rechaza por integridad de la asignación (RN-41; antes citaba RN-01, que depende de P5). Con Kf ≥ Ki, la asignación se cierra con la revisión, las novedades, el combustible final y la fecha y hora de devolución. El caso del odómetro sustituido sigue P45.
+- **AC-ASG-09** (RF-ASG-04, RF-ASG-12, RN-41, RN-27) [SO]: Dada una asignación activa con kilometraje inicial Ki, cuando se registra la devolución con un kilometraje final Kf < Ki, entonces se rechaza por integridad de la asignación (RN-41; antes citaba RN-01, que depende de P5). Con Kf ≥ Ki, la asignación se cierra con la revisión, las novedades, el combustible final y la fecha y hora de devolución; en particular, Kf = Ki (vehículo que no se movió) se acepta, y Kf = Ki − 1 se rechaza (m-h). El caso del odómetro sustituido sigue P45.
 - **AC-ASG-10 (reescrito)** (RF-ASG-08; límites condicionados a P20) [SO]: Con las asignaciones del camión X de 08:00 a 12:00 (conductor A) y de 13:00 a 17:00 (conductor B), cuando se consulta X:
   - a las 10:00: A;
   - a las 12:00 exactas: ninguna, con intervalo semiabierto;
@@ -1666,7 +1822,7 @@ Ninguno de estos supuestos afecta a la seguridad operativa. Las reglas [SO] abie
   Una asignación activa sin devolución aparece como vigente hasta el momento de la consulta. Una asignación anulada no se devuelve como vigente.
 - **AC-ASG-11** (RF-ASG-07, RN-26, RN-35, AC-GEN-04; condicionado a P47) [SO]: Dada una asignación cerrada, cuando se anula con motivo, entonces sigue en el historial marcada como anulada y no existe forma de borrarla físicamente. La anulación de una asignación **activa**, y su efecto sobre el estado "Asignado" y el kilometraje de entrega, siguen P47.
 - **AC-ASG-12** (RF-ASG-09, RN-33) [SO][R3]: Dado un conductor A, cuando consulta asignaciones, entonces solo ve las suyas. Al pedir una de B, incluso directamente a la API, se rechaza.
-- **AC-ASG-13** (RF-ASG-05, sección 4 "Reglas que NO existen"; condicionado a P3, P9, P10, P14, P15, P17, P19, P20, P21, P38, P44, P51, P53, P54, P55, P56, P57 y P60) [SO]: Mientras alguna de esas preguntas no tenga respuesta registrada, la fase que la necesita no se da por VERIFIED, y ninguna prueba ni configuración por defecto trata como regla aprobada ni el bloqueo ni el permiso en estos casos:
+- **AC-ASG-13** (RF-ASG-05, RF-DRV-12, RF-ENG-01, RF-ENG-02, RF-ENG-04, RF-DRV-09, sección 4 "Reglas que NO existen"; condicionado a P3, P5, P7, P9, P10, P14, P15, P17, P19, P20, P21, P38, P44, P45, P51, P53, P54, P55, P56, P57, P60 y P63) [SO]: Mientras alguna de esas preguntas no tenga respuesta registrada, la fase que la necesita **no se inicia** (sección 4, al final de "Reglas que NO existen": Fase 3 para P5, P55, P57 y la parte de estados de P63; Fase 5 para P56 y la parte de retenciones de P63; Fase 6 para el resto), y ninguna prueba ni configuración por defecto trata como regla aprobada ni el bloqueo ni el permiso en estos casos (corregido en la segunda revisión del 2026-11-24, m-b: antes decía "no se da por VERIFIED"). P55 ya no es [SO], pero sigue en la lista porque bloquea el inicio de la Fase 3 y ninguna restricción provisional cuenta como aprobada (AC-ENG-03):
   - vehículo en "En mantenimiento" o "Suspendido por seguridad";
   - mantenimiento vencido;
   - llanta al 100 %;
@@ -1676,7 +1832,11 @@ Ninguno de estos supuestos afecta a la seguridad operativa. Las reglas [SO] abie
   - condición física defectuosa en la entrega o novedad crítica en la devolución;
   - puntos de licencia bajos o agotados;
   - cabezal con unidad remolcada: qué se asigna, qué categoría se exige y si la condición del remolcado le afecta;
-  - segundo remolcado en un cabezal y discrepancias del kilometraje derivado.
+  - unidad sin fila en la correspondencia de categorías y asignación activa cuyo conductor deja de cumplir una correspondencia cambiada (P7);
+  - segundo remolcado en un cabezal y qué tipos de unidad pueden remolcar a cuáles (P55);
+  - discrepancias del kilometraje derivado, correcciones del cabezal que afectan a un remolcado (período cerrado o abierto), coherencia del kilometraje declarado en el enganche y anulación o corrección de enganches (P57);
+  - cambio o instalación de odómetro o hubodómetro (P5, P45 y P57);
+  - enganche de una unidad dada de baja, no disponible o con una retención abierta (P63).
   Cada respuesta añade, antes de crear las tareas de su fase, su criterio con el resultado que corresponda. El caso "documento legal vencido" ya no está en esta lista: lo decidió DU-8 (AC-DOC-04).
 - **AC-ASG-14** (RF-ASG-05a, RN-22; condicionado a P20) [SO]: Dado el camión X con una asignación futura de 08:00 a 12:00 del día D, cuando se crea otra para X de 10:00 a 14:00 del día D, entonces se rechaza. De 12:00 a 14:00 se aplica la misma convención de límites que en AC-ASG-06.
 - **AC-ASG-15** (RF-ASG-05e, RN-19; condicionado a P44, P20 y P60) [SO]:
@@ -1712,9 +1872,9 @@ Ninguno de estos supuestos afecta a la seguridad operativa. Las reglas [SO] abie
 ### AC-USR — Roles y permisos
 - **AC-USR-01** (RF-USR-01, RNF-01; condicionado a P25) [R3]: Dado un usuario no autenticado, cuando accede a cualquier pantalla o a la API, salvo el inicio de sesión, entonces se le rechaza. Las contraseñas se almacenan con hash adaptativo, nunca en claro.
 - **AC-USR-02** (RF-USR-04, RN-31; condicionado a P24) [R3]: Para cada rol y cada operación de la matriz de permisos aprobada (P24), dado un usuario de ese rol, cuando invoca la operación directamente contra la API, entonces el resultado coincide con la matriz. Se aceptan solo las operaciones permitidas; el resto se rechaza. La comprobación es por operación y también por recurso: un permiso sobre un tipo de registro no da acceso a registros ajenos que el rol no debe ver.
-- **AC-USR-03** (RF-USR-05, RN-32): Dado un usuario de Gerencia, cuando intenta crear, modificar o anular cualquier registro operativo, incluso desde la API, entonces se rechaza y no hay cambios.
-- **AC-USR-04** (RF-USR-02): Dado un usuario desactivado por el ADS, cuando intenta usar una sesión existente o iniciar una nueva, entonces se rechaza, y su historial de acciones sigue consultable.
-- **AC-USR-05** (RF-USR-07; condicionado a P25): Dada una sesión inactiva durante más del tiempo configurado, cuando el usuario intenta operar, entonces debe autenticarse de nuevo.
+- **AC-USR-03** (RF-USR-05, RN-32) [R3]: Dado un usuario de Gerencia, cuando intenta crear, modificar o anular cualquier registro operativo, incluso desde la API, entonces se rechaza y no hay cambios.
+- **AC-USR-04** (RF-USR-02) [R3]: Dado un usuario desactivado por el ADS, cuando intenta usar una sesión existente o iniciar una nueva, entonces se rechaza, y su historial de acciones sigue consultable.
+- **AC-USR-05** (RF-USR-07; condicionado a P25) [R3]: Dada una sesión inactiva durante más del tiempo configurado, cuando el usuario intenta operar, entonces debe autenticarse de nuevo.
 - **AC-USR-06** (RF-USR-08): Dado un rol, entonces el menú solo muestra las opciones permitidas. AC-USR-02 se cumple con independencia de lo que muestre la interfaz.
 - **AC-USR-07** (RF-VEH-08, RF-ASG-02, RF-INS-09, RN-02, RN-28, RN-29; condicionado a P46) [SO][R3]: Dado un usuario que solicitó una operación que requiere autorización (corrección de kilometraje, asignación o liberación), cuando intenta autorizarla él mismo, entonces el resultado sigue la regla aprobada en P46.
 - **AC-USR-08** (RF-USR-06, RNF-02) [R3][DP]: Dados los conductores A y B, cuando A pide por la API la inspección, la novedad, una foto o un adjunto de B (por identificador o por URL directa del archivo), entonces se rechaza sin devolver contenido ni revelar si existe.
@@ -1725,7 +1885,7 @@ Ninguno de estos supuestos afecta a la seguridad operativa. Las reglas [SO] abie
 ### AC-AUD — Auditoría
 - **AC-AUD-01** (RF-AUD-01, RF-AUD-02, RN-34; condicionado a P26) [R3][DP]: Dada cada operación de la lista de operaciones críticas aprobada (P26), cuando se ejecuta, entonces existe un registro de auditoría con usuario, fecha y hora del servidor, tipo de operación, registro afectado, valores anteriores y nuevos, e IP cuando esté disponible. Si la operación falla, no queda registro de auditoría; si la escritura de la auditoría falla, la operación no se confirma (RNF-05).
 - **AC-AUD-02** (RF-AUD-02, DU-4; condicionado a P26): Desde la Fase 3, la corrección de kilometraje, las anulaciones de los módulos existentes y, si P26 lo confirma, el registro y la anulación de enganches quedan auditados. Desde la Fase 5, también la modificación de inspecciones finalizadas y la liberación de vehículos.
-- **AC-AUD-03** (RF-AUD-03, RN-35): Para mantenimientos, inspecciones, asignaciones y registros de kilometraje, no existe ninguna operación de la aplicación ni de la API que los elimine físicamente. La anulación conserva el registro, lo marca y guarda usuario, fecha y motivo.
+- **AC-AUD-03** (RF-AUD-03, RN-35, RF-ENG-02, RF-TIR-07, RF-DRV-10): Para mantenimientos, inspecciones, asignaciones, registros de kilometraje, enganches, movimientos de llanta y el historial de puntos de licencia (ampliado en la segunda revisión del 2026-11-24, m-h), no existe ninguna operación de la aplicación ni de la API que los elimine físicamente. La anulación conserva el registro, lo marca y guarda usuario, fecha y motivo.
 - **AC-AUD-04** (RF-AUD-04, RNF-06) [R3]: Dado cualquier rol, incluido el ADS, cuando intenta modificar o borrar un registro de auditoría desde la aplicación, la API o el panel de administración de Django si está habilitado, entonces se rechaza.
 - **AC-AUD-05** (RNF-06) [R3]: Ningún registro de auditoría contiene contraseñas, tokens ni secretos en los valores anteriores o nuevos.
 - **AC-AUD-06** (RF-AUD-05; condicionado a P26): Dado un ADS, cuando filtra la auditoría por usuario, rango de fechas y tipo de operación (Fase 7), entonces solo aparecen los registros coincidentes.
@@ -1751,7 +1911,7 @@ Ninguno de estos supuestos afecta a la seguridad operativa. Las reglas [SO] abie
 - **AC-UI-01** (RF-UI-03, RF-UI-04): Un error de validación devuelto por el backend aparece junto a su campo. Cada uno de los 5 estados del vehículo, y los estados de alertas, llantas, documentos y licencias, tienen un indicador con texto, no solo con color.
 - **AC-UI-02** (RF-UI-02): Cada listado de módulo admite filtros, búsqueda y paginación; con más registros que el tamaño de página, la segunda página muestra los siguientes sin repetir ninguno.
 - **AC-UI-03** (RF-UI-05, RF-UI-01): El historial por vehículo, el calendario de mantenimientos y el centro de notificaciones son accesibles desde el menú lateral para los roles que tienen permiso, y solo para ellos.
-- **AC-UI-04** (RF-UI-06, DU-9): La aplicación no registra un service worker ni guarda datos de negocio en el almacenamiento del navegador para operar sin servidor. Con el servidor inaccesible, cualquier operación de escritura informa del fallo y no se da por guardada.
+- **AC-UI-04** (RF-UI-06, DU-9): La aplicación no guarda datos de negocio en el navegador (ningún almacenamiento local, caché ni cola de escrituras con datos de vehículos, conductores, inspecciones u otros registros) para operar sin servidor. Con el servidor inaccesible, cualquier operación de escritura informa del fallo, no se da por guardada y no se reenvía sola cuando el servidor vuelve. El mecanismo técnico no se fija aquí: guardar en caché solo recursos estáticos de la interfaz no contradice este criterio (corregido en la segunda revisión del 2026-11-24, hallazgo 11 de software-architect; antes prohibía un service worker).
 
 ## Contrato
 _(si cambia la API: referencia a docs/api/openapi.yaml y a la tarea de api-architect)_
@@ -1771,3 +1931,6 @@ _(technical-lead: ISSUE-NNN abiertos por esta tarea)_
 | 2026-11-24 22:00 | IN_REVIEW → IN_PROGRESS | Cambios de software-architect y test-analyst + ISSUE-005 (sin offline) + ISSUE-006 (flota mixta, catálogos, SPPAT, Quito) |
 | 2026-11-24 22:28 | IN_PROGRESS → IMPLEMENTED | evidencia comprobada por state.sh |
 | 2026-11-24 22:29 | IMPLEMENTED → IN_REVIEW | evidencia comprobada por state.sh |
+| 2026-11-24 22:34 | IN_REVIEW → IN_PROGRESS | CAMBIOS de test-analyst (ISSUE-010 a ISSUE-012 + 8 MINOR); software-architect APROBADO con 11 MINOR |
+| 2026-11-25 02:38 | IN_PROGRESS → IMPLEMENTED | evidencia comprobada por state.sh |
+| 2026-11-25 02:38 | IMPLEMENTED → IN_REVIEW | evidencia comprobada por state.sh |

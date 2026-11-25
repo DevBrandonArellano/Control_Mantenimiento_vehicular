@@ -27,17 +27,42 @@
 - Origen: general
 - Resolución: Decisión del usuario 2026-11-24 (CHANGE:p34-p18-docs-legales-offline): documentación legal en MILESTONE-05 junto a licencias; vencido solo alerta, no bloquea. ROADMAP.md y PROJECT.md actualizados (2026-11-24)
 
-## ISSUE-005 [MAJOR] [OPEN] TASK-002: la conectividad y el modo sin conexión (P18) figuran como FASE 5 pero condicionan la arquitectura (TASK-001) y ROADMAP exige decidirlos en la Fase 1; RNF-12, AC-INS-09 y UC-CON-02 A2 fijan el borrador local sin marca SUPUESTO (TASK-002)
+## ISSUE-005 [MAJOR] [CLOSED] TASK-002: la conectividad y el modo sin conexión (P18) figuran como FASE 5 pero condicionan la arquitectura (TASK-001) y ROADMAP exige decidirlos en la Fase 1; RNF-12, AC-INS-09 y UC-CON-02 A2 fijan el borrador local sin marca SUPUESTO (TASK-002)
 - Detectado: 2026-11-16
 - Origen: TASK-002
+- Resolución: DU-9 (CHANGE:p34-p18-docs-legales-offline): sin versión móvil ni modo sin conexión; borrador local retirado de RNF-12, AC-INS-09 y UC-CON-02 A2 (77b99f6); confirmado por software-architect en la 2.ª revisión (2026-11-24). Ajustes de ARCHITECTURE.md quedan en TASK-001 (2026-11-24)
+
+## ISSUE-006 [MAJOR] [CLOSED] TASK-002: incorporar CHANGE:flota-quito-remolques y p34-p18 (flota mixta y remolques, catálogos de licencias y documentos, SPPAT, Quito, sin móvil ni offline) en requerimientos, casos de uso y criterios (TASK-002)
+- Detectado: 2026-11-24
+- Origen: TASK-002
+- Resolución: DU-7 a DU-10 incorporadas en requisitos, casos de uso y criterios (77b99f6); confirmado por software-architect (2026-11-24). Cobertura de criterios restante en ISSUE-010 a ISSUE-012 (2026-11-24)
+
+## ISSUE-007 [MAJOR] [CLOSED] TASK-004: modelar tipos de unidad, peso/configuración MTOP, enganche tractocamión-remolque con kilometraje derivado, catálogos de categorías de licencia y documentos (nivel empresa y unidad), puntos de licencia (CHANGE:flota-quito-remolques) (TASK-004)
+- Detectado: 2026-11-24
+- Origen: TASK-004
+- Resolución: 676ac68 y 3a591af: tipos de unidad, configuración MTOP, enganche con kilometraje derivado, categorías ANT con regla tipo+peso, puntos, documentos de empresa y unidad; confirmado por code-reviewer y software-architect (2026-11-24). Defectos de integridad restantes en ISSUE-008 e ISSUE-009 (2026-11-24)
+
+## ISSUE-008 [MAJOR] [OPEN] TASK-004: los CHECK de motivo no vacío (bloque [V] de README.md:100, vehicles_odometer_reading_correction_chk, vehicles_vehicle_hold_release_chk, drivers_license_points_record_source_chk) aceptan NULL porque un CHECK que da NULL se cumple (TASK-004)
+- Detectado: 2026-11-24
+- Origen: TASK-004
 - Resolución: _(pendiente)_
 
-## ISSUE-006 [MAJOR] [OPEN] TASK-002: incorporar CHANGE:flota-quito-remolques y p34-p18 (flota mixta y remolques, catálogos de licencias y documentos, SPPAT, Quito, sin móvil ni offline) en requerimientos, casos de uso y criterios (TASK-002)
+## ISSUE-009 [MAJOR] [OPEN] TASK-004: FK de módulos inferiores hacia superiores contra el grafo acíclico de ARCHITECTURE (arco de adjuntos y de alertas hacia dominios, vehicle_status_change y vehicle_hold hacia assignments/maintenance/inspections/incidents, tire_layout_id hacia tires, license_category_rule hacia vehicles); el vínculo debe vivir en el módulo del dominio (TASK-004)
+- Detectado: 2026-11-24
+- Origen: TASK-004
+- Resolución: _(pendiente)_
+
+## ISSUE-010 [MAJOR] [OPEN] TASK-002: criterios ENG incompletos: límites exactos y anulados en solapes de enganche (E1), enganche/desenganche concurrentes (E2), corrección del cabezal con enganche abierto (E3), kilometraje del enganche frente al historial del cabezal (E4), lecturas manuales y hubodómetro en remolcadas (E5) (TASK-002)
 - Detectado: 2026-11-24
 - Origen: TASK-002
 - Resolución: _(pendiente)_
 
-## ISSUE-007 [MAJOR] [OPEN] TASK-004: modelar tipos de unidad, peso/configuración MTOP, enganche tractocamión-remolque con kilometraje derivado, catálogos de categorías de licencia y documentos (nivel empresa y unidad), puntos de licencia (CHANGE:flota-quito-remolques) (TASK-004)
+## ISSUE-011 [MAJOR] [OPEN] TASK-002: AC-DRV-09 no prueba límites exactos de peso (3.500 frente a 3.501 kg), conductor con varias categorías, tipo sin fila ni revalidación en la entrega; RF-DRV-09 no fija límites inclusivos (D1) (TASK-002)
 - Detectado: 2026-11-24
-- Origen: TASK-004
+- Origen: TASK-002
+- Resolución: _(pendiente)_
+
+## ISSUE-012 [MAJOR] [OPEN] TASK-002: el certificado de operación MTOP condicional (solo si excede la Tabla) no tiene criterio de aceptación (C1, falta AC-DOC-09) (TASK-002)
+- Detectado: 2026-11-24
+- Origen: TASK-002
 - Resolución: _(pendiente)_
