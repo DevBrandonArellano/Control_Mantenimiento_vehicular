@@ -35,16 +35,22 @@ Dejar aprobables el stack del proyecto (ADR-001 en PROPOSED), las reglas de stac
 - ISSUE-008 [MAJOR] [OPEN] TASK-004: los CHECK de motivo no vacío (bloque [V] de README.md:100, vehicles_odometer_reading_correction_chk, vehicles_vehicle_hold_release_chk, drivers_license_points_record_source_chk) aceptan NULL porque un CHECK que da NULL se cumple (TASK-004)
 - ISSUE-009 [MAJOR] [OPEN] TASK-004: FK de módulos inferiores hacia superiores contra el grafo acíclico de ARCHITECTURE (arco de adjuntos y de alertas hacia dominios, vehicle_status_change y vehicle_hold hacia assignments/maintenance/inspections/incidents, tire_layout_id hacia tires, license_category_rule hacia vehicles); el vínculo debe vivir en el módulo del dominio (TASK-004)
 - ISSUE-013 [MAJOR] [OPEN] TASK-001: ARCHITECTURE.md:111-123 cita nombres de tablas de TASK-004 que no coinciden con su rama (assignments_license_category_rule frente a drivers_license_category_rule; alerts_alert_rule* frente a notifications_alert_rule*) y enlaza a docs/database aún no integrado; alinear e integrar TASK-004 antes que TASK-001 (TASK-001)
+- ISSUE-015 [MAJOR] [OPEN] TASK-001: adjuntos servidos en el mismo origen sin detección de tipo por contenido, nosniff, Content-Disposition ni CSP sandbox (XSS almacenado, infra.md:64, ARCHITECTURE.md:76) (TASK-001)
+- ISSUE-016 [MAJOR] [OPEN] TASK-001: sin política de cabeceras HTTP de seguridad (CSP, frame-ancestors, nosniff, Referrer-Policy, Permissions-Policy) en nginx y Django (infra.md:52, backend.md:20) (TASK-001)
+- ISSUE-017 [MAJOR] [OPEN] TASK-001: roles de BD: TRUNCATE salta los disparadores anti-DELETE y de auditoría; credencial del rol propietario en el contenedor backend por migrate; faltan privilegios explícitos, ALTER DEFAULT PRIVILEGES y exclusión de CREATEDB (database.md:31-43, infra.md:36) (TASK-001)
+- ISSUE-018 [MAJOR] [OPEN] TASK-001: la FK de audit hacia AUTH_USER_MODEL va de un módulo inferior a uno superior (ARCHITECTURE.md:173 frente a :169, :180 y database.md:80); la prueba de dirección de FK fallaría; system:<tarea> no cabe en la FK (TASK-001)
+- ISSUE-019 [MAJOR] [OPEN] TASK-001: el comando lint de factory.config.json no ejecuta ruff/mypy sobre tests/, como exige testing.md:198 (TASK-001)
+- ISSUE-020 [MAJOR] [OPEN] TASK-001: backend-developer puede escribir apps/*/models* y migrations/ (de database-engineer); falta agents.backend-developer.deny en factory.config.json (TASK-001)
 
 ## Last Validation
 _TASK-001_
 - Implementation: PASS
 - Documentation: PASS
-- Review code-reviewer: PENDING
+- Review code-reviewer: STALE
 - Review documentation-engineer: APROBADO
-- Review security-engineer: PENDING
+- Review security-engineer: STALE
 _TASK-004_
-- Implementation: PENDING
+- Implementation: PASS
 - Documentation: PASS
 - Review code-reviewer: STALE
 - Review documentation-engineer: APROBADO

@@ -76,3 +76,33 @@
 - Detectado: 2026-11-25
 - Origen: TASK-002
 - Resolución: _(pendiente)_
+
+## ISSUE-015 [MAJOR] [OPEN] TASK-001: adjuntos servidos en el mismo origen sin detección de tipo por contenido, nosniff, Content-Disposition ni CSP sandbox (XSS almacenado, infra.md:64, ARCHITECTURE.md:76) (TASK-001)
+- Detectado: 2026-11-25
+- Origen: TASK-001
+- Resolución: _(pendiente)_
+
+## ISSUE-016 [MAJOR] [OPEN] TASK-001: sin política de cabeceras HTTP de seguridad (CSP, frame-ancestors, nosniff, Referrer-Policy, Permissions-Policy) en nginx y Django (infra.md:52, backend.md:20) (TASK-001)
+- Detectado: 2026-11-25
+- Origen: TASK-001
+- Resolución: _(pendiente)_
+
+## ISSUE-017 [MAJOR] [OPEN] TASK-001: roles de BD: TRUNCATE salta los disparadores anti-DELETE y de auditoría; credencial del rol propietario en el contenedor backend por migrate; faltan privilegios explícitos, ALTER DEFAULT PRIVILEGES y exclusión de CREATEDB (database.md:31-43, infra.md:36) (TASK-001)
+- Detectado: 2026-11-25
+- Origen: TASK-001
+- Resolución: _(pendiente)_
+
+## ISSUE-018 [MAJOR] [OPEN] TASK-001: la FK de audit hacia AUTH_USER_MODEL va de un módulo inferior a uno superior (ARCHITECTURE.md:173 frente a :169, :180 y database.md:80); la prueba de dirección de FK fallaría; system:<tarea> no cabe en la FK (TASK-001)
+- Detectado: 2026-11-25
+- Origen: TASK-001
+- Resolución: _(pendiente)_
+
+## ISSUE-019 [MAJOR] [OPEN] TASK-001: el comando lint de factory.config.json no ejecuta ruff/mypy sobre tests/, como exige testing.md:198 (TASK-001)
+- Detectado: 2026-11-25
+- Origen: TASK-001
+- Resolución: _(pendiente)_
+
+## ISSUE-020 [MAJOR] [OPEN] TASK-001: backend-developer puede escribir apps/*/models* y migrations/ (de database-engineer); falta agents.backend-developer.deny en factory.config.json (TASK-001)
+- Detectado: 2026-11-25
+- Origen: TASK-001
+- Resolución: _(pendiente)_

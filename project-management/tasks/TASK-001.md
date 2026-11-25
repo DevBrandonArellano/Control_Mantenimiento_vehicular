@@ -50,3 +50,6 @@ _(technical-lead: ISSUE-NNN abiertos por esta tarea)_
 | 2026-11-24 22:34 | IN_REVIEW → IN_PROGRESS | Incorporar DU-7 a DU-10 (sin móvil ni offline, flota mixta, documentos de empresa) y la política de RunSQL/disparadores que piden las revisiones de TASK-002 y TASK-004 antes de lanzar sus revisores |
 | 2026-11-25 02:32 | IN_PROGRESS → IMPLEMENTED | evidencia comprobada por state.sh |
 | 2026-11-25 02:32 | IMPLEMENTED → IN_REVIEW | evidencia comprobada por state.sh |
+| 2026-11-25 02:43 | IN_REVIEW → IN_PROGRESS | CAMBIOS de security-engineer (ISSUE-015 a 017), code-reviewer (ISSUE-018 a 020) y documentation-engineer (ISSUE-013) |
+| 2026-11-25 02:55 | IN_PROGRESS → IMPLEMENTED | evidencia comprobada por state.sh |
+| 2026-11-25 02:55 | IMPLEMENTED → IN_REVIEW | evidencia comprobada por state.sh |
