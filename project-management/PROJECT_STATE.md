@@ -9,8 +9,8 @@ IN_PROGRESS
 MILESTONE-01
 
 ## Active Task
-TASK-001 (IN_PROGRESS)
-TASK-002 (IN_REVIEW)
+TASK-001 (IN_REVIEW)
+TASK-002 (IN_PROGRESS)
 TASK-004 (IN_PROGRESS)
 
 ## Last Completed Task
@@ -24,8 +24,8 @@ Dejar aprobables el stack del proyecto (ADR-001 en PROPOSED), las reglas de stac
 - [x] Fase 1: plan de implementación por fases y hitos del roadmap (TASK-005)
 
 ## In Progress
-- [ ] Definir stack y reglas del proyecto (TASK-001 · IN_PROGRESS)
-- [ ] Fase 1: análisis de requerimientos, reglas de negocio, casos de uso y criterios de aceptación (TASK-002 · IN_REVIEW)
+- [ ] Definir stack y reglas del proyecto (TASK-001 · IN_REVIEW)
+- [ ] Fase 1: análisis de requerimientos, reglas de negocio, casos de uso y criterios de aceptación (TASK-002 · IN_PROGRESS)
 - [ ] Fase 1: modelo entidad-relación y propuesta de tablas PostgreSQL (TASK-004 · IN_PROGRESS)
 
 ## Blocked
@@ -33,8 +33,9 @@ Dejar aprobables el stack del proyecto (ADR-001 en PROPOSED), las reglas de stac
 
 ## Known Risks
 - TASK-004: Se diseña en paralelo al análisis de requerimientos; habrá que reconciliarlo con las respuestas del usuario
-- ISSUE-004 [MAJOR] [OPEN] La documentación legal del vehículo (DU-1: matrícula, revisión técnica, SOAT) no tiene fase asignada en ROADMAP.md (C20); requiere decisión del usuario (P34) y CHANGE:roadmap-*
 - ISSUE-005 [MAJOR] [OPEN] TASK-002: la conectividad y el modo sin conexión (P18) figuran como FASE 5 pero condicionan la arquitectura (TASK-001) y ROADMAP exige decidirlos en la Fase 1; RNF-12, AC-INS-09 y UC-CON-02 A2 fijan el borrador local sin marca SUPUESTO (TASK-002)
+- ISSUE-006 [MAJOR] [OPEN] TASK-002: incorporar CHANGE:flota-quito-remolques y p34-p18 (flota mixta y remolques, catálogos de licencias y documentos, SPPAT, Quito, sin móvil ni offline) en requerimientos, casos de uso y criterios (TASK-002)
+- ISSUE-007 [MAJOR] [OPEN] TASK-004: modelar tipos de unidad, peso/configuración MTOP, enganche tractocamión-remolque con kilometraje derivado, catálogos de categorías de licencia y documentos (nivel empresa y unidad), puntos de licencia (CHANGE:flota-quito-remolques) (TASK-004)
 
 ## Last Validation
 _TASK-001_
@@ -42,11 +43,12 @@ _TASK-001_
 - Documentation: PASS
 - Review code-reviewer: PENDING
 - Review documentation-engineer: PENDING
+- Review security-engineer: PENDING
 _TASK-002_
 - Review software-architect: CAMBIOS
-- Review test-analyst: PENDING
+- Review test-analyst: CAMBIOS
 _TASK-004_
-- Implementation: PENDING
+- Implementation: PASS
 - Documentation: PASS
 - Review code-reviewer: PENDING
 - Review documentation-engineer: PENDING
@@ -60,4 +62,4 @@ _TASK-004_
 6. No iniciar ninguna tarea de código hasta que `ADR-001` esté aceptado y la Fase 1 esté verificada.
 
 ## Last Updated
-2026-11-16
+2026-11-24

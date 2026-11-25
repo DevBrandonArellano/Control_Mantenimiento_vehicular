@@ -2,11 +2,11 @@
 id: TASK-001
 title: Definir stack y reglas del proyecto
 kind: docs
-status: IN_PROGRESS
+status: IN_REVIEW
 risk: R3
 milestone: MILESTONE-01
 owner: software-architect
-specialists: 
+specialists: security-engineer
 depends_on: 
 branch: task/TASK-001-definir-stack-y-reglas-del-proyecto
 worktree: .worktrees/TASK-001
@@ -44,3 +44,6 @@ _(technical-lead: ISSUE-NNN abiertos por esta tarea)_
 |---|---|---|
 | 2026-11-16 12:13 | — → PLANNED | creada |
 | 2026-11-16 12:14 | PLANNED → IN_PROGRESS | iniciada |
+| 2026-11-16 13:52 | IN_PROGRESS → IMPLEMENTED | evidencia comprobada por state.sh |
+| 2026-11-16 13:52 | especialistas [] → especialistas [security-engineer] | - |
+| 2026-11-16 13:52 | IMPLEMENTED → IN_REVIEW | evidencia comprobada por state.sh |

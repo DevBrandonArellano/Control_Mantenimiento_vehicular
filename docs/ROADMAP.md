@@ -15,7 +15,7 @@
 - Alcance (sección 16, Fase 1): analizar los requerimientos; identificar reglas de negocio; identificar posibles conflictos; diseñar arquitectura; diseñar modelo entidad-relación; definir relaciones entre entidades; identificar índices y restricciones; definir estructura del proyecto; definir estrategia de notificaciones. Los 12 entregables de la "PRIMERA TAREA" (incluido este plan por fases) forman parte de esta fase.
 - Dependencias: ninguna.
 - Criterio de salida: TASK-001 a TASK-005 VERIFIED e integradas; `ADR-001` (stack y versiones, incluida la opción para el servicio de tareas programadas) en estado ACCEPTED por el usuario; ningún ADR en estado PROPOSED en `docs/DECISIONS.md` al cerrar el hito; preguntas abiertas P1 a P28 y conflictos C1 a C4 respondidos por el usuario o registrados como decisión pendiente con responsable.
-- Decisiones del usuario necesarias antes de empezar: ninguna bloqueante (ya iniciado). Para cerrarlo: aprobar `ADR-001` y la arquitectura; decidir la conectividad en planta y si hace falta modo sin conexión (P18), porque condiciona la arquitectura del frontend y de las inspecciones; responder las preguntas de `docs/PROJECT.md` y del informe del analista de requisitos.
+- Decisiones del usuario necesarias antes de empezar: ninguna bloqueante (ya iniciado). Para cerrarlo: aprobar `ADR-001` y la arquitectura; la conectividad (P18) ya está decidida: sin versión para celular ni modo sin conexión, uso on-premise con conexión al servidor (decisión del usuario del 2026-11-24); responder las preguntas de `docs/PROJECT.md` y del informe del analista de requisitos.
 - Tareas orientativas: documentación de análisis y arquitectura, modelo ER y diseño de BD (tareas de análisis/documentación, sin BD real), estrategia de notificaciones, plan por fases (esta tarea). Riesgo probable: R1 a R3 (la arquitectura es R3 por política).
 - Fecha objetivo: por definir.
 
@@ -30,7 +30,7 @@
 
 ## MILESTONE-03 — Usuarios y vehículos (Fase 3)
 - Objetivo: acceso autenticado con permisos por rol y gestión de vehículos con kilometraje.
-- Alcance (sección 16, Fase 3): autenticación; roles y permisos; CRUD de vehículos; registro de kilometraje; dashboard inicial. La sección 3 exige además que un kilometraje inferior al último confirmado solo se registre mediante un procedimiento administrativo autorizado y auditado.
+- Alcance (sección 16, Fase 3): autenticación; roles y permisos; CRUD de vehículos; registro de kilometraje; dashboard inicial. La sección 3 exige además que un kilometraje inferior al último confirmado solo se registre mediante un procedimiento administrativo autorizado y auditado. Aprobado el 2026-11-24 (`CHANGE:flota-quito-remolques`): catálogo de tipos de unidad (camión rígido, tractocamión, semirremolque, remolque, volqueta), peso bruto vehicular y configuración MTOP por unidad, e historial de enganche tractocamión ↔ remolcado con kilometraje derivado del cabezal o del hubodómetro.
   - Incorporado por C1 (aprobado el 2026-11-16, `CHANGE:roadmap-c1-c3`, opción B): infraestructura mínima de auditoría, es decir, tabla de registro con los campos de la especificación (sección 12), servicio de escritura reutilizable y registro de las operaciones críticas de la Fase 3 según P26 (incluida la corrección de kilometraje auditada). Las operaciones de la Fase 5 se registran en MILESTONE-05 con el mismo servicio. La consulta, filtros, retención y cobertura del resto de operaciones quedan en la Fase 7.
   - Incorporado por C3 (aprobado el 2026-11-16, `CHANGE:roadmap-c1-c3`, opción A): el dashboard inicial muestra indicadores solo de usuarios, vehículos y kilometraje. Los indicadores concretos NO están definidos (decisión pendiente del usuario).
 - Dependencias: MILESTONE-02 verificado.
@@ -53,7 +53,7 @@
 
 ## MILESTONE-05 — Conductores e inspecciones (Fase 5)
 - Objetivo: gestión de conductores y licencias e inspección semanal con registro fotográfico y reporte de novedades.
-- Alcance (sección 16, Fase 5): gestión de conductores; control de licencias; protocolo semanal; registro fotográfico; reporte de novedades.
+- Alcance (sección 16, Fase 5): gestión de conductores; control de licencias; protocolo semanal; registro fotográfico; reporte de novedades. Aprobado el 2026-11-24 (`CHANGE:p34-p18-docs-legales-offline`, `CHANGE:flota-quito-remolques`): catálogo de categorías de licencia ANT (C, E, G) con correspondencia tipo de unidad y peso → categoría, puntos de licencia con alerta por umbral, y control de documentación legal con catálogo de documentos de empresa (autorización ANT de transporte por cuenta propia) y de unidad (habilitación, póliza de responsabilidad civil, matrícula con SPPAT, revisión técnica AMT, certificado MTOP cuando aplique); un documento vencido solo genera alerta.
   - Afectado por C1 (aprobado el 2026-11-16, `CHANGE:roadmap-c1-c3`): la modificación de inspecciones finalizadas solo con autorización y trazabilidad (sección 6, regla 4) se registra con la infraestructura de auditoría de la Fase 3.
   - Afectado por C2 (aprobado el 2026-11-16, `CHANGE:roadmap-c1-c3`): este hito genera, sobre el núcleo del motor de alertas de la Fase 4, las alertas de sus módulos: licencias próximas a vencer (6, 3 y 1 meses antes, intervalos configurables) y licencia vencida (sección 7); inspecciones semanales pendientes (sección 6, regla 2); defectos u observaciones críticas (sección 6, regla 5; sección 9); documentación pendiente en la medida en que derive del elemento de inspección "Documentación del vehículo" (sección 6). Lectura derivada de C2 hecha por technical-lead, pendiente de confirmación del usuario (ver "Tipos de alerta por hito").
 - Dependencias: MILESTONE-04 verificado (cadena estricta, regla 17.9); usa la infraestructura de auditoría de la Fase 3 y el núcleo del motor de alertas y el servicio de tareas programadas de la Fase 4.
@@ -103,7 +103,7 @@
 | Licencias próximas a vencer (6, 3 y 1 meses, configurables) y licencia vencida | MILESTONE-05 | Sección 7 y sección 9 | P19 |
 | Inspecciones semanales pendientes | MILESTONE-05 | Sección 6, regla 2, y sección 9 | P15, P16 |
 | Defectos u observaciones críticas | MILESTONE-05 | Sección 6, regla 5, y sección 9 | P10 |
-| Documentación pendiente | MILESTONE-05, solo en lo que derive del elemento de inspección "Documentación del vehículo"; el resto, donde se asigne el control de documentación legal (mapeo pendiente) | Sección 9 y sección 6; `docs/PROJECT.md` | P1 y detalle pendiente en `docs/PROJECT.md` |
+| Documentación pendiente | MILESTONE-05: elemento de inspección "Documentación del vehículo" y vencimientos de matrícula, revisión técnica y SPPAT (solo alerta, no bloquea la asignación; decisión del usuario del 2026-11-24) | Sección 9 y sección 6; `docs/PROJECT.md` | P1 y detalle pendiente en `docs/PROJECT.md` |
 | Vehículos fuera de servicio | Sin hito en la lectura de technical-lead. Propuesta de project-manager: MILESTONE-04, porque el estado del vehículo existe desde la Fase 3 y el núcleo nace en la 4 | Sección 9 y sección 3 (estados) | P4 |
 
 - Las garantías no son una alerta "por kilometraje" (salvo que P12 lo defina así); entran en MILESTONE-04 porque el control de garantías es alcance de la Fase 4. El usuario debe confirmarlo junto con el resto de la lectura.
@@ -131,7 +131,7 @@
 | Centro de notificaciones | Sección 14 | La vista de alertas en la aplicación nace en MILESTONE-04 (C2); falta confirmar si es ya el centro de notificaciones o se completa en MILESTONE-07 con la consulta de alertas |
 | Anulación lógica de la información histórica (sin borrado físico) | Sección 12 | Transversal: cada hito la aplica a sus propios registros (03 kilometraje, 04 mantenimientos, 05 inspecciones, 06 asignaciones) |
 | Filtros por fechas y vehículo del dashboard | Sección 10 | Parte del dashboard gerencial de MILESTONE-07; falta confirmar si aplica también al dashboard inicial de MILESTONE-03 |
-| Control de la documentación legal del vehículo (matrícula, revisión técnica vehicular, SOAT) | `docs/PROJECT.md` (decisión del usuario del 2026-11-16; detalle pendiente) | Sin propuesta: depende del detalle que defina el usuario; condiciona la alerta "Documentación pendiente" |
+| Control de la documentación legal del vehículo (matrícula, revisión técnica vehicular, SPPAT) | `docs/PROJECT.md` (decisiones del usuario del 2026-11-16 y 2026-11-24) | Decidido: MILESTONE-05, junto a licencias; un documento vencido solo genera alerta, no bloquea la asignación (`CHANGE:p34-p18-docs-legales-offline`). Pendiente: campos de cada documento y antelación de las alertas |
 
 ---
 

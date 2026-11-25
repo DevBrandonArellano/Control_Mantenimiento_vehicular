@@ -1,0 +1,11 @@
+{
+  "task": "TASK-004",
+  "criterion": "test_unit",
+  "status": "NOT_CONFIGURED",
+  "exit_code": 0,
+  "command": "",
+  "commit": "a98d9debd430e3a896dc4b80e5cb170bfbe6d1fb",
+  "dirty": false,
+  "workdir": "/d/BACSS/PRODUCTOS/Control_Mantenimiento_vehicular/.worktrees/TASK-004",
+  "date": "2026-11-16 13:54"
+}
