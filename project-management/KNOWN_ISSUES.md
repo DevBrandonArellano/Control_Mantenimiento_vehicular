@@ -52,17 +52,27 @@
 - Origen: TASK-004
 - Resolución: _(pendiente)_
 
-## ISSUE-010 [MAJOR] [OPEN] TASK-002: criterios ENG incompletos: límites exactos y anulados en solapes de enganche (E1), enganche/desenganche concurrentes (E2), corrección del cabezal con enganche abierto (E3), kilometraje del enganche frente al historial del cabezal (E4), lecturas manuales y hubodómetro en remolcadas (E5) (TASK-002)
+## ISSUE-010 [MAJOR] [CLOSED] TASK-002: criterios ENG incompletos: límites exactos y anulados en solapes de enganche (E1), enganche/desenganche concurrentes (E2), corrección del cabezal con enganche abierto (E3), kilometraje del enganche frente al historial del cabezal (E4), lecturas manuales y hubodómetro en remolcadas (E5) (TASK-002)
 - Detectado: 2026-11-24
 - Origen: TASK-002
-- Resolución: _(pendiente)_
+- Resolución: 4d87829: criterios incorporados (AC-ENG-02, AC-ENG-09 a 12, AC-DRV-09, AC-DOC-09); confirmado por test-analyst en la 3.ª revisión (2026-11-25) (2026-11-25)
 
-## ISSUE-011 [MAJOR] [OPEN] TASK-002: AC-DRV-09 no prueba límites exactos de peso (3.500 frente a 3.501 kg), conductor con varias categorías, tipo sin fila ni revalidación en la entrega; RF-DRV-09 no fija límites inclusivos (D1) (TASK-002)
+## ISSUE-011 [MAJOR] [CLOSED] TASK-002: AC-DRV-09 no prueba límites exactos de peso (3.500 frente a 3.501 kg), conductor con varias categorías, tipo sin fila ni revalidación en la entrega; RF-DRV-09 no fija límites inclusivos (D1) (TASK-002)
 - Detectado: 2026-11-24
 - Origen: TASK-002
+- Resolución: 4d87829: criterios incorporados (AC-ENG-02, AC-ENG-09 a 12, AC-DRV-09, AC-DOC-09); confirmado por test-analyst en la 3.ª revisión (2026-11-25) (2026-11-25)
+
+## ISSUE-012 [MAJOR] [CLOSED] TASK-002: el certificado de operación MTOP condicional (solo si excede la Tabla) no tiene criterio de aceptación (C1, falta AC-DOC-09) (TASK-002)
+- Detectado: 2026-11-24
+- Origen: TASK-002
+- Resolución: 4d87829: criterios incorporados (AC-ENG-02, AC-ENG-09 a 12, AC-DRV-09, AC-DOC-09); confirmado por test-analyst en la 3.ª revisión (2026-11-25) (2026-11-25)
+
+## ISSUE-013 [MAJOR] [OPEN] TASK-001: ARCHITECTURE.md:111-123 cita nombres de tablas de TASK-004 que no coinciden con su rama (assignments_license_category_rule frente a drivers_license_category_rule; alerts_alert_rule* frente a notifications_alert_rule*) y enlaza a docs/database aún no integrado; alinear e integrar TASK-004 antes que TASK-001 (TASK-001)
+- Detectado: 2026-11-25
+- Origen: TASK-001
 - Resolución: _(pendiente)_
 
-## ISSUE-012 [MAJOR] [OPEN] TASK-002: el certificado de operación MTOP condicional (solo si excede la Tabla) no tiene criterio de aceptación (C1, falta AC-DOC-09) (TASK-002)
-- Detectado: 2026-11-24
+## ISSUE-014 [MINOR] [OPEN] TASK-002: redacción: AC-ENG-10 y AC-ENG-11 deben terminar con 'hasta que P57 responda, ninguna prueba trata como aprobada ninguna opción' (n-1); AC-DRV-09 remite a AC-ASG-08 para la revalidación de categoría, que AC-ASG-08 no recoge (n-2) (TASK-002)
+- Detectado: 2026-11-25
 - Origen: TASK-002
 - Resolución: _(pendiente)_

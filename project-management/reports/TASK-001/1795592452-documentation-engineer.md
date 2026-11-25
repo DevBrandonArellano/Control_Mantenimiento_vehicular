@@ -1,0 +1,38 @@
+<!-- capturado por capture-report.sh · 2026-11-25 02:40:52 · evento=PostToolUse · agent_id=a29e4f4c759d2054f -->
+## INFORME
+TASK-ID: TASK-001
+Agente: documentation-engineer
+Veredicto: APROBADO
+Estado solicitado: ninguno (la documentación de mi área no bloquea VERIFIED; los hallazgos MAJOR son de software-architect y de coordinación con TASK-004)
+Impacto documental: PENDIENTE (README.md raíz sigue con la plantilla; ver hallazgo 8 y la recomendación sobre la tarea propia)
+Archivos tocados:
+- ninguno (revisión de solo lectura)
+Comandos ejecutados:
+- `git diff --stat main...HEAD` en el worktree → PASS (7 archivos: ARCHITECTURE, 5 reglas de stack, factory.config.json)
+- Lectura completa de docs/ARCHITECTURE.md y de las 5 reglas de stack → PASS
+- Contraste de versiones y herramientas contra ADR-001 (checkout principal) → PASS
+- Comprobación de existencia de docs/database, docs/ux, SPEC_ORIGINAL.md, infra/, compose.yaml → PASS
+
+Resultados por punto de la revisión
+1. Calidad documental. Estructura y legibilidad buenas. Todas las fechas son YYYY-MM-DD (2026-11-16, 2026-11-24). No hay enlaces Markdown rotos; las referencias son rutas y secciones en backticks, y las que verifiqué resuelven (`§Dónde viven los catálogos`, `§Vínculos entre módulos`, `§Estrategia de alertas`, `§Kilometraje de las unidades`, `§Respaldo y restauración`). Los 6 bloques Mermaid (2 flowchart LR/TB, flowchart BT, sequenceDiagram, stateDiagram-v2) tienen sintaxis válida por lectura; no los rendericé. Las 5 reglas de stack cumplen la estructura de 6 secciones y sus cabeceras `paths` coinciden con `factory.config.json → paths`. Las versiones coinciden con ADR-001 (Python 3.14, Django 6.1, DRF 3.18, PostgreSQL 18, psycopg 3.3, Celery 5.7, Redis 8.10, nginx 1.30, TS 6.0, Node 26, Vitest 5, pytest 9).
+2. Ejemplos de código. Las reglas no llevan bloques de código ejecutable; solo árboles, tablas y comandos. Son mínimos. Los comandos son coherentes entre `infra.md`/`frontend.md`/`backend.md` y `factory.config.json` (`npm run lint`, `integration-tests`, `secret-scan`, `check --deploy`, `makemigrations --check`). Los comandos no se pueden ejecutar todavía (ver hallazgo 7).
+3. Impacto en otros documentos: ver hallazgos 7 a 10.
+
+Hallazgos
+1. [MAJOR] docs/ARCHITECTURE.md:111-120 y :123 — La tabla de catálogos cita nombres de tablas "de TASK-004" que difieren de los de esta propuesta (`assignments_license_category_rule` frente a `drivers_license_category_rule`; `alerts_alert_rule*` frente a `notifications_alert_rule*`). Además, `docs/database/` está vacío en main y en el worktree, porque TASK-004 aún no está integrada. El documento enlaza a algo que no existe y deja dos nombres en conflicto. Hay que alinear con database-engineer antes de integrar. Un orden de integración TASK-004 → TASK-001 evita que quede un documento que contradice al otro. → software-architect y database-engineer, coordinado por technical-lead.
+2. [MINOR] docs/ARCHITECTURE.md:143-166 y :97 — El grafo Mermaid de dependencias no coincide con la tabla de módulos. La tabla dice que `reports` depende de los selectores de todos los módulos, pero el grafo solo une `assignments`, `maintenance`, `tires`, `documents` y `notifications` con `reports`. Faltan `vehicles`, `drivers`, `inspections` e `incidents`, que alcanzan a `reports` solo de forma transitiva o ni eso. También:
+   - La regla 2 (:170) trata `drivers` como del mismo nivel que `documents`, `maintenance`, etc., pero `drivers` está por debajo de `assignments` y no depende de `vehicles`.
+   - La nota de :167 dice que la flecha va del inferior al superior; es correcto, pero conviene una frase que aclare que el grafo es de dependencia permitida, no de uso. → software-architect.
+3. [MINOR] docs/ARCHITECTURE.md:12, 14, 169 y otras 40 referencias "§N" — Las referencias a la especificación ("§2", "§17.8", "§13") no nombran el documento. `docs/SPEC_ORIGINAL.md` existe en main pero no está en el worktree, así que dentro de la rama no se pueden resolver. Añadir en la cabecera una línea "§N = secciones de `docs/SPEC_ORIGINAL.md`". → software-architect.
+4. [MINOR] docs/ARCHITECTURE.md:5 — El bloque de Estado tiene un solo párrafo muy largo, con cuatro referencias a cambios. Dividirlo en viñetas (estado, revisiones aplicadas, pendientes). → software-architect.
+5. [MINOR] .claude/rules/stack/backend.md:17 y docs/ARCHITECTURE.md:460, :406 y similares — Fechas en prosa ("abril de 2027", "diciembre de 2027") fuera del formato YYYY-MM-DD de la política. Usar 2027-04 / 2027-12 (ISO parcial) o la fecha exacta de ADR-001. → software-architect.
+6. [MINOR] Duplicación. `backend.md` §2 (:39-55) repite la lista de las 13 apps con su descripción, y `ARCHITECTURE.md` §Módulos ya la tiene. `ARCHITECTURE.md` §Estructura de carpetas (:242-272) repite parcialmente los árboles de las reglas. `ARCHITECTURE.md` §Auditoría (:382) repite los disparadores y roles de `database.md` §1. Es tolerable porque la plantilla de stack exige la sección de directorios, pero conviene que `backend.md` enlace a §Módulos en lugar de redescribir cada app. Además, `database.md:30` usa la autorreferencia ambigua "(§1, lista cerrada)". → software-architect.
+7. [MINOR] factory.config.json (comandos) y docs/FACTORY.md:49 — Los 5 comandos están configurados, pero apuntan a `compose.yaml`, `infra/scripts/ensure-env.sh` y a servicios que no existen hasta la Fase 2 (`infra/` y `compose.yaml` no existen). Mientras tanto fallarán. Está previsto en el riesgo RT-19, pero `docs/FACTORY.md` sigue describiendo solo `NOT_CONFIGURED`. Añadir una nota en FACTORY.md ("los comandos del stack fallan hasta que termine la Fase 2") cuando se integre TASK-001. Es mi área, pero no la edité por la restricción de la pasada. → documentation-engineer (pasada de edición o tarea posterior).
+8. [MINOR] README.md:3 — Sigue con el marcador `_(Descripción del proyecto: la mantiene documentation-engineer…)_`. TASK-001 no es el lugar para corregirlo por completo: el README debe tener instalación, arranque y operación, y esos comandos (`docker compose`, `ensure-env.sh`, migraciones) no existen hasta la Fase 2, y ADR-001 está en PROPOSED. Documentarlos ahora sería describir algo no implementado, lo que mi rol prohíbe. Recomendación: una tarea propia de documentación al cierre de la Fase 2 (README con descripción de `docs/PROJECT.md`, requisitos, arranque con Compose y enlaces a ARCHITECTURE/DECISIONS). Si technical-lead quiere cerrar el marcador ya, basta una pasada mínima en esta rama (descripción de una frase y enlaces a PROJECT, ARCHITECTURE y ADR-001), sin comandos. Mi preferencia es la tarea propia.
+9. [MINOR] docs/API.md:15-17 (plantilla vacía: autenticación, errores, paginación, idempotencia) — No es atribuible a TASK-001, pero las convenciones que fijan ADR-001 y las reglas (sesión + CSRF, `/api/v1/`, paginación obligatoria, UUID de cliente en inspecciones y fotos, formato de error con `code`/`message`/`fields`) deben llegar al contrato por TASK de api-architect. → api-architect.
+10. [MINOR] docs/ux/ y docs/database/ vacíos — Sin impacto de TASK-001. Las reglas de stack remiten a ellos (`frontend.md` rutas según `docs/ux/`, `database.md` índices y restricciones en `docs/database/`). Los enlaces quedan sin destino hasta que se integren sus tareas. docs/PROJECT.md (Stack, :80-88) está desactualizado respecto de ADR-001, pero es del usuario: no se toca.
+
+Pendientes
+- Aplicar los hallazgos 2 a 6 (software-architect) y resolver la coordinación del hallazgo 1 antes del merge.
+- Nota en docs/FACTORY.md sobre los comandos que fallan hasta la Fase 2, y README con tarea propia (hallazgos 7 y 8).
+- Confirmar que los diagramas Mermaid renderizan (revisión visual; esta pasada fue de lectura).
