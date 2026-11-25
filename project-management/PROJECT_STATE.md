@@ -9,22 +9,21 @@ IN_PROGRESS
 MILESTONE-01
 
 ## Active Task
-TASK-001 (IN_REVIEW)
 TASK-004 (IN_PROGRESS)
 
 ## Last Completed Task
-TASK-002
+TASK-001
 
 ## Current Objective
-Dejar aprobables el stack del proyecto (ADR-001 en PROPOSED), las reglas de stack, los comandos y rutas de factory.config.json y docs/ARCHITECTURE.md, incluidos el diagrama de arquitectura, la estructura de carpetas, la estrategia de alertas automáticas y los riesgos técnicos y operativos (entregables 7 a 10 de la Fase 1).
+Entregar en docs/database/ el modelo entidad-relación (Mermaid) y la propuesta de tablas, campos, relaciones, índices y restricciones de PostgreSQL (entregables 5 y 6 de la Fase 1), sin migraciones ni código.
 
 ## Completed
+- [x] Definir stack y reglas del proyecto (TASK-001)
 - [x] Fase 1: análisis de requerimientos, reglas de negocio, casos de uso y criterios de aceptación (TASK-002)
 - [x] Guardar la especificación original del usuario en docs (TASK-003)
 - [x] Fase 1: plan de implementación por fases y hitos del roadmap (TASK-005)
 
 ## In Progress
-- [ ] Definir stack y reglas del proyecto (TASK-001 · IN_REVIEW)
 - [ ] Fase 1: modelo entidad-relación y propuesta de tablas PostgreSQL (TASK-004 · IN_PROGRESS)
 
 ## Blocked
@@ -32,23 +31,15 @@ Dejar aprobables el stack del proyecto (ADR-001 en PROPOSED), las reglas de stac
 
 ## Known Risks
 - TASK-004: Se diseña en paralelo al análisis de requerimientos; habrá que reconciliarlo con las respuestas del usuario
-- ISSUE-008 [MAJOR] [OPEN] TASK-004: los CHECK de motivo no vacío (bloque [V] de README.md:100, vehicles_odometer_reading_correction_chk, vehicles_vehicle_hold_release_chk, drivers_license_points_record_source_chk) aceptan NULL porque un CHECK que da NULL se cumple (TASK-004)
-- ISSUE-009 [MAJOR] [OPEN] TASK-004: FK de módulos inferiores hacia superiores contra el grafo acíclico de ARCHITECTURE (arco de adjuntos y de alertas hacia dominios, vehicle_status_change y vehicle_hold hacia assignments/maintenance/inspections/incidents, tire_layout_id hacia tires, license_category_rule hacia vehicles); el vínculo debe vivir en el módulo del dominio (TASK-004)
-- ISSUE-021 [MAJOR] [OPEN] TASK-004: el disparador de kilometraje (tipo 3, integrity.md:66) se diseña SECURITY DEFINER porque fleet_app no tiene UPDATE sobre current_odometer_km, contra database.md:54 (SECURITY INVOKER en todas); decidir (a) sin retirada de UPDATE por columna o (b) excepción DEFINER en la regla de stack (aprobación del usuario) (TASK-004)
+- ISSUE-029 [MAJOR] [OPEN] integrity.md:82-87 y README.md:221,230-242 copian texto de database.md (excepción SECURITY DEFINER, privilegios de fleet_odometer_writer, pruebas) en vez de enlazarlo; documentation-policy.md prohíbe duplicar; dejar solo lo propio del esquema y una única copia interna de privilegios (TASK-004)
 
 ## Last Validation
-_TASK-001_
+_TASK-004_
 - Implementation: PASS
 - Documentation: PASS
-- Review code-reviewer: APROBADO
+- Review code-reviewer: CAMBIOS
 - Review documentation-engineer: APROBADO
-- Review security-engineer: CAMBIOS
-_TASK-004_
-- Implementation: PENDING
-- Documentation: PASS
-- Review code-reviewer: STALE
-- Review documentation-engineer: APROBADO
-- Review software-architect: STALE
+- Review software-architect: APROBADO
 
 ## Next Actions
 1. Abrir la sesión dentro de la carpeta del proyecto con `claude --continue`, que conserva la conversación con la especificación del usuario (si se abre una sesión nueva, pedirle que vuelva a pegarla), y confirmar que el modelo de la sesión es Fable 5.2. TASK-ID: ninguno.

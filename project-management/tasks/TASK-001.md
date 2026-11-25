@@ -2,7 +2,7 @@
 id: TASK-001
 title: Definir stack y reglas del proyecto
 kind: docs
-status: IN_REVIEW
+status: VERIFIED
 risk: R3
 milestone: MILESTONE-01
 owner: software-architect
@@ -11,7 +11,7 @@ depends_on:
 branch: task/TASK-001-definir-stack-y-reglas-del-proyecto
 worktree: .worktrees/TASK-001
 integrated:
-verified_at:
+verified_at: 2026-11-25 08:55:33
 blocked_from:
 blocked_reason:
 risks: 
@@ -61,3 +61,4 @@ _(si cambia la API: referencia a docs/api/openapi.yaml y a la tarea de api-archi
 | 2026-11-25 03:10 | IN_REVIEW → IN_PROGRESS | ISSUE-023 (recálculo del kilometraje al anular) y MINOR de code-reviewer y security-engineer (3.ª revisión) |
 | 2026-11-25 08:43 | IN_PROGRESS → IMPLEMENTED | evidencia comprobada por state.sh |
 | 2026-11-25 08:43 | IMPLEMENTED → IN_REVIEW | evidencia comprobada por state.sh |
+| 2026-11-25 08:55 | IN_REVIEW → VERIFIED | evidencia comprobada por state.sh |

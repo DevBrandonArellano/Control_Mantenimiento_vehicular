@@ -1,6 +1,6 @@
 # Test Report
 
-> Generado por los scripts de la fábrica el 2026-11-25 08:48. No editar a mano.
+> Generado por los scripts de la fábrica el 2026-11-25 09:02. No editar a mano.
 > Fuente: `project-management/evidence/`. Estados: PASS · FAIL · PENDING · STALE · NOT_CONFIGURED · EXEMPT · N/A
 
 ## Comandos configurados
@@ -17,11 +17,11 @@
 
 | Tarea | Estado | Riesgo | Implementación | Build | Unitarias | Integración | Lint | Seguridad | Documentación |
 |---|---|---|---|---|---|---|---|---|---|
-| TASK-001 | IN_REVIEW | R3 | PASS | NOT_CONFIGURED | NOT_CONFIGURED | NOT_CONFIGURED | NOT_CONFIGURED | NOT_CONFIGURED | PASS |
-| TASK-004 | IN_PROGRESS | R2 | PENDING | NOT_CONFIGURED | NOT_CONFIGURED | NOT_CONFIGURED | NOT_CONFIGURED | NOT_CONFIGURED | PASS |
+| TASK-001 | VERIFIED | R3 | PASS | NOT_CONFIGURED | NOT_CONFIGURED | NOT_CONFIGURED | NOT_CONFIGURED | EXEMPT | PASS |
+| TASK-004 | IN_PROGRESS | R2 | PASS | NOT_CONFIGURED | NOT_CONFIGURED | NOT_CONFIGURED | NOT_CONFIGURED | NOT_CONFIGURED | PASS |
 
 ## Última ejecución registrada por tarea
 
 - TASK-001 · security_scan · NOT_CONFIGURED · commit `80b854c8` · 2026-11-25 03:09
-- TASK-004 · build · NOT_CONFIGURED · commit `83570764` · 2026-11-25 03:01
-- TASK-004 · test_unit · NOT_CONFIGURED · commit `83570764` · 2026-11-25 03:01
+- TASK-004 · build · NOT_CONFIGURED · commit `1a4b8e24` · 2026-11-25 08:50
+- TASK-004 · test_unit · NOT_CONFIGURED · commit `1a4b8e24` · 2026-11-25 08:50

@@ -42,15 +42,15 @@
 - Origen: TASK-004
 - Resolución: 676ac68 y 3a591af: tipos de unidad, configuración MTOP, enganche con kilometraje derivado, categorías ANT con regla tipo+peso, puntos, documentos de empresa y unidad; confirmado por code-reviewer y software-architect (2026-11-24). Defectos de integridad restantes en ISSUE-008 e ISSUE-009 (2026-11-24)
 
-## ISSUE-008 [MAJOR] [OPEN] TASK-004: los CHECK de motivo no vacío (bloque [V] de README.md:100, vehicles_odometer_reading_correction_chk, vehicles_vehicle_hold_release_chk, drivers_license_points_record_source_chk) aceptan NULL porque un CHECK que da NULL se cumple (TASK-004)
+## ISSUE-008 [MAJOR] [CLOSED] TASK-004: los CHECK de motivo no vacío (bloque [V] de README.md:100, vehicles_odometer_reading_correction_chk, vehicles_vehicle_hold_release_chk, drivers_license_points_record_source_chk) aceptan NULL porque un CHECK que da NULL se cumple (TASK-004)
 - Detectado: 2026-11-24
 - Origen: TASK-004
-- Resolución: _(pendiente)_
+- Resolución: Verificado en 1a4b8e2 por code-reviewer y software-architect (2026-11-25) (2026-11-25)
 
-## ISSUE-009 [MAJOR] [OPEN] TASK-004: FK de módulos inferiores hacia superiores contra el grafo acíclico de ARCHITECTURE (arco de adjuntos y de alertas hacia dominios, vehicle_status_change y vehicle_hold hacia assignments/maintenance/inspections/incidents, tire_layout_id hacia tires, license_category_rule hacia vehicles); el vínculo debe vivir en el módulo del dominio (TASK-004)
+## ISSUE-009 [MAJOR] [CLOSED] TASK-004: FK de módulos inferiores hacia superiores contra el grafo acíclico de ARCHITECTURE (arco de adjuntos y de alertas hacia dominios, vehicle_status_change y vehicle_hold hacia assignments/maintenance/inspections/incidents, tire_layout_id hacia tires, license_category_rule hacia vehicles); el vínculo debe vivir en el módulo del dominio (TASK-004)
 - Detectado: 2026-11-24
 - Origen: TASK-004
-- Resolución: _(pendiente)_
+- Resolución: Verificado en 1a4b8e2 por code-reviewer y software-architect (2026-11-25) (2026-11-25)
 
 ## ISSUE-010 [MAJOR] [CLOSED] TASK-002: criterios ENG incompletos: límites exactos y anulados en solapes de enganche (E1), enganche/desenganche concurrentes (E2), corrección del cabezal con enganche abierto (E3), kilometraje del enganche frente al historial del cabezal (E4), lecturas manuales y hubodómetro en remolcadas (E5) (TASK-002)
 - Detectado: 2026-11-24
@@ -107,10 +107,10 @@
 - Origen: TASK-001
 - Resolución: 20b1b9f: agents.backend-developer.deny = [@database] (factory.config.json:63); confirmado por code-reviewer (2026-11-25) (2026-11-25)
 
-## ISSUE-021 [MAJOR] [OPEN] TASK-004: el disparador de kilometraje (tipo 3, integrity.md:66) se diseña SECURITY DEFINER porque fleet_app no tiene UPDATE sobre current_odometer_km, contra database.md:54 (SECURITY INVOKER en todas); decidir (a) sin retirada de UPDATE por columna o (b) excepción DEFINER en la regla de stack (aprobación del usuario) (TASK-004)
+## ISSUE-021 [MAJOR] [CLOSED] TASK-004: el disparador de kilometraje (tipo 3, integrity.md:66) se diseña SECURITY DEFINER porque fleet_app no tiene UPDATE sobre current_odometer_km, contra database.md:54 (SECURITY INVOKER en todas); decidir (a) sin retirada de UPDATE por columna o (b) excepción DEFINER en la regla de stack (aprobación del usuario) (TASK-004)
 - Detectado: 2026-11-25
 - Origen: TASK-004
-- Resolución: _(pendiente)_
+- Resolución: Verificado en 1a4b8e2 por code-reviewer y software-architect (2026-11-25); tipo 3 alineado con database.md 650b1a1 (2026-11-25)
 
 ## ISSUE-022 [MINOR] [OPEN] Fase 3: el registro de usuarios debe impedir nombres con el prefijo system:, que audit_log_actor_chk reserva a procesos automáticos (TASK-004 09-audit.md:28) → backend-developer
 - Detectado: 2026-11-25
@@ -143,6 +143,21 @@
 - Resolución: _(pendiente)_
 
 ## ISSUE-028 [MINOR] [OPEN] backend.md:87 duplica database.md:40 (update_fields) y database.md:41 dice 'único miembro' donde la prueba dice 'único miembro directo'; dejar una sola versión y alinear la redacción (TASK-001)
+- Detectado: 2026-11-25
+- Origen: TASK-001
+- Resolución: _(pendiente)_
+
+## ISSUE-029 [MAJOR] [OPEN] integrity.md:82-87 y README.md:221,230-242 copian texto de database.md (excepción SECURITY DEFINER, privilegios de fleet_odometer_writer, pruebas) en vez de enlazarlo; documentation-policy.md prohíbe duplicar; dejar solo lo propio del esquema y una única copia interna de privilegios (TASK-004)
+- Detectado: 2026-11-25
+- Origen: TASK-004
+- Resolución: _(pendiente)_
+
+## ISSUE-030 [MINOR] [OPEN] TASK-004 MINOR de revisión: 'solo inserción' mal usado para montajes y eventos de llantas (integrity.md:289, tables/04-tires.md:121); 'vale siempre' de current_odometer_km sin consulta de consistencia ni regla de servicio del alta (integrity.md:57,88); tables/05-inspections.md:203 y fichas <app>_alert_link sin enlace a integrity.md §5.1; README.md:227,233 excluye id del UPDATE por columnas; tables/02-vehicles.md:81 distance_source HUBODOMETER↔DERIVED sin anotar en DB-12; integrity.md:94 sin remitir a UnitOdometerChanged al anular (TASK-004)
+- Detectado: 2026-11-25
+- Origen: TASK-004
+- Resolución: _(pendiente)_
+
+## ISSUE-031 [MINOR] [OPEN] database.md:36,46 dice 'todas salvo current_odometer_km' pero el diseño de TASK-004 excluye también id del UPDATE por columnas de vehicles_vehicle; nombrar id en la regla (próxima tarea que toque reglas de stack) (TASK-001)
 - Detectado: 2026-11-25
 - Origen: TASK-001
 - Resolución: _(pendiente)_
