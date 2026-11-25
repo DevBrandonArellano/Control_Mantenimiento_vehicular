@@ -346,7 +346,7 @@ erDiagram
         date period_start "semana, P16"
         integer odometer_km
         boolean has_critical_findings
-        uuid client_request_id UK
+        uuid client_request_id "UK con performed_by_id"
         bigint last_amendment_id FK
     }
     inspections_inspection_answer {
@@ -598,7 +598,8 @@ erDiagram
     audit_log {
         bigint id PK
         timestamptz occurred_at
-        bigint actor_id FK "nula si sistema"
+        bigint actor_id FK "nula si y solo si system:"
+        varchar actor_username "NOT NULL, system:tarea si no hay usuario"
         varchar action
         varchar entity_table "registro afectado"
         bigint entity_id "registro afectado"

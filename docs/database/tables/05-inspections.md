@@ -101,7 +101,7 @@ Inspección realizada a un vehículo. No se borra físicamente; finalizada, no s
   - `inspections_inspection_id_vehicle_purpose_uniq`: `UNIQUE (id, vehicle_id, purpose)`. Redundante como clave; destino de las FK compuestas de `assignments_assignment` que garantizan que la inspección de entrega o de recepción es de la misma unidad y del propósito correcto.
   - `inspections_inspection_finalized_chk`: `(status = 'FINALIZED') = (finalized_at IS NOT NULL AND has_critical_findings IS NOT NULL)` y `finalized_at IS NULL OR finalized_at >= started_at`.
   - `inspections_inspection_odometer_chk`: `odometer_km >= 0`.
-  - `inspections_inspection_client_request_uniq`: `UNIQUE (client_request_id)` (los nulos no colisionan).
+  - `inspections_inspection_client_request_uniq`: `UNIQUE (performed_by_id, client_request_id)` (los nulos no colisionan). Unicidad acotada al actor (`.claude/rules/stack/database.md` § 1, Identificadores): el UUID de otro usuario no choca en la base, y el servicio solo devuelve la inspección existente si la creó el mismo actor; si no, responde `Conflict` sin datos del registro (evita un IDOR por la clave de idempotencia).
   - `inspections_inspection_reading_uniq`: `UNIQUE (odometer_reading_id)`.
   - `inspections_inspection_amendment_uniq`: `UNIQUE (last_amendment_id)`.
   - Una inspección de entrega y una de recepción por asignación: lo garantizan las FK únicas de `assignments_assignment` (`delivery_inspection_id`, `return_inspection_id`). Que una inspección de propósito `ASSIGNMENT_*` acabe vinculada a una asignación lo asegura el servicio de `assignments`, que crea ambas en la misma transacción.
@@ -168,7 +168,7 @@ Fotografías de una inspección (generales o de un elemento). Subclase concreta 
 | `answer_id` | `bigint` | SÍ | | FK `inspections_inspection_answer` `RESTRICT`. Elemento al que corresponde la foto; nula = foto general |
 | `client_request_id` | `uuid` | SÍ | | Generado por el navegador, para que reenviar la foto no la duplique (como en la inspección) |
 
-- Restricciones: las del bloque **[ADJ]** con el prefijo de la tabla; `inspections_photo_client_request_uniq`: `UNIQUE (client_request_id)`; **`inspections_photo_answer_fk`** (FK compuesta, `RunSQL`): `FOREIGN KEY (answer_id, inspection_id) REFERENCES inspections_inspection_answer (id, inspection_id)` `RESTRICT`: la foto de un elemento es de la misma inspección.
+- Restricciones: las del bloque **[ADJ]** con el prefijo de la tabla; `inspections_photo_client_request_uniq`: `UNIQUE (uploaded_by_id, client_request_id)`, acotada al actor igual que en la inspección (`uploaded_by_id` es la columna de autor del bloque **[ADJ]**); **`inspections_photo_answer_fk`** (FK compuesta, `RunSQL`): `FOREIGN KEY (answer_id, inspection_id) REFERENCES inspections_inspection_answer (id, inspection_id)` `RESTRICT`: la foto de un elemento es de la misma inspección.
 - Índices: el de la FK `inspection_id` (galería de la inspección); `answer_id` con el índice de Django.
 - Inspección finalizada: el disparador de inspecciones finalizadas inmutables (tipo 5 de `database.md` § 1) rechaza el `UPDATE` de una foto de una inspección finalizada, salvo la anulación con enmienda; añadir una foto nueva a una inspección finalizada lo rechaza el servicio (cruza tablas). La obligatoriedad de foto (`photo_required_on_defect`) la comprueba el servicio de finalización.
 
