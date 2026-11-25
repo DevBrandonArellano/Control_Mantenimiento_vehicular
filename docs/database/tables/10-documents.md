@@ -114,9 +114,9 @@ A qué tipos de unidad aplica cada tipo de documento de nivel unidad (configurab
 | `id` | `bigint` identity | NO | | PK |
 | `document_type_id` | `bigint` | NO | | FK simple y FK compuesta con `document_level` |
 | `document_level` | `varchar(10)` | NO | `'UNIT'` | Constante (`CHECK`), parte de la FK compuesta: solo tipos de nivel unidad |
-| `unit_type_id` | `bigint` | NO | | FK `vehicles_unit_type` `RESTRICT` |
+| `unit_type_id` | `bigint` | NO | | FK `vehicles_unit_type` `RESTRICT` (hacia `vehicles`, app inferior) |
 
-- Restricciones: `documents_document_type_unit_type_uniq`: `UNIQUE (document_type_id, unit_type_id)`; FK compuesta `(document_type_id, document_level) → documents_document_type (id, level)`.
+- Restricciones: `documents_document_type_unit_type_uniq`: `UNIQUE (document_type_id, unit_type_id)`; `documents_document_type_unit_type_type_fk` (FK compuesta, `RunSQL`): `(document_type_id, document_level) → documents_document_type (id, level)`.
 - Índices: la única cubre `document_type_id`; `unit_type_id` con el índice de Django ("documentos exigibles a un semirremolque").
 - Un tipo de nivel unidad sin filas no aplica a ninguna unidad (explícito, sin "vacío = todos").
 - Precarga: ver `documents_document_type` (arriba).
@@ -134,7 +134,7 @@ Excepción por unidad a la exigibilidad por defecto de un tipo de documento. Cas
 | `reason` | `text` | NO | | Motivo (p. ej. "PBV superior al de la Tabla para 3S3") |
 | bloques **[T]** y **[A]** | | | | |
 
-- Restricciones: `documents_vehicle_document_requirement_uniq`: `UNIQUE (vehicle_id, document_type_id)`; `..._reason_chk`: `char_length(btrim(reason)) > 0` (`reason` es `NOT NULL`); FK compuesta al tipo.
+- Restricciones: `documents_vehicle_document_requirement_uniq`: `UNIQUE (vehicle_id, document_type_id)`; `..._reason_chk`: `char_length(btrim(reason)) > 0` (`reason` es `NOT NULL`, así que no hace falta el `IS NOT NULL`); `documents_vehicle_document_requirement_type_fk` (FK compuesta, `RunSQL`): `(document_type_id, document_level) → documents_document_type (id, level)`.
 - Índices: la única cubre `vehicle_id` (ficha de la unidad y evaluador).
 - Cada alta, cambio o baja se audita (cambia qué alertas genera la unidad).
 - La aplicación puede **sugerir** la excepción del certificado MTOP cuando `gross_vehicle_weight_kg` supera `vehicles_axle_configuration.max_gross_weight_kg`, pero no la crea sola: el exceso depende también de dimensiones y carga, y la Tabla vigente está **a verificar** (P62).
