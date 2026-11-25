@@ -2,7 +2,7 @@
 id: TASK-006
 title: Registrar respuestas del usuario a las preguntas de la Fase 1 (lote 1)
 kind: analysis
-status: IN_REVIEW
+status: VERIFIED
 risk: R2
 milestone: MILESTONE-01
 owner: requirements-analyst
@@ -11,7 +11,7 @@ depends_on:
 branch:
 worktree:
 integrated:
-verified_at:
+verified_at: 2026-11-25 15:10:04
 blocked_from:
 blocked_reason:
 risks: 
@@ -82,8 +82,63 @@ Aprobación: `CHANGE:respuestas-lotes-2-4-normativa` (en `APPROVALS.md`). Regist
 - `docs/PROJECT.md`: horómetro e identificadores, enganches sin hubodómetro, licencias por capacidad de carga y puntos, COR y certificado especial, emisor de la autorización y póliza pendientes, E1 retirada, un rol por usuario, ADS y estados, equipos compartidos, normativa y datos personales.
 - Los criterios de aceptación de TASK-002 no se tocaron.
 
+### Tercera pasada: lote 5 y hallazgos de test-analyst (encargo de technical-lead, transcrito por requirements-analyst, 2026-11-25)
+Aprobación: `CHANGE:respuestas-lote5-ads-km-cor` (en `APPROVALS.md`). Origen: informe de test-analyst `project-management/reports/TASK-006/1795634813-test-analyst.md` (un MAJOR y siete MINOR).
+- **DU-34**: el ADS puede solicitar y autorizar él mismo una corrección de kilometraje a la baja, con motivo auditado; la excepción de P46 aplica también a la corrección de kilometraje. Resuelve la contradicción DU-16/RF-USR-09 frente a DU-18/RF-VEH-08: donde se exige "otro rol", se lee "salvo el ADS con motivo auditado".
+- **DU-35**: un COR ausente o vencido solo genera alerta y no bloquea la asignación, como el resto de documentos legales (DU-8). En DU-31 y en las reglas del COR, "obligatorio" pasa a "aplica, y su falta o vencimiento genera alerta".
+- Además, corregir los MINOR de test-analyst y dejar como subpreguntas abiertas, sin inventar respuesta, los puntos sin definir (baja con fechas, horómetro en remolcadas, cambio de tipo en uso, N, ADS tras cambio de rol).
+
+### Registro de la tercera entrega (requirements-analyst, 2026-11-25)
+- Decisiones registradas en `TASK-002.md` §0: DU-34 (P5 y P46; precisa DU-16 y DU-18) · DU-35 (COR; precisa DU-31). DU-16, DU-18 y DU-31 llevan la nota "Precisada por".
+- Ajustados por DU-34: RF-VEH-08 (solicita el ADF o el ADS; rol distinto salvo el ADS con motivo auditado), RF-USR-09 (última frase reescrita), RN-02, RN-48, UC-ADF-03 (actor y A3), C14, C16, P5 (ya decidido y nota en la recomendación), P46, la tabla 7.0 (P5, P46), §1.1 y la recomendación de P57 sobre la anulación de enganches.
+- Ajustados por DU-35: DU-31, §1.2 (dos puntos), RF-DOC-01, RF-DOC-05, RF-DOC-06, RN-38, RN-42, P30 (tabla 7.0 y subpregunta del certificado MTOP). Se retira "obligatorio" y "exigible" del COR en la sección Requisitos.
+- MINOR corregidos:
+  - §0, valores de ejemplo: el máximo de 30 puntos deja de figurar como editable (DU-32); su relación con el saldo inicial sigue en P52.
+  - C23 y P4 ("Ya decidido") recogen DU-33: ADF, SUP y ADS.
+  - C1: P26 respondida en parte por DU-19; ya no se da por abierta antes de la Fase 3.
+  - RF-DRV-09: la camioneta, sin fila, se rechaza al asignar por DU-29 hasta que P7 decida (riesgo operativo anotado); deja de decir "ni rechazo ni permiso".
+  - "Desde 3.501 kg": DU-29 ya lo decía; se añade en RF-DRV-09, RN-20, P7 (tabla 7.0 y tabla inicial) con la aclaración "sin hueco entre filas".
+  - P7: "Sigue abierto: la tabla inicial de correspondencias" queda tachado y marcado RESPONDIDA en parte por DU-29.
+- Subpreguntas nuevas, abiertas y sin respuesta inventada (con opciones y recomendación): P46 (ADS tras un cambio de rol), P6 (4: horómetro en remolcadas; 5: auditoría de horas), P35 (fechas de la baja, baja con asignación activa o enganche abierto, cambio motorizado/remolcado de un tipo en uso), P33 (límite exacto de N y definición de (d); el valor de N sigue sin respuesta), P10 (quién solicita una liberación) y P30 (uso de la vigencia de 2 años del COR). Se enlazan desde RF-VEH-11, RF-VEH-13, RF-VEH-17, RF-DSH-01, RF-INS-09, RF-USR-09 y RN-48.
+- Supuestos: ninguno nuevo ni superado.
+- `docs/PROJECT.md`: C y E por capacidad de carga, COR que aplica y solo alerta, y excepción del ADS también en la corrección de kilometraje, con la rutina de aprobación.
+- Los criterios de aceptación de TASK-002 no se tocaron.
+
 ## Criterios de aceptación
-_(test-analyst o technical-lead: escenarios Dado/Cuando/Entonces y casos límite)_
+Tercera y cuarta revisión de los criterios de `TASK-002.md` (test-analyst, 2026-11-25), coherentes con DU-11 a DU-35. Ningún criterio cambia de número; los cambiados llevan "(reescrito el 2026-11-25)" o "(ajustado el 2026-11-25 por DU-n)".
+
+**Resumen de lo cambiado en `TASK-002.md` → Criterios de aceptación**
+- Convenciones: tercera revisión registrada; los valores decididos por el usuario (12 caracteres, 3.500 kg de capacidad entre C y E, 3.500 kg de peso y 2 años del COR, máximo de 30 puntos, 5 años, valores provisionales de DU-15) se prueban como valores del producto; los no dados (N, intentos y duración del bloqueo, tiempos de sesión, antelaciones, umbral de puntos, RTO) se expresan como "el valor que fije el usuario", sin número ni valor por defecto; datos de prueba por tipo de unidad y dos usuarios por rol para la separación de funciones. AC-GEN-03 recoge el máximo rígido de puntos.
+- VEH: AC-VEH-01 (DU-23 obligatorios, motor no aplica a remolcadas, sin hubodómetro, horómetro, motos y camionetas según P35, estado inicial según P4); 02 (placa normalizada y no reutilizable, motor único y editable, unicidad con bajas según P35); 03 (lectura confirmada por DU-16; lectura igual abierta); 05 (DU-16 y DU-18: ADF solicita, SUP o ADS autoriza, otro ADF no; autoaprobación del ADS pendiente de aclarar); 07 (5 estados e historial; reparto en AC-VEH-18); 09 (baja con motivo y fecha, DU-23); 13 (entrega, devolución e inspección inferiores se rechazan; mantenimiento tarde [SO] abierto, ya no se da por aceptado); 15 (modificación auditada por DU-19); 16 (siete tipos precargados); 17 (kg, MTOP solo donde aplica, DB-14 abierto). **Nuevos** AC-VEH-18 (cambio de estado, UC-ADF-12, DU-17 y DU-33) y AC-VEH-19 (horómetro, RF-VEH-17, reglas de P6 [SO] abiertas).
+- ENG: AC-ENG-02 y 03 (parejas de DU-24, un remolcado por cabezal, volqueta sin enganche, camioneta con remolque abierta); 04, 06 y 12 (sin hubodómetro ni alerta de discrepancia, DU-25); 08 (auditoría por DU-19). **Nuevo** AC-ENG-13 (enganche sin validar baja, estado ni retención, RN-50, riesgo aceptado; efecto en la asignación según P54).
+- DOC: AC-DOC-01 (COR en la precarga, certificado especial sin vencimiento, un solo tipo de autorización de cuenta propia); 04 (COR vencido no bloquea); 09 (COR aplicable por peso bruto de 3.500 kg o más, sustituye a la marca manual del certificado del MTOP).
+- INS: AC-INS-03 (DU-27); 04 y 07 (DU-18 y DU-19).
+- DRV: AC-DRV-01 (saldo inicial por encima de 30, según P52); 05 (DU-21); 06 (A, B, C, E y G); 07 (P48 respondida); 09 (tabla de DU-29 por capacidad de carga, sin "E cubre C", unidad sin fila rechazada, camioneta sin fila hasta P7); 10 (31 puntos se rechaza).
+- ASG: AC-ASG-05 y 08 (DU-29, DU-16, DU-18); 13 (sin P63, sin unidad sin fila, sin hubodómetro, sin segundo remolcado; añade P4, P5 y P6); 17 (entrega y devolución confirman, DU-16).
+- DSH: AC-DSH-01 (los tres indicadores de DU-20; N sin valor ni valor por defecto).
+- USR: AC-USR-01 (12 caracteres, sin 2FA); 05 (DU-27); 07 (separación de funciones de RF-USR-09, por usuario y no por rol); 09 y 11 (un solo rol, roles fijos, auditoría); 10 (bloqueo, no retardo, con los valores que fije el usuario). **Nuevos** AC-USR-12 (excepción del ADS con motivo auditado) y AC-USR-13 (HTTPS y solo red interna, RF-USR-10).
+- AUD: AC-AUD-01 y 02 (lista de DU-19 completa desde la Fase 3). INF: AC-INF-04 (diario, 30 días, otra máquina, RPO de 24 h, provisional; RTO abierto).
+
+**Cuarta revisión (test-analyst, 2026-11-25): DU-34, DU-35 y subpreguntas de la tercera entrega**
+- Convenciones: el máximo de 30 puntos es rígido y no configurable; el COR "aplica" y solo genera alerta (DU-35); la vigencia de 2 años del COR no se prueba como comportamiento (P30). Nueva convención "No definido (Pn)".
+- AC-GEN-03: el máximo de 30 sale de lo configurable y un intento de cambiarlo se rechaza; sale también la vigencia del COR, porque su efecto no está definido (P30).
+- AC-VEH-05: el caso del ADS pasa a probarse. ADS-1 que solicita y autoriza con motivo de excepción se acepta y se audita como excepción. Sin motivo, vacío o de solo espacios se rechaza, y el motivo de la corrección no sustituye al de la excepción. SUP-1 sobre ADS-1 es ordinario. ADF-2 sobre ADF-1 sigue rechazado. Quedan no definidos ADS-2 sobre ADS-1 (hallazgo nuevo) y el cambio de rol (P46).
+- AC-USR-07 y AC-USR-12: la excepción del ADS cubre la corrección de kilometraje, con marca de excepción puesta por el servidor y autorizaciones simultáneas. El rol distinto solo se exige en la corrección. Quedan no definidos el cambio de rol (P46, en los dos sentidos) y la liberación (P10).
+- AC-DOC-01, 04 y 09: el COR "aplica"; ausente o vencido solo genera alerta y no bloquea, también por la API. La vigencia de 2 años queda no definida (P30, opciones (a), (b) y (c)).
+- AC-DRV-01 y 10: el máximo de 30 no es editable. Con otro saldo inicial queda no definido (P52).
+- Marcados como "no definido": AC-VEH-09 y 16 (P35), AC-VEH-19 (P6 (4) y (5)), AC-DSH-01 (P33 (1) y (2); además, si una corrección cuenta como lectura en (c), hallazgo nuevo) y AC-INS-07 (P10).
+
+**Criterios de esta tarea**
+- **CA-1** (Requisitos de TASK-006, entrega 1): Dado `TASK-002.md`, cuando se revisan sus criterios de aceptación, entonces ninguno da por abierta una decisión que DU-11 a DU-33 ya tomaron ni da por aprobada una opción de una subpregunta que sigue abierta. Tipo: revisión documental.
+- **CA-2**: Dados RF-USR-09, RF-USR-10, RF-VEH-17, UC-ADF-12 y RN-50, entonces cada uno tiene al menos un criterio Dado/Cuando/Entonces con casos negativos. Tipo: revisión documental.
+- **CA-3**: Ningún criterio usa un número para un valor que el usuario no ha dado. Tipo: revisión documental.
+- **CA-4** (tercera entrega de TASK-006, DU-34 y DU-35): Dado `TASK-002.md`, cuando se revisan sus criterios de aceptación, entonces:
+  - ninguno deja pendiente la autoaprobación del ADS en la corrección de kilometraje;
+  - ninguno trata el COR como bloqueante ni el máximo de 30 puntos como configurable;
+  - cada subpregunta abierta de P6, P10, P30, P33, P35, P46 y P52 aparece como "no definido", sin opción aprobada.
+
+  Tipo: revisión documental.
+- Las incoherencias entre DU encontradas en esta revisión se listan en el informe de test-analyst para requirements-analyst; no se resuelven aquí.
 
 ## Contrato
 _(si cambia la API: referencia a docs/api/openapi.yaml y a la tarea de api-architect)_
@@ -99,3 +154,4 @@ _(technical-lead: ISSUE-NNN abiertos por esta tarea)_
 | 2026-11-25 14:11 | especialistas [] → especialistas [test-analyst] | - |
 | 2026-11-25 14:11 | IN_PROGRESS → IMPLEMENTED | evidencia comprobada por state.sh |
 | 2026-11-25 14:11 | IMPLEMENTED → IN_REVIEW | evidencia comprobada por state.sh |
+| 2026-11-25 15:10 | IN_REVIEW → VERIFIED | evidencia comprobada por state.sh |

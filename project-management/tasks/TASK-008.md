@@ -2,14 +2,14 @@
 id: TASK-008
 title: Fase 2: roles y extensiones de PostgreSQL (initdb)
 kind: code
-status: PLANNED
+status: IN_PROGRESS
 risk: R3
 milestone: MILESTONE-02
 owner: database-engineer
 specialists: security-engineer,software-architect
 depends_on: 
-branch:
-worktree:
+branch: task/TASK-008-fase-2-roles-y-extensiones-de-postgresql
+worktree: .worktrees/TASK-008
 integrated:
 verified_at:
 blocked_from:
@@ -43,3 +43,4 @@ _(technical-lead: ISSUE-NNN abiertos por esta tarea)_
 | Fecha | Transición | Motivo |
 |---|---|---|
 | 2026-11-25 14:10 | — → PLANNED | creada |
+| 2026-11-25 15:01 | PLANNED → IN_PROGRESS | iniciada |
