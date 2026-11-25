@@ -1,6 +1,6 @@
 # Modelo entidad-relación
 
-> Propuesta v1 (TASK-004, 2026-11-16). Columnas completas, tipos y restricciones: [`tables/`](tables/). Los diagramas por dominio muestran solo claves y atributos que explican las relaciones. Las entidades de otro dominio aparecen sin atributos.
+> Propuesta v1 (TASK-004, 2026-11-16), ampliada el 2026-11-24 con la flota mixta, el enganche, las licencias ANT y los documentos de empresa y de unidad (`CHANGE:flota-quito-remolques`). "Vehículo" en los nombres = cualquier unidad, motorizada o remolcada ([`README.md`](README.md) § 14). Columnas completas, tipos y restricciones: [`tables/`](tables/). Los diagramas por dominio muestran solo claves y atributos que explican las relaciones. Las entidades de otro dominio aparecen sin atributos.
 > Notación Mermaid: `||` exactamente uno · `|o` cero o uno · `o{` cero o muchos · `|{` uno o muchos. Línea continua: relación identificadora o FK obligatoria; línea discontinua (`..`): FK opcional (columna nula).
 
 ## 1. Diagrama general (alto nivel)
@@ -12,8 +12,12 @@ erDiagram
     users_user |o..o| drivers_driver : "puede ser"
 
     vehicles_vehicle_model ||--o{ vehicles_vehicle : "clasifica"
+    vehicles_unit_type ||--o{ vehicles_vehicle : "tipo de unidad"
     vehicles_vehicle ||--o{ vehicles_odometer_reading : "kilometraje"
     vehicles_vehicle ||--o{ vehicles_vehicle_hold : "retenciones"
+    vehicles_vehicle ||--o{ vehicles_coupling : "cabezal"
+    vehicles_vehicle ||--o{ vehicles_coupling : "remolcada"
+    vehicles_unit_type_coupling_rule ||--o{ vehicles_coupling : "admite"
 
     vehicles_vehicle_model |o..o{ maintenance_plan : "plan por modelo"
     vehicles_vehicle |o..o{ maintenance_plan : "plan por vehiculo"
@@ -29,11 +33,16 @@ erDiagram
     inspections_inspection ||--|{ inspections_inspection_answer : "respuestas"
 
     drivers_driver ||--o{ drivers_driver_license : "licencias"
+    drivers_driver ||--o{ drivers_license_points_record : "puntos"
+    vehicles_unit_type ||--o{ drivers_license_category_rule : "categorias por peso"
+    drivers_license_category ||--o{ drivers_license_category_rule : "permitida"
     vehicles_vehicle ||--o{ assignments_assignment : "usos"
     drivers_driver ||--o{ assignments_assignment : "conduce"
     vehicles_vehicle ||--o{ incidents_incident : "novedades"
 
-    vehicles_vehicle ||--o{ documents_vehicle_document : "documentos legales"
+    vehicles_vehicle ||--o{ documents_vehicle_document : "documentos de unidad"
+    documents_document_type ||--o{ documents_vehicle_document : "tipo"
+    documents_document_type ||--o{ documents_company_document : "tipo"
     documents_attachment }o..|| users_user : "subido por"
 
     notifications_alert_rule ||--o{ notifications_alert : "tipo"
@@ -45,19 +54,24 @@ erDiagram
 ```
 
 Lectura del diagrama general:
-- El **vehículo** es el centro: kilometraje, mantenimientos, llantas montadas, inspecciones, asignaciones, documentos, novedades, retenciones y alertas cuelgan de él.
+- La **unidad** (`vehicles_vehicle`) es el centro: kilometraje, mantenimientos, llantas montadas, inspecciones, asignaciones, documentos, novedades, retenciones y alertas cuelgan de ella, sea motorizada o remolcada. Su **tipo** decide si tiene odómetro o recibe el kilometraje de los enganches.
+- El **enganche** relaciona dos unidades (cabezal y remolcada) durante un periodo; de él sale el kilometraje de las remolcadas sin hubodómetro (§ 13).
+- Los **documentos** son de la empresa o de una unidad; su tipo es un catálogo con nivel.
 - El **conductor** es una persona con licencias; puede tener o no cuenta de usuario (P19).
 - La **auditoría** y los **adjuntos** son transversales: la auditoría referencia cualquier tabla por nombre e identificador; el adjunto tiene un arco exclusivo de FK hacia sus posibles dueños (§ 11).
 
-## 2. Vehículos y kilometraje
+## 2. Unidades (vehículos) y kilometraje
 
 ```mermaid
 erDiagram
     vehicles_vehicle_brand ||--o{ vehicles_vehicle_model : "tiene"
     vehicles_vehicle_model ||--o{ vehicles_vehicle : "clasifica"
-    vehicles_fuel_type ||--o{ vehicles_vehicle : "usa"
+    vehicles_unit_type ||--o{ vehicles_vehicle : "tipo, FK compuesta"
+    vehicles_axle_configuration ||--o{ vehicles_vehicle : "configuracion MTOP"
+    vehicles_unit_type ||--o{ vehicles_unit_type_coupling_rule : "remolca"
+    vehicles_unit_type ||--o{ vehicles_unit_type_coupling_rule : "es remolcado"
+    vehicles_fuel_type |o..o{ vehicles_vehicle : "usa, solo motorizadas"
     tires_tire_position_layout |o..o{ vehicles_vehicle : "esquema de llantas"
-    drivers_license_category |o..o{ vehicles_vehicle : "licencia requerida"
     vehicles_vehicle ||--o{ vehicles_odometer_reading : "historial de km"
     vehicles_vehicle ||--o{ vehicles_vehicle_status_change : "historial de estados"
     vehicles_vehicle ||--o{ vehicles_vehicle_hold : "retenciones"
@@ -69,18 +83,40 @@ erDiagram
     maintenance_record |o..o{ vehicles_vehicle_status_change : "provoca"
     vehicles_vehicle_hold |o..o{ vehicles_vehicle_status_change : "provoca"
 
+    vehicles_unit_type {
+        bigint id PK
+        varchar code UK
+        boolean is_motorized
+    }
+    vehicles_axle_configuration {
+        bigint id PK
+        varchar code UK "2D 3A 3S2 3S3 2R2"
+        varchar scope "UNIT o COMBINATION"
+        numeric max_gross_weight_kg "a verificar"
+    }
+    vehicles_unit_type_coupling_rule {
+        bigint id PK
+        bigint towing_unit_type_id FK "motorizado"
+        bigint towed_unit_type_id FK "remolcado"
+        boolean is_active
+    }
     vehicles_vehicle {
         bigint id PK
         varchar internal_code UK
         varchar plate UK
+        bigint unit_type_id FK
+        boolean is_motorized "copia, FK compuesta"
+        bigint axle_configuration_id FK
+        numeric gross_vehicle_weight_kg "PBV"
         varchar chassis_number UK
-        varchar engine_number UK
+        varchar engine_number UK "solo motorizadas"
         bigint vehicle_model_id FK
-        bigint fuel_type_id FK
-        integer current_odometer_km "ultimo confirmado"
+        bigint fuel_type_id FK "solo motorizadas"
+        varchar distance_source "ODOMETER HUBODOMETER DERIVED"
+        integer current_odometer_km "nula si DERIVED"
+        integer derived_initial_km "solo DERIVED"
         varchar operational_status "5 estados"
         bigint tire_layout_id FK "nula, P13"
-        bigint required_license_category_id FK "nula, P7"
     }
     vehicles_odometer_reading {
         bigint id PK
@@ -109,6 +145,8 @@ erDiagram
         bigint released_by_id FK
     }
 ```
+
+`required_license_category_id` ya no está en la unidad: la categoría permitida se deduce de su tipo y su PBV (§ 6).
 
 ## 3. Mantenimiento, planes y garantías
 
@@ -182,6 +220,8 @@ erDiagram
 erDiagram
     tires_tire_brand ||--o{ tires_tire : "marca"
     tires_retirement_reason |o..o{ tires_tire : "motivo de retiro"
+    vehicles_unit_type |o..o{ tires_tire_position_layout : "disenado para"
+    vehicles_axle_configuration |o..o{ tires_tire_position_layout : "disenado para"
     tires_tire_position_layout ||--|{ tires_tire_position : "define"
     tires_tire ||--o{ tires_tire_mount : "montajes"
     vehicles_vehicle ||--o{ tires_tire_mount : "lleva"
@@ -212,7 +252,7 @@ erDiagram
         bigint tire_id FK
         bigint vehicle_id FK
         bigint position_id FK
-        integer mounted_odometer_km
+        integer mounted_odometer_km "km de la unidad"
         integer removed_odometer_km
         tstzrange mounted_period "exclusiones"
         timestamptz voided_at
@@ -231,6 +271,7 @@ erDiagram
 
 ```mermaid
 erDiagram
+    vehicles_unit_type |o..o{ inspections_template : "plantilla del tipo"
     inspections_template ||--|{ inspections_template_version : "versiones"
     inspections_template_version ||--|{ inspections_template_section : "secciones"
     inspections_template_section ||--|{ inspections_template_item : "elementos"
@@ -248,6 +289,7 @@ erDiagram
         bigint id PK
         varchar code UK
         varchar purpose
+        bigint unit_type_id FK "nula = general"
     }
     inspections_template_version {
         bigint id PK
@@ -297,8 +339,13 @@ erDiagram
     users_user |o..o| drivers_driver : "cuenta, P19"
     drivers_employment_status ||--o{ drivers_driver : "estado laboral"
     drivers_driver ||--o{ drivers_driver_license : "licencias y renovaciones"
+    drivers_driver_license |o..o| drivers_driver_license : "renueva a"
     drivers_driver_license ||--|{ drivers_driver_license_category : "habilita"
     drivers_license_category ||--o{ drivers_driver_license_category : "categoria"
+    drivers_license_category ||--o{ drivers_license_category_rule : "permitida para"
+    vehicles_unit_type ||--o{ drivers_license_category_rule : "tipo de unidad"
+    drivers_driver ||--o{ drivers_license_points_record : "saldos de puntos"
+    drivers_driver_license |o..o{ drivers_license_points_record : "de la licencia"
 
     drivers_driver {
         bigint id PK
@@ -315,6 +362,7 @@ erDiagram
         varchar license_number
         date issued_on
         date expires_on
+        bigint renewal_of_id FK "unica"
         timestamptz superseded_at "nula si actual"
     }
     drivers_driver_license_category {
@@ -322,7 +370,29 @@ erDiagram
         bigint license_id FK
         bigint category_id FK
     }
+    drivers_license_category {
+        bigint id PK
+        varchar code UK "C E G, precarga"
+    }
+    drivers_license_category_rule {
+        bigint id PK
+        bigint unit_type_id FK
+        bigint license_category_id FK
+        numeric gross_weight_over_kg "exclusivo"
+        numeric gross_weight_up_to_kg "inclusivo"
+        numrange weight_range "exclusion GiST"
+    }
+    drivers_license_points_record {
+        bigint id PK
+        bigint driver_id FK
+        bigint license_id FK "nula"
+        date observed_on
+        smallint points_balance
+        varchar source
+    }
 ```
+
+Categorías permitidas para una unidad = reglas activas de su tipo cuyo `weight_range` contiene su PBV. Saldo vigente de puntos = último registro no anulado del conductor.
 
 ## 7. Asignaciones y novedades
 
@@ -383,6 +453,10 @@ erDiagram
     drivers_driver_license |o..o{ notifications_alert : "objeto"
     inspections_inspection |o..o{ notifications_alert : "objeto"
     documents_vehicle_document |o..o{ notifications_alert : "objeto"
+    documents_company_document |o..o{ notifications_alert : "objeto"
+    drivers_license_points_record |o..o{ notifications_alert : "objeto"
+    documents_document_type |o..o{ notifications_alert : "tipo de documento"
+    documents_document_type |o..o{ notifications_alert_rule_threshold : "antelacion por tipo"
     incidents_incident |o..o{ notifications_alert : "objeto"
 
     notifications_alert_rule {
@@ -396,7 +470,8 @@ erDiagram
         bigint rule_id FK
         varchar stage_code
         numeric offset_value "sin defecto"
-        varchar offset_unit "KM DAYS MONTHS PERCENT"
+        varchar offset_unit "KM DAYS MONTHS PERCENT POINTS"
+        bigint document_type_id FK "nula"
         smallint priority
     }
     notifications_alert {
@@ -478,8 +553,17 @@ erDiagram
 
 ```mermaid
 erDiagram
-    vehicles_vehicle ||--o{ documents_vehicle_document : "documentos legales"
-    documents_document_type ||--o{ documents_vehicle_document : "tipo"
+    vehicles_vehicle ||--o{ documents_vehicle_document : "documentos de unidad"
+    documents_document_type ||--o{ documents_vehicle_document : "tipo UNIT, FK compuesta"
+    documents_document_type ||--o{ documents_company_document : "tipo COMPANY, FK compuesta"
+    documents_document_type ||--o{ documents_document_type_unit_type : "aplica a"
+    vehicles_unit_type ||--o{ documents_document_type_unit_type : "tipo de unidad"
+    vehicles_vehicle ||--o{ documents_vehicle_document_requirement : "excepcion"
+    documents_document_type ||--o{ documents_vehicle_document_requirement : "tipo"
+    documents_vehicle_document |o..o| documents_vehicle_document : "renueva a"
+    documents_company_document |o..o| documents_company_document : "renueva a"
+    documents_company_document |o..o{ documents_attachment : "escaneo"
+    drivers_license_points_record |o..o{ documents_attachment : "captura ANT"
     maintenance_record |o..o{ documents_attachment : "factura"
     inspections_inspection |o..o{ documents_attachment : "foto general"
     inspections_inspection_answer |o..o{ documents_attachment : "foto de elemento"
@@ -492,16 +576,41 @@ erDiagram
     documents_document_type {
         bigint id PK
         varchar code UK
-        boolean requires_expiry
+        varchar level "COMPANY o UNIT"
+        boolean has_expiry
+        boolean requires_attachment
         boolean is_mandatory
+    }
+    documents_company_document {
+        bigint id PK
+        bigint document_type_id FK
+        varchar document_level "constante COMPANY"
+        date valid_from
+        date valid_until
+        bigint renewal_of_id FK
+        timestamptz superseded_at "nula si actual"
     }
     documents_vehicle_document {
         bigint id PK
         bigint vehicle_id FK
         bigint document_type_id FK
+        varchar document_level "constante UNIT"
         date valid_from
         date valid_until
+        bigint renewal_of_id FK
         timestamptz superseded_at "nula si actual"
+    }
+    documents_document_type_unit_type {
+        bigint id PK
+        bigint document_type_id FK
+        bigint unit_type_id FK
+    }
+    documents_vehicle_document_requirement {
+        bigint id PK
+        bigint vehicle_id FK
+        bigint document_type_id FK
+        boolean is_required
+        text reason
     }
     documents_attachment {
         bigint id PK
@@ -514,21 +623,25 @@ erDiagram
     }
 ```
 
-En `documents_attachment` las siete FK de dueño forman un arco exclusivo: exactamente una está informada (`CHECK num_nonnulls(...) = 1`).
+En `documents_attachment` las nueve FK de dueño forman un arco exclusivo: exactamente una está informada (`CHECK num_nonnulls(...) = 1`). Ningún documento participa en la validación de asignaciones: vencido o ausente, solo genera la alerta `DOCUMENT_PENDING`.
 
 ## 12. Catálogos y configuración
 
 ```mermaid
 erDiagram
-    vehicles_fuel_type ||--o{ vehicles_vehicle : "usa"
+    vehicles_fuel_type |o..o{ vehicles_vehicle : "usa"
+    vehicles_unit_type ||--o{ vehicles_vehicle : "tipo"
+    vehicles_axle_configuration ||--o{ vehicles_vehicle : "configuracion"
     maintenance_type ||--o{ maintenance_plan_item : "planificado"
     maintenance_type ||--o{ maintenance_record_item : "ejecutado"
     maintenance_provider |o..o{ maintenance_record : "taller"
     tires_tire_brand ||--o{ tires_tire : "marca"
     tires_retirement_reason |o..o{ tires_tire_event : "motivo"
     drivers_license_category ||--o{ drivers_driver_license_category : "categoria"
+    drivers_license_category ||--o{ drivers_license_category_rule : "por tipo y peso"
     drivers_employment_status ||--o{ drivers_driver : "estado"
     documents_document_type ||--o{ documents_vehicle_document : "tipo"
+    documents_document_type ||--o{ documents_company_document : "tipo"
     incidents_incident_category ||--o{ incidents_incident : "categoria"
     users_user |o..o{ core_setting : "modifica"
 
@@ -539,6 +652,46 @@ erDiagram
     }
 ```
 
+Precarga de los catálogos (tipos de unidad, configuraciones del MTOP, categorías C, E y G, tipos de documento) y de `core_setting` (30 puntos iniciales, vigencia de 5 años): [`tables/11-catalogs.md`](tables/11-catalogs.md).
+
+## 13. Enganche y kilometraje de unidades remolcadas
+
+```mermaid
+erDiagram
+    vehicles_vehicle ||--o{ vehicles_coupling : "cabezal, FK compuesta"
+    vehicles_vehicle ||--o{ vehicles_coupling : "remolcada, FK compuesta"
+    vehicles_unit_type_coupling_rule ||--o{ vehicles_coupling : "par de tipos admitido"
+    vehicles_odometer_reading |o..o| vehicles_coupling : "km al enganchar"
+    vehicles_odometer_reading |o..o| vehicles_coupling : "km al desenganchar"
+    vehicles_axle_configuration |o..o{ vehicles_coupling : "conjunto formado"
+    vehicles_vehicle ||--|| vehicles_unit_odometer : "km actual, vista"
+
+    vehicles_coupling {
+        bigint id PK
+        bigint towing_vehicle_id FK
+        bigint towing_unit_type_id FK
+        bigint towed_vehicle_id FK
+        bigint towed_unit_type_id FK
+        smallint hitch_position "1, DB-6"
+        timestamptz coupled_at
+        timestamptz uncoupled_at "nula si enganchada"
+        integer towing_km_at_coupling
+        integer towing_km_at_uncoupling
+        tstzrange coupling_period "exclusiones"
+        timestamptz voided_at
+    }
+    vehicles_unit_odometer {
+        bigint vehicle_id
+        varchar distance_source
+        integer current_km "propio o derivado"
+    }
+```
+
+- Una unidad remolcada tiene muchos enganches en el tiempo, pero **como mucho uno a la vez** (exclusión GiST sobre `towed_vehicle_id` y `coupling_period`).
+- Un cabezal tiene **como mucho una unidad por posición a la vez**; con el supuesto de DB-6 (una sola posición), una unidad a la vez.
+- Las FK compuestas garantizan que el cabezal es de un tipo motorizado autorizado a remolcar el tipo de la remolcada.
+- `vehicles_unit_odometer` es una vista (sin almacenamiento): kilometraje actual de toda unidad, propio o derivado de los enganches. Fórmula y justificación: [`tables/12-coupling.md`](tables/12-coupling.md).
+
 ---
 
 ## Relaciones y cardinalidades
@@ -547,6 +700,13 @@ erDiagram
 |---|---|---|---|
 | Marca → modelo | 1 : N | Un modelo pertenece a una marca | `RESTRICT` |
 | Modelo → vehículo | 1 : N | Todo vehículo tiene modelo (y por él, marca) | `RESTRICT` |
+| Tipo de unidad → unidad | 1 : N | FK compuesta `(unit_type_id, is_motorized)`; el tipo no cambia de motorizado a remolcado con unidades | `RESTRICT` (también `ON UPDATE`) |
+| Configuración MTOP → unidad | 1 : N | Toda unidad tiene configuración (DB-14) | `RESTRICT` |
+| Tipo motorizado ↔ tipo remolcado | N : M | Por `vehicles_unit_type_coupling_rule`; solo pares motorizado → remolcado | `RESTRICT` |
+| Cabezal → enganche | 1 : N | Como mucho una unidad por posición a la vez (exclusión); una a la vez con DB-6 = A | `RESTRICT` |
+| Remolcada → enganche | 1 : N | **Como mucho un enganche abierto, sin solapes en el historial** (exclusión) | `RESTRICT` |
+| Regla de tipos → enganche | 1 : N | FK compuesta: el par de tipos del enganche está admitido | `RESTRICT` |
+| Lectura ↔ enganche | 0..1 : 0..1 | Lectura del cabezal al enganchar y al desenganchar (FK únicas) | `RESTRICT` |
 | Vehículo → lectura de kilometraje | 1 : N | Historial completo; al menos una (la inicial) | `RESTRICT` |
 | Vehículo → cambio de estado | 1 : N | Una fila por transición | `RESTRICT` |
 | Vehículo → retención | 1 : N | Varias a la vez por motivos distintos; abiertas = `released_at IS NULL` | `RESTRICT` |
@@ -572,14 +732,20 @@ erDiagram
 | Usuario ↔ conductor | 0..1 : 0..1 | Un conductor puede tener cuenta (**SUPUESTO P19**) | `RESTRICT` |
 | Conductor → licencia | 1 : N | Renovaciones como historial; una actual (**SUPUESTO P19**) | `RESTRICT` |
 | Licencia ↔ categoría | N : M | Por `drivers_driver_license_category` | `RESTRICT` |
+| Licencia → licencia que la renueva | 0..1 : 0..1 | Cadena de renovaciones (`renewal_of_id` única) | `RESTRICT` |
+| Tipo de unidad ↔ categoría | N : M, por tramo de peso | Por `drivers_license_category_rule`; sin tramos solapados para el mismo par (exclusión) | `RESTRICT` |
+| Conductor → saldo de puntos | 1 : N | Uno por día no anulado; el último es el vigente | `RESTRICT` |
 | Vehículo → asignación | 1 : N | **Sin solapamiento de uso** (exclusión) | `RESTRICT` |
 | Conductor → asignación | 1 : N | **Sin solapamiento de uso** (exclusión, **SUPUESTO P20**) | `RESTRICT` |
 | Vehículo → novedad | 1 : N | Provisional (P21) | `RESTRICT` |
-| Vehículo → documento legal | 1 : N | Uno actual por tipo | `RESTRICT` |
+| Vehículo → documento legal | 1 : N | Uno actual por tipo; renovaciones encadenadas | `RESTRICT` |
+| Tipo de documento → documento de empresa | 1 : N | Solo tipos `COMPANY` (FK compuesta); uno actual por tipo | `RESTRICT` |
+| Tipo de documento ↔ tipo de unidad | N : M | Por `documents_document_type_unit_type`; solo tipos `UNIT` | `RESTRICT` |
+| Vehículo + tipo de documento → excepción | 0..1 | Exigencia por unidad (certificado MTOP) | `RESTRICT` |
 | Dueño → adjunto | 0..1 : N, arco exclusivo | Exactamente un dueño por adjunto | `RESTRICT` |
 | Regla → umbral | 1 : N | | `RESTRICT` |
 | Regla → alerta | 1 : N | Una alerta por evento (`dedup_key` única) | `RESTRICT` |
-| Vehículo / conductor → alerta | 0..1 : N | Al menos uno de los dos | `RESTRICT` |
+| Vehículo / conductor → alerta | 0..1 : N | Al menos uno de los dos, salvo alertas de documentación de la empresa (identificadas por el tipo de documento) | `RESTRICT` |
 | Alerta → notificación | 1 : N | Una por destinatario y canal | `RESTRICT` |
 | Usuario ↔ rol | N : M | Por `users_user_groups` (**SUPUESTO P24**: varios roles) | `CASCADE` (fila de unión) |
 | Rol ↔ permiso | N : M | Por `auth_group_permissions` | `CASCADE` (fila de unión) |

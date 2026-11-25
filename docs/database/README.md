@@ -1,8 +1,8 @@
 # Base de datos — índice y decisiones transversales
 
-> **Dueño**: `database-engineer`. **Estado**: propuesta v1 de la Fase 1 (TASK-004), fechada el 2026-11-16. Todavía no hay migraciones ni código.
+> **Dueño**: `database-engineer`. **Estado**: propuesta v1 de la Fase 1 (TASK-004), fechada el 2026-11-16 y ampliada el 2026-11-24 (ISSUE-007) con las decisiones del usuario `CHANGE:docs-sppat-en-lugar-de-soat`, `CHANGE:p34-p18-docs-legales-offline` y `CHANGE:flota-quito-remolques`: flota mixta con tipos de unidad, peso y configuración del MTOP, historial de enganche y kilometraje derivado de las unidades remolcadas, categorías y puntos de licencia ANT, y documentos de empresa y de unidad. Todavía no hay migraciones ni código.
 > **Reconciliación pendiente**: este diseño se redactó en paralelo con los requisitos (TASK-002, `requirements-analyst`) y con la arquitectura y las reglas de stack (TASK-001, `software-architect`). Cuando ambas tareas estén VERIFIED y el usuario responda las preguntas P1 a P28, se publica una v2. Mientras tanto, cada apartado indica si es **FIRME** o si **depende de una respuesta** (marcado **SUPUESTO (pendiente de confirmar, Pnn)**).
-> **Fuentes**: `docs/SPEC_ORIGINAL.md` (manda), `docs/PROJECT.md`, `docs/ROADMAP.md` y las preguntas P1 a P28 del informe de `requirements-analyst`.
+> **Fuentes**: `docs/SPEC_ORIGINAL.md` (manda), `docs/PROJECT.md`, `docs/ROADMAP.md`, las decisiones del usuario registradas en `project-management/APPROVALS.md` y las preguntas P1 a P28 del informe de `requirements-analyst`. Las preguntas que surgen del diseño de datos llevan el prefijo DB-n ([`open-questions.md`](open-questions.md)).
 
 ## Documentos
 | Documento | Contenido |
@@ -17,17 +17,20 @@ Fichas del diccionario de datos, por dominio:
 | Nº | Dominio | Archivo | App Django propuesta | Tablas |
 |---|---|---|---|---|
 | 1 | Usuarios, roles y permisos | [`tables/01-users.md`](tables/01-users.md) | `users` (+ `auth` de Django) | 6 |
-| 2 | Vehículos y kilometraje | [`tables/02-vehicles.md`](tables/02-vehicles.md) | `vehicles` | 6 |
+| 2 | Unidades (vehículos), tipos de unidad, configuración MTOP y kilometraje | [`tables/02-vehicles.md`](tables/02-vehicles.md) | `vehicles` | 9 |
 | 3 | Mantenimiento, planes y garantías | [`tables/03-maintenance.md`](tables/03-maintenance.md) | `maintenance` | 6 |
 | 4 | Llantas | [`tables/04-tires.md`](tables/04-tires.md) | `tires` | 5 |
 | 5 | Inspecciones y plantillas | [`tables/05-inspections.md`](tables/05-inspections.md) | `inspections` | 7 |
-| 6 | Conductores y licencias | [`tables/06-drivers.md`](tables/06-drivers.md) | `drivers` | 3 |
+| 6 | Conductores, licencias, categorías por tipo y peso, y puntos | [`tables/06-drivers.md`](tables/06-drivers.md) | `drivers` | 5 |
 | 7 | Asignaciones y novedades | [`tables/07-assignments.md`](tables/07-assignments.md) | `assignments`, `incidents` | 2 |
 | 8 | Alertas y notificaciones | [`tables/08-notifications.md`](tables/08-notifications.md) | `notifications` | 5 |
 | 9 | Auditoría | [`tables/09-audit.md`](tables/09-audit.md) | `audit` | 1 |
-| 10 | Documentos y adjuntos | [`tables/10-documents.md`](tables/10-documents.md) | `documents` | 2 |
+| 10 | Documentos de empresa y de unidad, y adjuntos | [`tables/10-documents.md`](tables/10-documents.md) | `documents` | 5 |
 | 11 | Catálogos y configuración | [`tables/11-catalogs.md`](tables/11-catalogs.md) | varias (cada catálogo en la app que lo usa) + `core` | 10 |
-| | **Total** | | | **53** |
+| 12 | Enganche y kilometraje de unidades remolcadas | [`tables/12-coupling.md`](tables/12-coupling.md) | `vehicles` | 1 + 1 vista |
+| | **Total** | | | **62 + 1 vista** |
+
+Cambios del 2026-11-24 (ISSUE-007): **nuevas** `vehicles_unit_type`, `vehicles_axle_configuration`, `vehicles_unit_type_coupling_rule`, `vehicles_coupling`, vista `vehicles_unit_odometer`, `drivers_license_category_rule`, `drivers_license_points_record`, `documents_company_document`, `documents_document_type_unit_type`, `documents_vehicle_document_requirement`; **cambiadas** `vehicles_vehicle` (tipo, peso, configuración, fuente del kilometraje; sin `required_license_category_id`), `vehicles_odometer_reading` (fuentes de enganche), `drivers_driver_license` (`renewal_of_id`), `drivers_license_category` y `documents_document_type` (precarga y nivel), `documents_vehicle_document`, `documents_attachment`, `notifications_alert_rule`, `notifications_alert_rule_threshold`, `notifications_alert`, `tires_tire_position_layout`, `inspections_template`.
 
 Las apps `users`, `vehicles`, `drivers`, `maintenance`, `tires`, `inspections`, `assignments`, `notifications` y `audit` son las de la sección 15 de la especificación. `documents`, `incidents` y `core` son **propuestas de este diseño** que debe confirmar o reubicar `software-architect` en TASK-001 (la especificación permite "proponer modificaciones justificadas"). El prefijo de tabla sigue a la app, de modo que reubicar una tabla solo cambia su prefijo.
 
@@ -43,9 +46,9 @@ Orden de creación previsto, alineado con el roadmap aprobado (C1 y C2):
 | Hito | Tablas que se crean |
 |---|---|
 | MILESTONE-02 (infraestructura) | Ninguna de negocio. Extensión `btree_gist` y, si se aprueba, roles de base de datos separados (ver § 9) |
-| MILESTONE-03 (usuarios y vehículos) | Dominio 1, dominio 2, `audit_log` (C1), `core_setting`, catálogos `vehicles_*` |
+| MILESTONE-03 (usuarios y vehículos) | Dominio 1, dominio 2 (con tipos de unidad, configuraciones del MTOP y reglas de enganche, con su precarga), dominio 12 (`vehicles_coupling` y la vista `vehicles_unit_odometer`), `audit_log` (C1), `core_setting`, catálogos `vehicles_*` |
 | MILESTONE-04 (mantenimiento y llantas) | Dominios 3 y 4; `notifications_alert_rule`, `notifications_alert_rule_threshold`, `notifications_alert`, `notifications_notification` con canal `IN_APP` (C2); `documents_attachment` (facturas) |
-| MILESTONE-05 (conductores e inspecciones) | Dominios 5 y 6, `incidents_incident` (si P21 lo confirma), `documents_vehicle_document` y `documents_document_type` (si el detalle de la documentación legal se define aquí) |
+| MILESTONE-05 (conductores e inspecciones) | Dominios 5 y 6 (con `drivers_license_category`, `drivers_license_category_rule` y `drivers_license_points_record`, con su precarga); `incidents_incident` (si P21 lo confirma); `documents_document_type`, `documents_document_type_unit_type`, `documents_company_document`, `documents_vehicle_document` y `documents_vehicle_document_requirement` (documentación legal en MILESTONE-05, `CHANGE:p34-p18-docs-legales-offline`); columnas de alerta y de adjunto hacia estas tablas |
 | MILESTONE-06 (asignaciones) | `assignments_assignment` y los disparadores que la protegen |
 | MILESTONE-07 (reportes y alertas) | `notifications_alert_rule_recipient` (P23), ampliaciones de auditoría (retención, P26) |
 
@@ -83,7 +86,8 @@ Las claves foráneas que apuntan a una tabla de un hito posterior (por ejemplo `
 | Criterio | Representación | Ejemplos |
 |---|---|---|
 | El valor gobierna lógica del código (transiciones, bloqueos, cálculos) y añadir uno exige programar | `varchar(n)` + `CHECK (col IN (...))` (Django `TextChoices`) | estado del vehículo, estado de asignación, resultado de inspección, unidad de un umbral |
-| La lista la mantiene el usuario y el código no ramifica por valor | Tabla de catálogo con FK `ON DELETE RESTRICT` y `is_active` | marca, modelo, tipo de mantenimiento, taller, categoría de licencia, tipo de documento, motivo de retiro de llanta |
+| La lista la mantiene el usuario y el código no ramifica por valor | Tabla de catálogo con FK `ON DELETE RESTRICT` y `is_active` | marca, modelo, tipo de unidad, configuración del MTOP, tipo de mantenimiento, taller, categoría de licencia, tipo de documento, motivo de retiro de llanta |
+| El catálogo es configurable, pero un atributo suyo gobierna lógica | Catálogo con una columna booleana o codificada que el código sí lee, protegida por FK compuesta cuando otra tabla depende de ella | `vehicles_unit_type.is_motorized`, `documents_document_type.level` |
 | Escala ordinal fija | `smallint` + `CHECK BETWEEN` (Django `IntegerChoices`) | prioridad de alerta 1 a 5 |
 
 - **No se usan tipos `ENUM` nativos de PostgreSQL**: Django no los gestiona y alterarlos en migraciones es incómodo y no siempre transaccional.
@@ -95,7 +99,7 @@ Las claves foráneas que apuntan a una tabla de un hito posterior (por ejemplo `
 - Bloque **[V]** (anulación lógica): `voided_at timestamptz NULL`, `voided_by_id bigint NULL` (FK a `users_user`, `RESTRICT`), `void_reason text NULL`, con `CHECK` de coherencia "las tres nulas o las tres informadas y motivo no vacío":
   `(voided_at IS NULL AND voided_by_id IS NULL AND void_reason IS NULL) OR (voided_at IS NOT NULL AND voided_by_id IS NOT NULL AND char_length(btrim(void_reason)) > 0)`.
 - Las restricciones `UNIQUE` y de exclusión que expresan reglas de negocio son **parciales** (`WHERE voided_at IS NULL`): un registro anulado no ocupa el hueco del válido.
-- Tablas protegidas contra el borrado físico: las que exige la sección 12 (mantenimientos, inspecciones, asignaciones, lecturas de kilometraje) y, por la misma razón de trazabilidad, sus tablas hijas y los historiales (montajes y eventos de llantas, cambios de estado y retenciones del vehículo, licencias, documentos del vehículo, adjuntos, alertas, auditoría). La lista completa y el mecanismo están en [`integrity.md`](integrity.md) § 5.
+- Tablas protegidas contra el borrado físico: las que exige la sección 12 (mantenimientos, inspecciones, asignaciones, lecturas de kilometraje) y, por la misma razón de trazabilidad, sus tablas hijas y los historiales (montajes y eventos de llantas, cambios de estado y retenciones de la unidad, enganches, licencias y puntos, documentos de empresa y de unidad, adjuntos, alertas, auditoría). La lista completa y el mecanismo están en [`integrity.md`](integrity.md) § 5.
 - Los usuarios tampoco se borran: se desactivan (`is_active = false`), porque la auditoría y la autoría los referencian.
 
 ### 7. Adjuntos y fotografías — FIRME en el principio; detalle pendiente (P12, P18, P28)
@@ -114,6 +118,7 @@ La sección 2 pide validaciones "tanto a nivel de aplicación como de base de da
 | Capa | Mecanismo | Estado |
 |---|---|---|
 | Declarativa, nativa de Django | `NOT NULL`, FK, `UNIQUE` (también parcial y por expresión), `CHECK`, `ExclusionConstraint` (`django.contrib.postgres`), columnas generadas | FIRME: se implementa con `Meta.constraints` |
+| Declarativa, fuera de Django | Claves foráneas compuestas (unidad–tipo, enganche–regla de tipos, documento–nivel) y la vista `vehicles_unit_odometer` | **Propuesta**: Django no crea FK de varias columnas ni vistas; se crearían con `migrations.RunSQL`, con su reversión. Misma decisión de TASK-001 que los disparadores |
 | Procedimental | Disparadores (`trigger`) de PostgreSQL para reglas que cruzan filas o tablas (kilometraje monótono, inmutabilidad de inspecciones finalizadas, prohibición de `DELETE`) | **Propuesta**: Django no gestiona disparadores; se crearían con `migrations.RunSQL` (o con una dependencia como `django-pgtrigger`, que requiere aprobación del usuario). Lo decide `software-architect` en un ADR de TASK-001 |
 | Privilegios | Rol de base de datos de ejecución sin `DELETE` sobre tablas protegidas ni `UPDATE`/`DELETE` sobre `audit_log`, distinto del rol propietario que ejecuta migraciones | **Propuesta** para `software-architect` y `devops-engineer` (Fase 2) |
 
@@ -135,7 +140,7 @@ En todos los casos la aplicación valida antes (mensajes accionables para el usu
 - Extensiones necesarias: `btree_gist` (restricciones de exclusión con `=` sobre `bigint`). Opcional: `pg_trgm`.
 
 ### 12. Previsión de volumen — SUPUESTO (pendiente de confirmar, P2 y P28)
-La especificación no da cifras. Para dimensionar se toma un escenario holgado, **que el usuario debe corregir**: 300 vehículos, 400 conductores, 50 usuarios concurrentes, 11 posiciones de llanta por camión.
+La especificación no da cifras. Para dimensionar se toma un escenario holgado, **que el usuario debe corregir**: 300 unidades (motorizadas y remolcadas), 400 conductores, 50 usuarios concurrentes, 11 posiciones de llanta por unidad. `vehicles_coupling` crece en unos miles de filas al año (decenas de enganches por remolcada), lo que permite calcular el kilometraje derivado en una vista sin materializar (ver [`tables/12-coupling.md`](tables/12-coupling.md)).
 
 | Tabla | Crecimiento estimado por año | Comentario |
 |---|---|---|
@@ -153,3 +158,9 @@ Con estos órdenes de magnitud PostgreSQL no necesita particionado ni réplicas 
 - Minimización: no se guarda ningún dato personal que la especificación no pida (nada de dirección, fecha de nacimiento, foto de rostro).
 - La auditoría excluye siempre secretos (hash de contraseña, tokens). Si guarda valores personales anteriores y nuevos, su acceso queda restringido al rol de auditoría (P26).
 - Semillas y datos de prueba: sin datos personales reales.
+- Los puntos de licencia (`drivers_license_points_record`) son un dato personal más del conductor: mismo tratamiento.
+
+### 14. Unidad, vehículo y precarga — FIRME
+- **"Unidad" en el diseño = `vehicle` en los identificadores.** Cada unidad de la flota mixta, motorizada o remolcada, es una fila de `vehicles_vehicle`; tablas y columnas conservan `vehicle` (`vehicle_id`, `documents_vehicle_document`) para no duplicar el modelo ni romper el vocabulario de la especificación. El tipo de unidad (`vehicles_unit_type`) decide qué columnas aplican.
+- **Precarga**: los datos iniciales de los catálogos aprobados por el usuario (tipos de unidad, categorías de licencia, tipos de documento, códigos del MTOP) y de `core_setting` (30 puntos, 5 años) los carga una migración de datos como filas editables. No son `DEFAULT` del esquema ni constantes del código, y cambiarlos no requiere programar. La normativa sin confirmar (pesos de la Tabla del MTOP, revisión técnica de remolcados) se precarga vacía o se marca **a verificar**.
+- **Documentos vencidos y puntos bajos no bloquean nada** en el esquema (decisión del usuario para documentos; DB-9 para puntos).
