@@ -41,14 +41,15 @@ src/backend/
                             # eventos, permisos base, paginación, almacenamiento de archivos
     users/                  # usuarios, roles (grupos), permisos, autenticación y sesión
     audit/                  # registro de auditoría (servicio de escritura y consulta)
-    catalogs/               # catálogos configurables (marcas, modelos, talleres, categorías…)
-    vehicles/               # vehículos, estados operativos, kilometraje
-    vehicle_documents/      # matrícula, revisión técnica vehicular, SOAT y vencimientos
-    drivers/                # conductores y licencias
-    maintenance/            # planes preventivos, mantenimientos, repuestos, garantías
-    tires/                  # llantas, posiciones, movimientos, vida útil
+    vehicles/               # unidades (motorizadas y remolcadas) y sus catálogos, estados, retenciones,
+                            # kilometraje, enganche y selector único de kilometraje
+    documents/              # documentos de empresa y de unidad (matrícula con SPPAT incluido…), vencimientos
+    drivers/                # conductores, licencias, categorías ANT y puntos
+    maintenance/            # planes preventivos, mantenimientos, repuestos, garantías, talleres
+    tires/                  # llantas, esquemas de posiciones, movimientos, vida útil
     inspections/            # plantillas, inspecciones semanales, resultados, fotos
-    assignments/            # entrega, devolución, historial de uso, elegibilidad
+    incidents/              # novedades (solo si P21 define una entidad propia)
+    assignments/            # entrega, devolución, historial de uso, elegibilidad, correspondencia de categorías
     alerts/                 # motor de alertas: reglas, evaluación, deduplicación, ciclo de vida
     notifications/          # centro de notificaciones y canales (app, correo, WhatsApp)
     reports/                # dashboard, indicadores y reportes (solo lectura)
@@ -72,7 +73,7 @@ apps/<app>/
 - Coincide con `factory.config.json → paths.backend` (`src/backend/*`).
 - **Reparto de rutas dentro de `src/backend/`**: `apps/*/models.py`, `apps/*/models/` y `apps/*/migrations/` son de database-engineer (`paths.database`); el resto de `src/backend/` es de backend-developer. backend-developer no crea ni edita modelos ni migraciones: si una tarea necesita un campo, lo pide como hallazgo o la tarea incluye a database-engineer.
 - No se crean apps nuevas sin actualizar `docs/ARCHITECTURE.md` (software-architect).
-- Las apps sugeridas en la especificación §15 se conservan; las diferencias (`core`, `catalogs`, `vehicle_documents`, `alerts` separada de `notifications`) se justifican en `docs/ARCHITECTURE.md` §Estructura de carpetas.
+- Las apps sugeridas en la especificación §15 se conservan; las diferencias (`core`, `documents`, `incidents`, sin app `catalogs`, `alerts` separada de `notifications`) se justifican en `docs/ARCHITECTURE.md` §Estructura de carpetas.
 
 ## 3. Patrones arquitectónicos
 - Obligatorios según `docs/ARCHITECTURE.md` §Patrones obligatorios. En este stack:
@@ -102,7 +103,7 @@ apps/<app>/
 | Elemento | Convención | Ejemplo |
 |---|---|---|
 | Archivos / módulos | `snake_case.py` | `odometer.py`, `test_services_odometer.py` |
-| Apps | plural en inglés, `snake_case` | `vehicle_documents`, `assignments` |
+| Apps | plural en inglés, `snake_case` | `documents`, `assignments` |
 | Clases / tipos | `PascalCase` | `Vehicle`, `MaintenancePlan`, `TireWearPolicy` |
 | Funciones / variables | `snake_case`; servicios con verbo | `record_odometer_reading`, `km_remaining` |
 | Constantes | `UPPER_SNAKE_CASE` | `MAX_PAGE_SIZE` |
@@ -110,7 +111,7 @@ apps/<app>/
 | Eventos | `PascalCase` en pasado | `OdometerRecorded`, `InspectionFinalized` |
 | Tareas Celery | `<app>.<verbo>_<objeto>` | `alerts.evaluate_subject` |
 | Permisos | `<app>.<verbo>_<objeto>` | `assignments.authorize_assignment`, `vehicles.release_vehicle` |
-| URLs | `kebab-case`, sustantivos en plural, prefijo `/api/v1/` (lo fija el contrato) | `/api/v1/vehicle-documents/` |
+| URLs | `kebab-case`, sustantivos en plural, prefijo `/api/v1/` (lo fija el contrato) | `/api/v1/odometer-readings/` |
 | Tablas / columnas (BD) | ver `database.md` | `vehicles_vehicle.current_odometer_km` |
 
 Identificadores, código y mensajes de log en inglés; textos mostrados al usuario en español.

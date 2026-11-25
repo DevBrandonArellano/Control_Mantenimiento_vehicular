@@ -22,7 +22,8 @@ paths:
 - Seguridad: sin `dangerouslySetInnerHTML` (si fuese imprescindible, requiere revisión de security-engineer); sin tokens ni datos personales en `localStorage`/`sessionStorage` (la sesión va en cookie `HttpOnly`); URLs construidas con `URL`/`URLSearchParams`, nunca concatenando datos del usuario.
 - Formularios con `react-hook-form`; tablas con filtros, búsqueda y paginación del lado del servidor mediante un componente compartido `DataTable`.
 - Fechas y moneda: formateo con `Intl` en `src/utils/format.ts`, locale `es-EC`, zona `America/Guayaquil`, moneda USD. La API intercambia fechas ISO 8601.
-- Interfaz responsive pensada primero para tablet y teléfono en los flujos de campo (inspección, entrega, devolución): objetivos táctiles de al menos 44 × 44 px, formularios de una columna, carga de fotos desde la cámara del dispositivo.
+- **Uso en navegador, en línea, dentro de la red de la empresa** (DU-9): sin versión para celular ni modo sin conexión. Interfaz responsive para escritorio y, si P58 incluye tableta, para tableta en los flujos de planta (inspección, entrega, devolución): objetivos táctiles de al menos 44 × 44 px y formularios de una columna. La foto se captura con la cámara del equipo o se adjunta como archivo según P58.
+- **Nada se da por guardado sin confirmación del servidor**: ningún dato de negocio se persiste en el navegador (ni `localStorage`, `sessionStorage`, IndexedDB ni caché de un service worker); si una escritura falla por red, el formulario conserva lo escrito en memoria, lo indica y permite reintentar con el mismo UUID de cliente donde el contrato lo prevé (inspecciones y fotos). Un service worker, si algún día se propone, solo podría guardar recursos estáticos y requiere ADR.
 - Accesibilidad WCAG 2.2 AA: HTML semántico, etiquetas en todos los controles, foco visible, contraste suficiente, estado no transmitido solo por color (los indicadores de estado llevan texto o icono además del color).
 - Textos de la interfaz en español; identificadores en inglés.
 
@@ -49,7 +50,7 @@ src/frontend/
     utils/            # utilidades puras (formato de fechas, moneda, números)
     styles/           # entrada de Tailwind
 ```
-- Módulos: `auth`, `dashboard`, `vehicles`, `vehicle-documents`, `drivers`, `maintenance`, `tires`, `inspections`, `assignments`, `alerts` (centro de notificaciones), `reports`, `users`, `audit`, `catalogs`. Se crean cuando su fase llega, no antes.
+- Módulos: `auth`, `dashboard`, `vehicles` (incluye el enganche), `documents`, `drivers`, `maintenance`, `tires`, `inspections`, `incidents` (si P21 lo confirma), `assignments`, `alerts` (centro de notificaciones), `reports`, `users`, `audit`, `catalogs` (pantalla que agrupa los catálogos de cada app del backend). Se crean cuando su fase llega, no antes.
 - Coincide con `factory.config.json → paths.frontend` (`src/frontend/*`).
 - Diferencia con la especificación §15: no hay `src/pages` de primer nivel; las páginas viven en `modules/<module>/pages` para que cada funcionalidad quede junta (justificación en `docs/ARCHITECTURE.md` §Estructura de carpetas). Se añade `src/app` para el arranque y `src/styles`.
 - Las pruebas unitarias van junto al código (`*.test.ts(x)`); ver `testing.md`.
@@ -73,7 +74,7 @@ src/frontend/
 ## 5. Convenciones de nomenclatura
 | Elemento | Convención | Ejemplo |
 |---|---|---|
-| Archivos | componentes `PascalCase.tsx`; resto `camelCase.ts`; carpetas de módulo `kebab-case` | `VehicleForm.tsx`, `useVehicles.ts`, `vehicle-documents/` |
+| Archivos | componentes `PascalCase.tsx`; resto `camelCase.ts`; carpetas de módulo `kebab-case` | `VehicleForm.tsx`, `useVehicles.ts`, `odometer-readings/` |
 | Clases / tipos | `PascalCase`; sin prefijo `I` | `Vehicle`, `AlertPriority` |
 | Funciones / variables | `camelCase`; hooks `useX`; manejadores `handleX`; booleanos `is/has/can` | `useVehicleList`, `handleSubmit`, `canAuthorize` |
 | Constantes | `UPPER_SNAKE_CASE` | `DEFAULT_PAGE_SIZE` |
