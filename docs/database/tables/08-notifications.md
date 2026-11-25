@@ -31,7 +31,7 @@ Nueve códigos, cada uno registrado por el módulo que lo evalúa. Los nueve cub
 | `VEHICLE_OUT_OF_SERVICE` | `vehicles` | `vehicles_alert_link` | unidad + cambio de estado |
 | `DOCUMENT_PENDING` | `documents` | `documents_alert_link` | tipo de documento + documento de unidad o de empresa, o unidad cuando el documento falta |
 
-Fichas de las tablas de vínculo: en el archivo de su dominio ([`02-vehicles.md`](02-vehicles.md), [`03-maintenance.md`](03-maintenance.md), [`04-tires.md`](04-tires.md), [`05-inspections.md`](05-inspections.md), [`06-drivers.md`](06-drivers.md), [`10-documents.md`](10-documents.md)). Todas tienen la misma forma: `alert_id` `NOT NULL` y `UNIQUE` (FK a `alerts_alert`) y las FK `NOT NULL` hacia el registro del dominio, de modo que cada vínculo apunta hacia abajo (dominio → `alerts`) y hacia su propio módulo.
+Fichas de las tablas de vínculo: en el archivo de su dominio ([`02-vehicles.md`](02-vehicles.md), [`03-maintenance.md`](03-maintenance.md), [`04-tires.md`](04-tires.md), [`05-inspections.md`](05-inspections.md), [`06-drivers.md`](06-drivers.md), [`10-documents.md`](10-documents.md)). Todas tienen la misma forma: `alert_id` `NOT NULL` y `UNIQUE` (FK a `alerts_alert`) y las FK hacia el registro del dominio (al menos una `NOT NULL`; cuando un módulo tiene varios tipos de registro, un `CHECK` interno exige el que corresponde), de modo que cada vínculo apunta hacia abajo (dominio → `alerts`) y hacia su propio módulo.
 
 ## `alerts_alert_rule`
 Tipo de alerta y su configuración general. Las filas las crea la migración de datos **del módulo dueño** de cada tipo (un tipo nuevo requiere programar su evaluador en ese módulo); el usuario solo cambia la configuración.
