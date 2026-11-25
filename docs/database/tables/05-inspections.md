@@ -1,7 +1,7 @@
 # Dominio 5 — Inspecciones y plantillas
 
 > Convenciones y bloques **[T]**, **[A]**, **[V]**, **[C]**: ver [`../README.md`](../README.md). Diagrama: [`../er-model.md`](../er-model.md) § 5. Reglas de integridad: [`../integrity.md`](../integrity.md) § 6 y § 7.
-> Sección 6 de la especificación (y entrega y recepción de la sección 8). Fase 5 (MILESTONE-05).
+> Sección 6 de la especificación (y entrega y recepción de la sección 8). Fase 5 (MILESTONE-05). **App `inspections`**: depende de `vehicles` y de los niveles inferiores. Corrección del 2026-11-24 (ISSUE-009): la inspección ya no guarda FK hacia `assignments` (módulo superior) ni hacia `drivers` (no es dependencia de `inspections` en el grafo de ARCHITECTURE); la asignación guarda sus inspecciones de entrega y recepción ([`07-assignments.md`](07-assignments.md)). Las fotos, los vínculos de alerta y las retenciones que origina una inspección viven en esta app.
 
 ## Decisión: plantillas versionadas e inmutables al publicarse
 - La plantilla se configura sin tocar código (sección 6): plantilla → versión → secciones → elementos, todo en tablas.
@@ -82,14 +82,12 @@ Inspección realizada a un vehículo. No se borra físicamente; finalizada, no s
 | `vehicle_id` | `bigint` | NO | | FK `vehicles_vehicle` `RESTRICT` |
 | `template_version_id` | `bigint` | NO | | FK `inspections_template_version` `RESTRICT` |
 | `purpose` | `varchar(24)` | NO | | Igual que el de la plantilla (copiado para indexar y validar). Ver coherencia abajo |
-| `assignment_id` | `bigint` | SÍ | | FK `assignments_assignment` `RESTRICT`. Obligatoria en las de entrega y recepción |
-| `driver_id` | `bigint` | SÍ | | FK `drivers_driver` `RESTRICT`. Conductor responsable. **SUPUESTO (pendiente de confirmar, P15)**: puede faltar si inspecciona alguien que no es conductor |
 | `performed_by_id` | `bigint` | NO | | FK `users_user` `RESTRICT`. Quién realizó y registró la inspección (regla 3) |
 | `status` | `varchar(10)` | NO | `'DRAFT'` | `DRAFT`, `FINALIZED` |
 | `started_at` | `timestamptz` | NO | `now()` | Fecha y hora |
 | `finalized_at` | `timestamptz` | SÍ | | |
 | `period_start` | `date` | SÍ | | Inicio de la semana a la que corresponde (solo `WEEKLY`). Lo calcula la aplicación en `America/Guayaquil` según P16 |
-| `odometer_km` | `integer` | NO | | Kilometraje de la unidad inspeccionada. En una remolcada sin hubodómetro lo rellena la aplicación con el derivado (`vehicles_unit_odometer`); no genera lectura |
+| `odometer_km` | `integer` | NO | | Kilometraje de la unidad inspeccionada. En una remolcada sin hubodómetro lo rellena la aplicación con el derivado (selector `with_unit_km` de `vehicles`); no genera lectura |
 | `odometer_reading_id` | `bigint` | SÍ | | FK `vehicles_odometer_reading` `RESTRICT`. Lectura generada, si la inspección actualiza el kilometraje (P5) |
 | `general_comments` | `text` | SÍ | | Comentarios generales |
 | `has_critical_findings` | `boolean` | SÍ | | Se fija al finalizar: alguna respuesta `is_critical`. Sirve el bloqueo y las alertas sin recorrer respuestas |
@@ -99,20 +97,22 @@ Inspección realizada a un vehículo. No se borra físicamente; finalizada, no s
 
 - Restricciones:
   - `inspections_inspection_status_chk`: `status IN ('DRAFT','FINALIZED')`.
-  - `inspections_inspection_purpose_chk`: valores de propósito; `(purpose = 'WEEKLY') = (period_start IS NOT NULL)`; `purpose = 'WEEKLY' OR assignment_id IS NOT NULL`.
+  - `inspections_inspection_purpose_chk`: valores de propósito; `(purpose = 'WEEKLY') = (period_start IS NOT NULL)`.
+  - `inspections_inspection_id_vehicle_purpose_uniq`: `UNIQUE (id, vehicle_id, purpose)`. Redundante como clave; destino de las FK compuestas de `assignments_assignment` que garantizan que la inspección de entrega o de recepción es de la misma unidad y del propósito correcto.
   - `inspections_inspection_finalized_chk`: `(status = 'FINALIZED') = (finalized_at IS NOT NULL AND has_critical_findings IS NOT NULL)` y `finalized_at IS NULL OR finalized_at >= started_at`.
   - `inspections_inspection_odometer_chk`: `odometer_km >= 0`.
   - `inspections_inspection_client_request_uniq`: `UNIQUE (client_request_id)` (los nulos no colisionan).
   - `inspections_inspection_reading_uniq`: `UNIQUE (odometer_reading_id)`.
   - `inspections_inspection_amendment_uniq`: `UNIQUE (last_amendment_id)`.
-  - `inspections_inspection_assignment_uniq`: `UNIQUE (assignment_id, purpose) WHERE assignment_id IS NOT NULL AND voided_at IS NULL`. Una inspección de entrega y una de recepción por asignación.
-  - Coherencia de `purpose` con el de la plantilla de la versión: cruza tablas; aplicación y disparador (ver [`../integrity.md`](../integrity.md) § 9).
+  - Una inspección de entrega y una de recepción por asignación: lo garantizan las FK únicas de `assignments_assignment` (`delivery_inspection_id`, `return_inspection_id`). Que una inspección de propósito `ASSIGNMENT_*` acabe vinculada a una asignación lo asegura el servicio de `assignments`, que crea ambas en la misma transacción.
+  - Coherencia de `purpose` con el de la plantilla de la versión: cruza tablas; servicio ([`../integrity.md`](../integrity.md) § 9).
 - Índices:
   - `inspections_inspection_weekly_idx` `(vehicle_id, period_start) WHERE purpose = 'WEEKLY' AND status = 'FINALIZED' AND voided_at IS NULL`: inspecciones semanales pendientes (vehículos sin fila para la semana en curso) e indicador del dashboard.
   - `inspections_inspection_vehicle_idx` `(vehicle_id, started_at DESC)`: historial de inspecciones de la ficha del vehículo. Sustituye al de la FK.
   - `inspections_inspection_critical_idx` `(vehicle_id) WHERE has_critical_findings AND voided_at IS NULL`: hallazgos críticos para el Supervisor y el evaluador de alertas.
   - `inspections_inspection_draft_idx` `(performed_by_id) WHERE status = 'DRAFT'`: borradores pendientes del conductor.
-- **No hay unicidad por vehículo y semana**: la especificación pide "su inspección semanal", no prohíbe una segunda (p. ej. tras una reparación). Si el usuario quiere exactamente una, se añade `UNIQUE (vehicle_id, period_start) WHERE purpose = 'WEEKLY' AND voided_at IS NULL` (P15, P16).
+- **No hay unicidad por vehículo y semana** (DB-5 ↔ P15 y P16): la especificación pide "su inspección semanal", no prohíbe una segunda (p. ej. tras una reparación). Si el usuario quiere exactamente una, se añade `UNIQUE (vehicle_id, period_start) WHERE purpose = 'WEEKLY' AND voided_at IS NULL`.
+- **Conductor responsable (P15)**: la columna `driver_id` de la v1 se retira. En las inspecciones de entrega y recepción el conductor es el de la asignación; en la semanal, el usuario que la realiza (`performed_by_id`) y, si es conductor, su ficha por `drivers_driver.user_id` (P19). Si P15 exige registrar un conductor distinto de quien la realiza, hace falta la dependencia `drivers → inspections` en el grafo de ARCHITECTURE (decisión de `software-architect`); con ella, `driver_id` vuelve como columna nula (cambio compatible).
 
 ## `inspections_inspection_answer`
 Resultado de cada elemento.
@@ -133,9 +133,10 @@ Resultado de cada elemento.
   - `inspections_inspection_answer_result_chk`: los cuatro valores.
   - `inspections_inspection_answer_critical_chk`: `NOT is_critical OR result IN ('OBSERVATION','DEFECTIVE')`. Un "correcto" o "no aplica" nunca es crítico. Esto no inventa criticidad: solo descarta combinaciones imposibles.
   - `inspections_inspection_answer_amendment_uniq`: `UNIQUE (last_amendment_id)`.
-  - El elemento debe pertenecer a la versión de la inspección: cruza tres tablas; aplicación y disparador (ver [`../integrity.md`](../integrity.md) § 9). Que estén todos los elementos al finalizar lo valida el servicio de finalización en la transacción.
+  - `inspections_inspection_answer_id_inspection_uniq`: `UNIQUE (id, inspection_id)`. Destino de las FK compuestas de fotos y retenciones: la respuesta citada es de la misma inspección.
+  - El elemento debe pertenecer a la versión de la inspección: cruza tres tablas; servicio ([`../integrity.md`](../integrity.md) § 9). Que estén todos los elementos al finalizar lo valida el servicio de finalización en la transacción.
 - Índices: la única compuesta cubre `inspection_id`; `inspections_inspection_answer_problem_idx` `(template_item_id) WHERE result IN ('OBSERVATION','DEFECTIVE')`: elementos con más defectos (incidencias del dashboard).
-- Fotografías: `documents_attachment.inspection_answer_id` (o `inspection_id` para fotos generales).
+- Fotografías: `inspections_photo` (abajo).
 
 ## `inspections_amendment`
 Modificación autorizada de una inspección finalizada (sección 6, regla 4). Solo inserción.
@@ -156,3 +157,47 @@ Modificación autorizada de una inspección finalizada (sección 6, regla 4). So
 - Índices: el de la FK `inspection_id` (historial de enmiendas de una inspección).
 - **Pendiente (P10, P24)**: quién puede autorizar (permiso propio) y si quien solicita puede autorizar su propia enmienda. Si no puede, se añade `CHECK (authorized_by_id <> requested_by_id)`. No se impone sin confirmación.
 - La enmienda se registra además en `audit_log` (mismos valores, con IP).
+
+## `inspections_photo`
+Fotografías de una inspección (generales o de un elemento). Subclase concreta del modelo abstracto de adjuntos de `core` (bloque **[ADJ]**, [`../README.md`](../README.md) § 7) con FK `NOT NULL` a la inspección. Sustituye a `documents_attachment.inspection_id` e `inspection_answer_id` de la v1 (ISSUE-009).
+
+| Columna | Tipo | Nulo | Defecto | Notas |
+|---|---|---|---|---|
+| bloque **[ADJ]** | | | | Metadatos, `storage_key`, `sha256`, autor y anulación |
+| `inspection_id` | `bigint` | NO | | FK `inspections_inspection` `RESTRICT` |
+| `answer_id` | `bigint` | SÍ | | FK `inspections_inspection_answer` `RESTRICT`. Elemento al que corresponde la foto; nula = foto general |
+| `client_request_id` | `uuid` | SÍ | | Generado por el navegador, para que reenviar la foto no la duplique (como en la inspección) |
+
+- Restricciones: las del bloque **[ADJ]** con el prefijo de la tabla; `inspections_photo_client_request_uniq`: `UNIQUE (client_request_id)`; **`inspections_photo_answer_fk`** (FK compuesta, `RunSQL`): `FOREIGN KEY (answer_id, inspection_id) REFERENCES inspections_inspection_answer (id, inspection_id)` `RESTRICT`: la foto de un elemento es de la misma inspección.
+- Índices: el de la FK `inspection_id` (galería de la inspección); `answer_id` con el índice de Django.
+- Inspección finalizada: el disparador de inspecciones finalizadas inmutables (tipo 5 de `database.md` § 1) rechaza el `UPDATE` de una foto de una inspección finalizada, salvo la anulación con enmienda; añadir una foto nueva a una inspección finalizada lo rechaza el servicio (cruza tablas). La obligatoriedad de foto (`photo_required_on_defect`) la comprueba el servicio de finalización.
+
+## `inspections_alert_link`
+Vínculo entre una alerta del motor genérico y la unidad o la inspección a la que se refiere, para los tipos que registra esta app: `INSPECTION_MISSING` (unidad y semana, sin inspección) y `CRITICAL_DEFECT` (inspección).
+
+| Columna | Tipo | Nulo | Defecto | Notas |
+|---|---|---|---|---|
+| `id` | `bigint` identity | NO | | PK |
+| `alert_id` | `bigint` | NO | | FK `alerts_alert` `RESTRICT` |
+| `vehicle_id` | `bigint` | NO | | FK `vehicles_vehicle` `RESTRICT` |
+| `inspection_id` | `bigint` | SÍ | | FK `inspections_inspection` `RESTRICT`. Nula en `INSPECTION_MISSING` |
+| `period_start` | `date` | SÍ | | Semana sin inspección (`INSPECTION_MISSING`) |
+
+- Restricciones: `inspections_alert_link_alert_uniq`: `UNIQUE (alert_id)`; `inspections_alert_link_subject_chk`: `num_nonnulls(inspection_id, period_start) = 1`.
+- Índices: `inspections_alert_link_vehicle_idx` `(vehicle_id)`: alertas de inspección de la unidad.
+
+## `inspections_inspection_hold`
+Retención de la unidad originada por una inspección (sección 6, regla 6). La retención genérica vive en `vehicles_vehicle_hold`, sin FK a su origen; el vínculo con la inspección vive aquí (`docs/ARCHITECTURE.md`, "Vínculos entre módulos").
+
+| Columna | Tipo | Nulo | Defecto | Notas |
+|---|---|---|---|---|
+| `id` | `bigint` identity | NO | | PK |
+| `hold_id` | `bigint` | NO | | FK `vehicles_vehicle_hold` `RESTRICT` |
+| `inspection_id` | `bigint` | NO | | FK `inspections_inspection` `RESTRICT` |
+| `answer_id` | `bigint` | SÍ | | FK `inspections_inspection_answer` `RESTRICT`. Elemento que motivó la retención, si se conoce |
+| `created_at` | `timestamptz` | NO | `now()` | |
+
+- Restricciones: `inspections_inspection_hold_hold_uniq`: `UNIQUE (hold_id)` (una retención tiene como mucho un origen de inspección); **`inspections_inspection_hold_answer_fk`** (FK compuesta, `RunSQL`): `(answer_id, inspection_id) → inspections_inspection_answer (id, inspection_id)` `RESTRICT`.
+- Índices: la única cubre `hold_id`; `inspection_id` con el índice de Django ("retenciones que originó esta inspección").
+- Que la retención sea de la misma unidad que la inspección y tenga `origin = 'INSPECTION'` cruza apps: lo asegura el servicio de `inspections`, que crea la retención (llamando a `vehicles.services`) y el vínculo en la misma transacción. Cuándo se crea: **pendiente (P10, P17)**.
+- Tabla protegida (solo inserción, sin `DELETE`).

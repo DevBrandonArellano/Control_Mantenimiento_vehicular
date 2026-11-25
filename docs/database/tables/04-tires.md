@@ -1,7 +1,7 @@
 # Dominio 4 — Llantas
 
 > Convenciones y bloques **[T]**, **[A]**, **[V]**, **[C]**: ver [`../README.md`](../README.md). Diagrama: [`../er-model.md`](../er-model.md) § 4. Reglas de integridad: [`../integrity.md`](../integrity.md) § 4. Catálogos `tires_tire_brand` y `tires_retirement_reason`: [`11-catalogs.md`](11-catalogs.md).
-> Sección 5 de la especificación. Fase 4 (MILESTONE-04).
+> Sección 5 de la especificación. Fase 4 (MILESTONE-04). **App `tires`**: depende de `vehicles` y de los niveles inferiores; no tiene FK hacia `maintenance` (mismo nivel). Desde el 2026-11-24 (ISSUE-009) guarda también qué esquema de posiciones tiene cada unidad (`tires_vehicle_tire_layout`), que en la v1 era la columna `vehicles_vehicle.tire_layout_id` (FK de `vehicles` hacia `tires`, módulo superior).
 
 ## Decisión: el montaje es la fuente de verdad de la posición
 - Cada llanta es una fila de `tires_tire` con su ciclo de vida (activa, en reparación, retirada).
@@ -41,7 +41,7 @@
   - **Llanta que pasa a otro camión**: el esquema ya lo admite (montajes en distintos vehículos); falta confirmar cómo se acumula la vida útil (propuesta: suma de km de todos sus montajes).
 
 ## `tires_tire_position_layout`
-Esquema de posiciones de llantas de una unidad. **SUPUESTO (pendiente de confirmar, P13)**: se asigna a cada unidad (`vehicles_vehicle.tire_layout_id`); varias unidades comparten un mismo esquema. Las unidades remolcadas tienen sus propias llantas y su propio esquema (`docs/PROJECT.md`): un semirremolque `S2` tiene dos ejes sin dirección; un tractocamión, solo sus propias posiciones.
+Esquema de posiciones de llantas de una unidad. **SUPUESTO (pendiente de confirmar, P13 y DB-4 ↔ P13)**: se asigna a cada unidad (`tires_vehicle_tire_layout`, abajo); varias unidades comparten un mismo esquema. Las unidades remolcadas tienen sus propias llantas y su propio esquema (`docs/PROJECT.md`): un semirremolque `S2` tiene dos ejes sin dirección; un tractocamión, solo sus propias posiciones.
 
 | Columna | Tipo | Nulo | Defecto | Notas |
 |---|---|---|---|---|
@@ -49,8 +49,22 @@ Esquema de posiciones de llantas de una unidad. **SUPUESTO (pendiente de confirm
 | `unit_type_id` | `bigint` | SÍ | | FK `vehicles_unit_type` `RESTRICT`. Tipo de unidad para el que se diseñó. Nulo = cualquiera |
 | `axle_configuration_id` | `bigint` | SÍ | | FK `vehicles_axle_configuration` `RESTRICT`. Configuración del MTOP para la que se diseñó. Nulo = cualquiera |
 
-- Uso: filtran los esquemas que se ofrecen al configurar una unidad. Al asignar un esquema, el servicio comprueba que, si están informados, coinciden con el tipo y la configuración de la unidad (cruza tablas; [`../integrity.md`](../integrity.md) § 9).
+- Uso: filtran los esquemas que se ofrecen al configurar una unidad. Al asignar un esquema, el servicio de `tires` comprueba, con los selectores de `vehicles`, que coinciden con el tipo y la configuración de la unidad si están informados (cruza tablas; [`../integrity.md`](../integrity.md) § 9).
 - Índices: los de las FK de Django (listas filtradas, pocas filas).
+
+## `tires_vehicle_tire_layout`
+Esquema de posiciones asignado a cada unidad. Tabla de asignación de `tires` hacia `vehicles` (hacia abajo), que sustituye a `vehicles_vehicle.tire_layout_id` (`docs/ARCHITECTURE.md`, "Vínculos entre módulos").
+
+| Columna | Tipo | Nulo | Defecto | Notas |
+|---|---|---|---|---|
+| `id` | `bigint` identity | NO | | PK |
+| `vehicle_id` | `bigint` | NO | | FK `vehicles_vehicle` `RESTRICT` |
+| `layout_id` | `bigint` | NO | | FK `tires_tire_position_layout` `RESTRICT` |
+| bloques **[T]** y **[A]** | | | | |
+
+- Restricciones: `tires_vehicle_tire_layout_vehicle_uniq`: `UNIQUE (vehicle_id)`. Una unidad tiene como mucho un esquema; una unidad sin fila todavía no tiene esquema y no admite montajes (lo comprueba el servicio de montaje).
+- Índices: la única cubre `vehicle_id`; `layout_id` con el índice de Django ("unidades que usan este esquema").
+- Cambiar el esquema de una unidad con llantas montadas lo rechaza el servicio (habría montajes en posiciones que ya no existen); el cambio se audita. Si P13 pide historial de esquemas por unidad, la única pasa a un periodo con exclusión, como los montajes (cambio compatible).
 
 ## `tires_tire_position`
 Posición dentro de un esquema.
@@ -84,7 +98,7 @@ Periodo en que una llanta estuvo montada en una posición de un vehículo. No se
 | `vehicle_id` | `bigint` | NO | | FK `vehicles_vehicle` `RESTRICT` |
 | `position_id` | `bigint` | NO | | FK `tires_tire_position` `RESTRICT` |
 | `mounted_at` | `timestamptz` | NO | | Fecha de instalación |
-| `mounted_odometer_km` | `integer` | NO | | Kilometraje de instalación, **de la unidad donde se monta** (en una remolcada, su kilometraje propio o derivado de `vehicles_unit_odometer`, nunca el del cabezal) |
+| `mounted_odometer_km` | `integer` | NO | | Kilometraje de instalación, **de la unidad donde se monta** (en una remolcada, su kilometraje propio o el derivado que da el selector `with_unit_km` de `vehicles`, nunca el del cabezal) |
 | `removed_at` | `timestamptz` | SÍ | | Nulo mientras está montada |
 | `removed_odometer_km` | `integer` | SÍ | | |
 | `mounted_period` | `tstzrange` | NO | generada | Columna generada almacenada: `tstzrange(mounted_at, removed_at, '[)')`. Con `removed_at` nulo el rango no tiene límite superior (montaje abierto) |
@@ -96,7 +110,7 @@ Periodo en que una llanta estuvo montada en una posición de un vehículo. No se
   - `tires_tire_mount_removal_chk`: `(removed_at IS NULL) = (removed_odometer_km IS NULL)`.
   - `tires_tire_mount_order_chk`: `removed_at IS NULL OR (removed_at > mounted_at AND removed_odometer_km >= mounted_odometer_km)`.
   - `tires_tire_mount_km_chk`: `mounted_odometer_km >= 0`.
-  - Que `position_id` pertenezca al esquema del vehículo cruza tablas: la valida la aplicación y, si se aprueban, un disparador (ver [`../integrity.md`](../integrity.md) § 9).
+  - Que `position_id` pertenezca al esquema de la unidad (`tires_vehicle_tire_layout`) cruza tablas: la valida el servicio de montaje con la fila de la unidad bloqueada ([`../integrity.md`](../integrity.md) § 9). No hay disparador: no está en la lista cerrada de `database.md` § 1.
 - Índices:
   - Los índices GiST de las dos exclusiones sirven también "¿qué llanta había en la posición P del camión V en la fecha T?" e "historial de montajes de una llanta".
   - `tires_tire_mount_open_idx` `(vehicle_id) WHERE removed_at IS NULL AND voided_at IS NULL`: llantas montadas hoy en un camión (pantalla del camión y cálculo de desgaste del evaluador de alertas).
@@ -117,7 +131,7 @@ Historial de movimientos de cada llanta (sección 5: "cada movimiento debe conse
 | `closed_mount_id` | `bigint` | SÍ | | FK `tires_tire_mount` `RESTRICT`. Montaje que este evento cerró |
 | `opened_mount_id` | `bigint` | SÍ | | FK `tires_tire_mount` `RESTRICT`. Montaje que este evento abrió |
 | `retirement_reason_id` | `bigint` | SÍ | | FK `tires_retirement_reason` `RESTRICT` |
-| `provider_id` | `bigint` | SÍ | | FK `maintenance_provider` `RESTRICT`. Taller de una reparación |
+| `repair_shop_name` | `varchar(150)` | SÍ | | Taller de una reparación, en texto. **SUPUESTO (pendiente de confirmar, P11 y P14)**: no es FK a `maintenance_provider`, porque `tires` y `maintenance` son del mismo nivel y no se referencian (regla 2 de dependencias de ARCHITECTURE). Si los costos por taller deben incluir las reparaciones de llantas, el catálogo de talleres tendría que bajar a un módulo inferior a ambos: decisión de `software-architect` |
 | `cost` | `numeric(12,2)` | SÍ | | Costo de la reparación (no lo pide la especificación; se deja nulo si no se usa, P14) |
 | `description` | `text` | SÍ | | |
 | `recorded_by_id` | `bigint` | NO | | FK `users_user` `RESTRICT` |
@@ -136,7 +150,7 @@ Historial de movimientos de cada llanta (sección 5: "cada movimiento debe conse
 - Índices: `tires_tire_event_tire_idx` `(tire_id, occurred_at DESC)`: historial de la llanta. Sustituye al de la FK.
 
 ## Cálculos de vida útil (sección 5)
-No se almacenan; se calculan a partir de los montajes y del kilometraje actual de la unidad, `vehicles_unit_odometer.current_km` (igual a `current_odometer_km` en una motorizada o con hubodómetro, y derivado del cabezal en una remolcada sin hubodómetro; ver [`12-coupling.md`](12-coupling.md)):
+No se almacenan; se calculan a partir de los montajes y del kilometraje actual de la unidad, `current_km`, que da **solo** el selector único `with_unit_km()` de `vehicles` (igual a `current_odometer_km` en una motorizada o con hubodómetro, y derivado del cabezal en una remolcada sin hubodómetro; ver [`12-coupling.md`](12-coupling.md)):
 - km consumidos = Σ (`removed_odometer_km − mounted_odometer_km`) de los montajes cerrados no anulados + (`current_km − mounted_odometer_km`) del montaje abierto;
 - vida restante = `estimated_life_km − km consumidos`; porcentaje de desgaste estimado = `km consumidos / estimated_life_km × 100`;
 - km estimado de reemplazo (montaje abierto) = `mounted_odometer_km + vida restante al montar`. En el ejemplo de la especificación: 120.000 + 40.000 = 160.000.
@@ -144,3 +158,16 @@ No se almacenan; se calculan a partir de los montajes y del kilometraje actual d
 Una llanta que pasa de un semirremolque a un camión (o al revés) acumula en cada montaje los kilómetros de la unidad donde estuvo montada, cada uno en su propia escala; la suma de tramos es coherente porque cada tramo es una diferencia dentro de la misma unidad.
 
 Son estimaciones administrativas que no sustituyen la inspección física (sección 5). Los porcentajes de alerta (75 %, 90 % y límite como ejemplo) son umbrales configurables en `alerts_alert_rule_threshold`, sin valores fijos en el esquema.
+
+## `tires_alert_link`
+Vínculo entre una alerta `TIRE_WEAR` (`alerts_alert`, [`08-notifications.md`](08-notifications.md)) y la llanta y el montaje a los que se refiere. El motor de alertas no conoce los dominios: la FK vive aquí.
+
+| Columna | Tipo | Nulo | Defecto | Notas |
+|---|---|---|---|---|
+| `id` | `bigint` identity | NO | | PK |
+| `alert_id` | `bigint` | NO | | FK `alerts_alert` `RESTRICT` |
+| `tire_id` | `bigint` | NO | | FK `tires_tire` `RESTRICT` |
+| `mount_id` | `bigint` | SÍ | | FK `tires_tire_mount` `RESTRICT`. Montaje en el que se alcanzó el nivel (de él salen la unidad y la posición) |
+
+- Restricciones: `tires_alert_link_alert_uniq`: `UNIQUE (alert_id)`.
+- Índices: `tires_alert_link_tire_idx` `(tire_id)`: alertas de una llanta. La FK `mount_id` lleva el índice de Django (alertas de la unidad, uniendo con el montaje).

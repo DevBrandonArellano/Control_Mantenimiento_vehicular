@@ -90,6 +90,7 @@ Evento detectado por el motor. No se borra: se resuelve o se descarta. **No tien
 | `rule_id` | `bigint` | NO | | FK `alerts_alert_rule` `RESTRICT`. Tipo |
 | `threshold_id` | `bigint` | SÍ | | FK `alerts_alert_rule_threshold` `RESTRICT`. Nivel que la generó |
 | `dedup_key` | `varchar(200)` | NO | | Clave de deduplicación (ver abajo) |
+| `subject_type` | `varchar(20)` | NO | | Tipo de sujeto de la alerta, como código: `VEHICLE` (unidad), `DRIVER` (conductor) o `COMPANY` (la empresa, para la documentación de nivel empresa, `docs/ARCHITECTURE.md`). Lo fija la regla del módulo dueño; sirve para agrupar y filtrar en el centro de notificaciones sin consultar las tablas de vínculo |
 | `priority` | `smallint` | NO | | Prioridad |
 | `status` | `varchar(12)` | NO | `'OPEN'` | `OPEN`, `ACKNOWLEDGED`, `RESOLVED`, `DISMISSED`. **SUPUESTO (pendiente de confirmar, P23)** |
 | `title` | `varchar(200)` | NO | | |
@@ -111,6 +112,7 @@ Columnas retiradas (corrección del 2026-11-24, ISSUE-009): `vehicle_id`, `drive
   - `alerts_alert_status_chk`: valores de estado; `(status IN ('RESOLVED','DISMISSED')) = (resolved_at IS NOT NULL)`; `(acknowledged_at IS NULL) = (acknowledged_by_id IS NULL)`.
   - `alerts_alert_priority_chk`: `priority BETWEEN 1 AND 5`.
   - `alerts_alert_context_chk`: `jsonb_typeof(context) = 'object'`.
+  - `alerts_alert_subject_type_chk`: `subject_type ~ '^[A-Z][A-Z0-9_]{2,19}$'`. **Solo formato**, por el mismo motivo que el código de la regla: la lista (`VEHICLE`, `DRIVER`, `COMPANY`) la declaran en el código los módulos que registran reglas, y añadir un sujeto no obliga a migrar `alerts`. Que el sujeto coincida con el vínculo (una alerta `COMPANY` tiene un `documents_alert_link` sin unidad) lo asegura el servicio que escribe ambos.
   - **Cada alerta tiene exactamente un vínculo de dominio**: cruza las tablas de seis apps, así que no es declarativo. Lo garantiza el servicio de evaluación (`alerts.services`): la regla del módulo devuelve el candidato y el servicio del módulo escribe alerta y vínculo en la misma transacción. Una consulta de consistencia (`src/database/scripts/`) busca alertas sin vínculo o con más de uno (unión de las seis tablas) y forma parte de las pruebas de integración.
 - Índices:
   - `alerts_alert_open_idx` `(priority DESC, generated_at DESC) WHERE status IN ('OPEN','ACKNOWLEDGED')`: centro de notificaciones y lista de alertas abiertas ordenada por prioridad.
@@ -132,7 +134,7 @@ Identifica el **evento**, no la condición: `<tipo>:<objeto>:<id>:<nivel>[:<cicl
 | Autorización de la ANT de la empresa (documento 3) vencida | `DOCUMENT_PENDING:company_document:3:EXPIRED` |
 | Conductor 40 con saldo bajo, registro de puntos 618, nivel 1 | `LICENSE_POINTS_LOW:points_record:618:LEVEL_1` |
 
-- Las alertas de documentos y de puntos **solo avisan**: ninguna crea retenciones ni participa en la validación de asignaciones (`CHANGE:p34-p18-docs-legales-offline` para documentos; para los puntos, lo que se decida en DB-9 / P51, hoy sin bloqueo en el esquema).
+- Las alertas de documentos **solo avisan**: ninguna crea retenciones ni participa en la validación de asignaciones (`CHANGE:p34-p18-docs-legales-offline`). Las de puntos tampoco tienen efecto en el esquema; si los puntos bajos bloquean o no está **pendiente (DB-9 ↔ P51)** y, se decida lo que se decida, lo aplicaría la política de elegibilidad de `assignments`, no el motor de alertas.
 - El componente de ciclo (km de vencimiento, montaje, semana, cambio de estado) hace que el evento siguiente (el próximo cambio de aceite) genere una alerta nueva, y que el mismo evento nunca se repita aunque la primera alerta ya esté resuelta.
 - El evaluador inserta con "insertar si no existe" (`INSERT ... ON CONFLICT (dedup_key) DO NOTHING`, en Django `bulk_create(ignore_conflicts=True)` o `get_or_create` con la restricción como árbitro): es idempotente y no necesita bloqueos. El vínculo se inserta solo si la alerta se creó en esa misma transacción.
 - **Pendiente (P23)**: si una alerta descartada debe poder reaparecer, o si al saltar el nivel 90 % el de 75 % se cierra solo. Si se decide reabrir, la clave pasa a `UNIQUE (dedup_key) WHERE status IN ('OPEN','ACKNOWLEDGED')` (es la opción que describe `docs/ARCHITECTURE.md`; se alinea con la respuesta a P23).
@@ -161,7 +163,7 @@ Aviso de una alerta a un destinatario por un canal. App `notifications`.
   - `notifications_notification_unread_idx` `(recipient_id, created_at DESC) WHERE channel = 'IN_APP' AND read_at IS NULL`: contador y lista de no leídas del centro de notificaciones.
   - `notifications_notification_outbox_idx` `(created_at) WHERE delivery_status = 'PENDING' AND channel <> 'IN_APP'`: cola de envío por correo (Fase 7).
 - En la Fase 4 solo se crean notificaciones `IN_APP`, entregadas (`SENT`) al crearse.
-- **Pendiente de alinear con ARCHITECTURE (TASK-001)**: ARCHITECTURE propone como clave idempotente de la bandeja `<id_alerta>:<secuencia_de_cambio>:<destinatario>:<canal>` (un aviso por cada escalamiento); este esquema tiene `UNIQUE (alert_id, recipient_id, channel)` (un aviso por alerta). Si se adopta la secuencia, se añade `change_sequence smallint NOT NULL` a la única (cambio compatible si se crea antes de la Fase 7). Depende de P23 (escalamiento).
+- **Diferencia con ARCHITECTURE, pendiente de P23**: ARCHITECTURE propone como clave idempotente de la bandeja `<id_alerta>:<secuencia_de_cambio>:<destinatario>:<canal>` (un aviso por cada escalamiento); este esquema tiene `UNIQUE (alert_id, recipient_id, channel)` (un aviso por alerta). Si se adopta la secuencia, se añade `change_sequence smallint NOT NULL` a la única (cambio compatible si se crea antes de la Fase 7). Depende de P23 (escalamiento).
 
 ## `notifications_alert_rule_recipient` — Fase 7 (P23)
 Quién recibe cada tipo de alerta y por qué canal. App `notifications`.
