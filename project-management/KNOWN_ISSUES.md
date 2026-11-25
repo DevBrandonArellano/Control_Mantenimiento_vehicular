@@ -116,3 +116,8 @@
 - Detectado: 2026-11-25
 - Origen: general
 - Resolución: _(pendiente)_
+
+## ISSUE-023 [MAJOR] [OPEN] TASK-001: database.md:60,65-70: apply_km_fn solo en AFTER INSERT y sin poder leer lecturas; anular o corregir la última lectura deja current_odometer_km con el valor anulado y bloquea la lectura correcta por kilometraje decreciente; falta vía de recálculo y su prueba (TASK-001)
+- Detectado: 2026-11-25
+- Origen: TASK-001
+- Resolución: _(pendiente)_

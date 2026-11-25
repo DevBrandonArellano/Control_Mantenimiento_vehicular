@@ -56,3 +56,6 @@ _(si cambia la API: referencia a docs/api/openapi.yaml y a la tarea de api-archi
 | 2026-11-25 02:55 | IN_PROGRESS → IMPLEMENTED | evidencia comprobada por state.sh |
 | 2026-11-25 02:55 | IMPLEMENTED → IN_REVIEW | evidencia comprobada por state.sh |
 | 2026-11-25 02:59 | IN_REVIEW → IN_PROGRESS | Ronda de MINOR de las revisiones y 4 consultas de diseño de database-engineer, antes de la exención de security_scan |
+| 2026-11-25 03:06 | IN_PROGRESS → IMPLEMENTED | evidencia comprobada por state.sh |
+| 2026-11-25 03:07 | IMPLEMENTED → IN_REVIEW | evidencia comprobada por state.sh |
+| 2026-11-25 03:10 | IN_REVIEW → IN_PROGRESS | ISSUE-023 (recálculo del kilometraje al anular) y MINOR de code-reviewer y security-engineer (3.ª revisión) |
