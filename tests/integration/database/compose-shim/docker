@@ -1,0 +1,24 @@
+#!/usr/bin/env bash
+# Doble de prueba de "docker compose exec -T db ..." para ejecutar el verify-roles.sh real en
+# modo --compose contra el contenedor desechable de un clúster de prueba (no hay compose.yaml
+# hasta TASK-009). Solo admite esa forma de llamada: cualquier otra falla con 97, para que un
+# cambio en verify-roles.sh no pase inadvertido.
+#
+# Entorno: FLEET_IT_REAL_DOCKER (docker real) y FLEET_IT_DB_CONTAINER (contenedor que hace de
+# servicio db). Los fija tests/integration/database/lib/harness.sh.
+
+set -euo pipefail
+
+readonly UNEXPECTED_CALL=97
+
+: "${FLEET_IT_REAL_DOCKER:?compose-shim: falta FLEET_IT_REAL_DOCKER}"
+: "${FLEET_IT_DB_CONTAINER:?compose-shim: falta FLEET_IT_DB_CONTAINER}"
+
+if [[ "${1:-}" == compose && "${2:-}" == exec && "${3:-}" == -T && "${4:-}" == db ]]; then
+    shift 4
+    # compose exec -T conserva stdin y no asigna TTY: equivale a docker exec -i.
+    exec "${FLEET_IT_REAL_DOCKER}" exec -i "${FLEET_IT_DB_CONTAINER}" "$@"
+fi
+
+printf 'compose-shim: llamada no prevista (subcomando: %s %s)\n' "${1:-}" "${2:-}" >&2
+exit "${UNEXPECTED_CALL}"
