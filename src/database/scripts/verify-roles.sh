@@ -62,16 +62,21 @@ parse_arguments() {
 run_verify() {
     local database_name="$1"
     local scope="$2"
-    local psql_options=(--no-psqlrc --no-password --set ON_ERROR_STOP=1
+    local psql_options=(--no-psqlrc --no-password --quiet --set ON_ERROR_STOP=1
                         --set "scope=${scope}" --set "expect_test_role=${expect_test_role}")
 
     if [[ "${use_compose}" == true ]]; then
         # La base y el usuario se resuelven con las variables del propio contenedor db.
+        # Sin POSTGRES_DB no hay base de la aplicación (initdb/10-fleet-roles.sh la exige).
         # shellcheck disable=SC2016  # las variables se expanden en el contenedor, no aquí
         (cd "${REPO_ROOT}" && docker compose exec -T db sh -c '
             app_marker="$1"; database_name="$2"; shift 2
             if [ "${database_name}" = "${app_marker}" ]; then
-                database_name="${POSTGRES_DB:-${POSTGRES_USER:-postgres}}"
+                if [ -z "${POSTGRES_DB:-}" ]; then
+                    echo "verify-roles: ERROR: el servicio db no define POSTGRES_DB." >&2
+                    exit 2
+                fi
+                database_name="${POSTGRES_DB}"
             fi
             exec psql --username "${POSTGRES_USER:-postgres}" --dbname "${database_name}" "$@"
         ' sh "${CONTAINER_APP_DATABASE}" "${database_name}" "${psql_options[@]}") < "${SQL_FILE}"

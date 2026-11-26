@@ -11,12 +11,8 @@
 -- NOINHERIT y pertenencias con INHERIT FALSE: sin SET ROLE, fleet_test no tiene los
 -- privilegios de fleet_owner ni de fleet_app.
 
-\set ON_ERROR_STOP on
-
-SET log_statement = 'none';
-SET log_min_duration_statement = -1;
-SET log_min_error_statement = 'panic';
-SET pg_stat_statements.track_utility = off;
+-- search_path fijo, sin registro de sentencias y password_encryption = scram-sha-256.
+\ir session-secrets.sql
 
 \getenv fleet_test_password FLEET_TEST_PASSWORD
 

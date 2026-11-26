@@ -5,7 +5,8 @@
 -- son de cada base y las bases test_* se copian de template1. Requiere 01-roles.sql.
 -- Idempotente.
 
-\set ON_ERROR_STOP on
+-- search_path fijo (CVE-2018-1058): al repetirse, public ya es de fleet_owner.
+\ir session-base.sql
 
 -- btree_gist: restricciones de exclusión con "=" sobre bigint (asignaciones, montajes,
 -- enganches). La primera migración que la use la declara además con BtreeGistExtension();
@@ -30,3 +31,10 @@ ALTER DEFAULT PRIVILEGES FOR ROLE fleet_owner IN SCHEMA public
     GRANT SELECT, INSERT, UPDATE ON TABLES TO fleet_app;
 ALTER DEFAULT PRIVILEGES FOR ROLE fleet_owner IN SCHEMA public
     GRANT USAGE, SELECT ON SEQUENCES TO fleet_app;
+
+-- Funciones que cree fleet_owner: sin EXECUTE para PUBLIC (denegar por defecto). Ningún
+-- rol de la aplicación llama funciones de public; las de disparador se ejecutan igual,
+-- porque PostgreSQL solo comprueba EXECUTE al crear el disparador. Va sin IN SCHEMA: un
+-- privilegio por defecto por esquema solo puede añadir a los globales, no retirarlos.
+ALTER DEFAULT PRIVILEGES FOR ROLE fleet_owner
+    REVOKE EXECUTE ON FUNCTIONS FROM PUBLIC;
