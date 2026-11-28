@@ -217,12 +217,10 @@ no_sentinel_in_args() { # revisa todas las llamadas
     return 0
 }
 
-# En algunos bash (p. ej. MSYS/Git Bash en Windows) `$(<archivo)` descarta el CR de un final
-# CRLF; en Linux (la imagen postgres:18) lo conserva. Las pruebas que dependen de eso solo
-# tienen sentido donde el CR se conserva.
-cr_preserved_by_file_read() {
-    local probe="${WORK_DIR}/cr_probe" value
-    printf 'a\r\n' > "${probe}"
-    value="$(<"${probe}")"
-    [[ "${value}" == $'a\r' ]]
+# Los archivos de prueba se escriben con printf; el script de producción lee los _FILE con
+# `cat` (conserva el CR). Esto solo comprueba que el sistema de archivos guarda el CR.
+has_cr() { [[ "$(od -An -c "$1")" == *'\r'* ]]; }   # <archivo>
+file_keeps_cr() {
+    printf 'a\r\n' > "${WORK_DIR}/cr_probe"
+    has_cr "${WORK_DIR}/cr_probe"
 }

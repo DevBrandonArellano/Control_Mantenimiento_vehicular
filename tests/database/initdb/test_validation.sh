@@ -118,12 +118,15 @@ write_file "${WORK_DIR}/scram_lf" "${V_OK}\n"
 new_case; unset_env FLEET_OWNER_PASSWORD_SCRAM; set_env FLEET_OWNER_PASSWORD_SCRAM_FILE "${WORK_DIR}/scram_lf"; run_init
 expect_accepted E-16 "FLEET_OWNER_PASSWORD_SCRAM_FILE con LF final"
 check_eq E-16 "01 recibe el verificador sin salto de línea" "$(call_env 1 FLEET_OWNER_PASSWORD_SCRAM)" "${V_OK}"
-if cr_preserved_by_file_read; then
+printf 'a
+
+' > "${WORK_DIR}/cr_probe"
+if file_keeps_cr; then
 write_file "${WORK_DIR}/scram_crlf" "${V_OK}\r\n"
 new_case; unset_env FLEET_OWNER_PASSWORD_SCRAM; set_env FLEET_OWNER_PASSWORD_SCRAM_FILE "${WORK_DIR}/scram_crlf"; run_init
 expect_rejected E-16 "FLEET_OWNER_PASSWORD_SCRAM_FILE con CRLF" "no tiene el formato"
 else
-    skip E-16 "CRLF en _FILE: este bash descarta el CR al leer archivos (se prueba en Linux)"
+    skip E-16 "CRLF en _FILE: el sistema de archivos no conserva el CR"
 fi
 
 # ---- FLEET_APP_PASSWORD (CA-3e, f)
@@ -181,14 +184,16 @@ new_case; unset_env FLEET_APP_PASSWORD; set_env FLEET_APP_PASSWORD_FILE "${WORK_
 expect_accepted E-28 "FLEET_APP_PASSWORD_FILE con LF final"
 check_eq E-28 "01 recibe la contraseña sin salto de línea" "$(call_env 1 FLEET_APP_PASSWORD)" "${P_APP}"
 
-# ---- ISSUE-048 (MINOR, decidido pero sin implementar): deben fallar y hoy no fallan
-PENDING="ISSUE-048"
+# ---- ISSUE-048 (corregido): archivo vacío o con CR final en _FILE se rechaza
 write_file "${WORK_DIR}/test_empty" ""
 new_case; set_env FLEET_TEST_PASSWORD_FILE "${WORK_DIR}/test_empty"; run_init
 check_nonzero E-ISSUE048-a "FLEET_TEST_PASSWORD_FILE vacío debe rechazarse" "${RC}"
 check_eq E-ISSUE048-a "FLEET_TEST_PASSWORD_FILE vacío: 0 llamadas a psql" "$(call_count)" 0
 
-if cr_preserved_by_file_read; then
+printf 'a
+
+' > "${WORK_DIR}/cr_probe"
+if file_keeps_cr; then
 write_file "${WORK_DIR}/test_crlf" "${P_TEST}\r\n"
 new_case; set_env FLEET_TEST_PASSWORD_FILE "${WORK_DIR}/test_crlf"; run_init
 check_nonzero E-ISSUE048-b "FLEET_TEST_PASSWORD_FILE con CR final debe rechazarse" "${RC}"
@@ -199,8 +204,7 @@ new_case; unset_env FLEET_APP_PASSWORD; set_env FLEET_APP_PASSWORD_FILE "${WORK_
 check_nonzero E-ISSUE048-c "FLEET_APP_PASSWORD_FILE con CR final debe rechazarse" "${RC}"
 check_eq E-ISSUE048-c "FLEET_APP_PASSWORD_FILE con CR final: 0 llamadas a psql" "$(call_count)" 0
 else
-    skip E-ISSUE048-b/c "CR final en _FILE: este bash descarta el CR al leer archivos (se prueba en Linux)"
+    skip E-ISSUE048-b/c "CR final en _FILE: el sistema de archivos no conserva el CR"
 fi
-PENDING=""
 
 finish
