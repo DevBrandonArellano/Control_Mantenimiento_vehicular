@@ -1,83 +1,103 @@
 ---
 # Regla de stack de testing. tests/ es de qa-automation (factory.config.json → paths.tests);
 # tests/integration/ también de integration-engineer. La regla se carga además con las
-# pruebas unitarias que viven junto al código de backend y frontend.
+# pruebas unitarias que viven junto al código de backend y frontend y con el crate de apoyo.
 paths:
   - "tests/**"
-  - "src/backend/apps/*/tests/**"
+  - "src/backend/crates/*/tests/**"
+  - "src/backend/crates/test-support/**"
   - "src/frontend/src/**/*.test.ts"
   - "src/frontend/src/**/*.test.tsx"
   - ".worktrees/*/tests/**"
-  - ".worktrees/*/src/backend/apps/*/tests/**"
+  - ".worktrees/*/src/backend/crates/*/tests/**"
+  - ".worktrees/*/src/backend/crates/test-support/**"
   - ".worktrees/*/src/frontend/src/**/*.test.ts"
   - ".worktrees/*/src/frontend/src/**/*.test.tsx"
 ---
 
-# Reglas de stack — Testing (pytest 9 · pytest-django · Vitest 5 · Testing Library · MSW)
+# Reglas de stack — Testing (cargo test + cargo-nextest · tokio · fleet-test-support · jsonschema · Vitest 5 · Testing Library · MSW)
 
 > Especializa las reglas generales (`coding-standards.md`, `testing-policy.md`, `security-policy.md`, `documentation-policy.md`); no las contradice. Si hay conflicto, gana la general salvo un ADR aprobado.
-> Origen: ADR-001. Dueño: software-architect. Cambios: solo con tu aprobación.
-> Las versiones exactas de las herramientas de prueba (dependencias de desarrollo) se fijan en `uv.lock` y `package-lock.json` en la Fase 2.
+> Origen: ADR-002 en el backend y las pruebas de integración; ADR-001 en el frontend. Dueño: software-architect. Cambios: solo con tu aprobación.
+> Las versiones exactas de las herramientas de prueba (dependencias de desarrollo) las fijan `src/backend/Cargo.lock` y `package-lock.json`.
 
 ## 1. Estándares de programación
 - Las pruebas verifican comportamiento observable y criterios de aceptación de la tarea (escenarios Dado/Cuando/Entonces de test-analyst), no detalles internos.
-- **Deterministas**: la hora se fija con `time-machine` (backend) o `vi.setSystemTime` (frontend); nada de `sleep`; sin red externa (correo y WhatsApp con dobles; la API en el frontend con MSW); datos creados por cada prueba con fábricas, nunca compartidos ni de producción.
-- **Fechas límite**: toda regla con vencimientos o umbrales (licencias, documentos de empresa y de unidad, garantías, mantenimientos, llantas, puntos de licencia, semana de inspección) se prueba en el límite exacto, un día/kilómetro antes y uno después, en `America/Guayaquil`.
-- **Reloj congelado**: el código obtiene la hora del puerto de reloj de `core` (nunca `datetime.now()` ni `timezone.now()` directos en `domain` y `services`); las pruebas lo fijan con `time-machine`. Las reglas por fecha se prueban además alrededor de la medianoche local (p. ej. 23:59 y 00:00 en `America/Guayaquil`, que en UTC ya son el día siguiente) y con registros de fecha atrasada (enganches, lecturas).
-- **Base de datos real**: toda prueba que toca la base (modelos, `services`, `selectors`, API) corre contra PostgreSQL 18 en una base efímera del proyecto Compose (`test_*` de pytest-django sobre el servicio `db`, tanto en `test_unit` como en `test_integration`, donde la ejecuta el servicio `integration-tests` del perfil `test`; `db` es un servicio base, `infra.md` §1), creada con todas las migraciones. Nunca SQLite: las exclusiones GiST, las FK compuestas, los disparadores y `select_for_update` no existen o no se comportan igual.
-- **Seguridad en cada endpoint**: sin sesión → 401; rol sin permiso → 403; recurso de otro usuario → 403/404 según el contrato (IDOR); CSRF exigido en métodos que escriben.
+- **Deterministas**: la hora la fija el puerto de reloj (`FixedClock` de `fleet-test-support`) en el backend y `vi.setSystemTime` en el frontend; los temporizadores del `worker` se prueban con el tiempo de tokio pausado (`#[tokio::test(start_paused = true)]`); nada de `sleep`; sin red externa (correo y WhatsApp con dobles; la API en el frontend con MSW); los datos los crea cada prueba con constructores, nunca compartidos ni de producción.
+- **Fechas límite**: toda regla con vencimientos o umbrales (licencias, documentos de empresa y de unidad, garantías, mantenimientos, llantas, puntos de licencia, semana de inspección) se prueba en el límite exacto, un día o kilómetro antes y uno después, en `America/Guayaquil`.
+- **Reloj congelado**: el código obtiene la hora del puerto `Clock` de `core` (nunca `Utc::now()` fuera de `SystemClock`, `backend.md` §1) y las pruebas lo fijan. Las reglas por fecha se prueban además alrededor de la medianoche local (p. ej. 23:59 y 00:00 en `America/Guayaquil`, que en UTC ya son el día siguiente) y con registros de fecha atrasada (enganches, lecturas).
+- **Base de datos real**: toda prueba que toca la base (servicios, selectores, `db`, API, esquema) crea su propia base con `fleet_test_support::TestDb::new().await`:
+  - la crea el rol de pruebas `fleet_test` como `test_<uuid>` a partir de `template1`, sobre el servicio `db` del proyecto Compose (`infra.md` §1), en `test_unit` y en `test_integration`;
+  - aplica todas las migraciones con `SET ROLE fleet_owner` en cada conexión (`after_connect`), para que los objetos tengan el mismo propietario y privilegios que en producción (`database.md` §1, Roles, Pruebas);
+  - entrega al código bajo prueba un pool con `SET ROLE fleet_app` (los privilegios del rol de ejecución) y otro con `fleet_owner` solo para las pruebas del esquema;
+  - se borra al terminar (`DROP DATABASE ... WITH (FORCE)` desde el `Drop` del guardián).
+  Nunca SQLite ni una base simulada: las exclusiones GiST, las FK compuestas, los disparadores, los privilegios por columna y `FOR UPDATE` no existen o no se comportan igual.
+- **Seguridad en cada endpoint**: sin sesión → 401; rol sin permiso → 403; recurso de otro usuario → 403 o 404 según el contrato (IDOR); en métodos que escriben, sin `X-CSRF-Token`, con un token de otra sesión o con un `Origin` distinto → 403.
 - **Trazabilidad**: las operaciones críticas comprueban el registro de auditoría (valores anteriores y nuevos, actor, IP); las entidades históricas comprueban que no se borran físicamente.
-- **Alertas**: cada regla de alerta prueba generación, no duplicación (evaluar dos veces y por evento + periódica produce una sola alerta abierta) y el ciclo de vida acordado.
-- El backend en pruebas usa `config.settings.test` (Celery en modo `eager`, almacenamiento de archivos temporal, hash de contraseñas rápido solo en pruebas).
+- **Alertas**: cada regla de alerta prueba la generación, la no duplicación (evaluar dos veces, y por evento más periódica, produce una sola alerta abierta) y el ciclo de vida acordado.
+- **Trabajos**: no hay modo "eager". La prueba ejecuta de forma explícita los trabajos encolados con `fleet_test_support::run_pending_jobs(&state)`, que usa el mismo despacho que el `worker`, y comprueba su efecto. Así se prueba también que el caso de uso encola dentro de su transacción (un caso de uso que falla no deja trabajos).
+- El backend en pruebas usa `AppConfig::for_tests()`: almacenamiento de archivos en un directorio temporal propio de la prueba y parámetros de Argon2 bajos (solo con `FLEET_ENV=test`).
 - Una corrección de error lleva la prueba que lo reproduce, que falla antes del arreglo.
 
 ## 2. Estructura de directorios
 ```
-tests/                              # qa-automation (paths.tests)
-  pyproject.toml                    # configuración de pytest, ruff y mypy para tests/ (mismas reglas que
-                                    # src/backend/pyproject.toml; solo se añade permitir assert, S101)
-  conftest.py                       # fixtures compartidas (clientes por rol, contrato)
-  integration/                      # API contra PostgreSQL real y validación contra el contrato
-    smoke/                          # comunicación entre servicios (Fase 2)
-    <module>/test_<feature>_api.py
-  business_rules/                   # escenarios de reglas de negocio de extremo a extremo vía API
-    <module>/test_<regla>.py
+tests/                              # qa-automation (paths.tests); paquete fleet-tests del workspace
+  Cargo.toml                        # package.workspace = "../src/backend", autotests = false,
+                                    # [lib] path = "support/lib.rs" y un [[test]] por suite
+  support/                          # biblioteca común: aplicación en proceso, clientes por rol,
+    lib.rs  client.rs  contract.rs  #   validador de contrato
+  integration/                      # suite `integration` (integration-engineer): API contra PostgreSQL
+    main.rs                         #   real y validación contra el contrato
+    <module>/<feature>_api.rs
+    smoke/                          # suite `smoke` (Fase 2): pila Compose real por HTTP
+      main.rs
+  business_rules/                   # suite `business_rules`: reglas de negocio de extremo a extremo vía API
+    main.rs
+    <module>/<rule>.rs
   e2e/                              # Playwright (Fase 8, con su ADR)
-src/backend/apps/<app>/tests/       # unitarias de backend (backend-developer y database-engineer)
+src/backend/crates/<módulo>/src/**  # unitarias de dominio en #[cfg(test)] mod tests (backend-developer)
+src/backend/crates/<módulo>/tests/  # unitarias con base de servicios, selectores, db y API (backend-developer)
+src/backend/crates/schema-tests/    # pruebas del esquema (database-engineer, database.md §4)
+src/backend/crates/test-support/    # TestDb, constructores, reloj fijo, run_pending_jobs (backend-developer)
 src/frontend/src/**/<Nombre>.test.tsx  # unitarias de frontend (frontend-developer)
 ```
 - Coincide con `factory.config.json → paths.tests` (`tests/*`); `tests/integration/` es además de integration-engineer.
-- El servicio `integration-tests` usa la imagen de desarrollo del backend (con el grupo `dev`: pytest, ruff, mypy), monta `tests/` como directorio de trabajo, el código del backend y `docs/api/openapi.yaml` (solo lectura) y por defecto ejecuta `pytest` sobre `tests/integration/` y `tests/business_rules/`. El comando `lint` lo reutiliza, sin dependencias (`--no-deps`), para ejecutar `ruff` y `mypy` sobre `tests/` (§6).
+- Una suite es un solo binario de pruebas (`main.rs` con `mod` por módulo): compila más rápido que un binario por archivo. `integration/main.rs` no incluye `smoke/`, que es su propia suite.
+- `fleet-tests` es miembro del workspace de `src/backend/` (`backend.md` §2): comparte `Cargo.lock`, lints y versiones. Sus dependencias de desarrollo se declaran en `tests/Cargo.toml` con `workspace = true` cuando ya existen en `[workspace.dependencies]`; si hace falta una nueva, la tarea lo indica y la revisa code-reviewer.
+- El servicio `integration-tests` (perfil `test`, `infra.md` §1) usa la imagen de desarrollo del backend, monta `src/backend/`, `tests/` y `docs/api/openapi.yaml` (solo lectura), depende de `db` y, para la suite `smoke`, de `proxy` y `backend` sanos, y por defecto ejecuta `cargo nextest run -p fleet-tests --locked`.
+- El comando `lint` analiza `tests/` junto con el resto del workspace en el servicio `backend-dev` (§6).
 
 ## 3. Patrones arquitectónicos
 - Obligatorios según `docs/ARCHITECTURE.md` §Patrones obligatorios. En este stack:
-- **Pirámide**: muchas pruebas de `domain` sin BD; pruebas de `services` con BD; pocas de API por endpoint; las de extremo a extremo solo para flujos críticos (inspección, entrega y devolución).
-- **Fábricas** (`factory_boy`) en lugar de fixtures JSON; una fábrica por modelo, con valores mínimos válidos.
-- **Pruebas de contrato**: las respuestas de la API en `tests/integration/` se validan contra `docs/api/openapi.yaml` con `openapi-core`; un campo o código de estado fuera del contrato hace fallar la prueba.
-- **Meta-prueba de permisos**: una prueba recorre todas las rutas de la API y falla si alguna vista no declara permisos (RBAC denegado por defecto).
-- **Dobles de prueba** para puertos externos (canales de notificación, reloj, almacenamiento); nunca se simula el propio código bajo prueba.
-- **Concurrencia real con dos transacciones**: las invariantes entre filas se prueban con dos conexiones y dos transacciones abiertas a la vez, no con llamadas en serie. Mecánica común: `@pytest.mark.django_db(transaction=True)`, dos hilos (cada uno con su propia conexión de Django, cerrada al terminar) sincronizados con `threading.Barrier` para que ambos lleguen al punto crítico antes de confirmar. Sin `sleep`. Marcador `@pytest.mark.concurrency`. Según lo que exija el criterio de aceptación, la prueba comprueba uno de dos resultados:
-  - **Exclusión** (solo una operación puede aplicarse): exactamente una confirma y la otra recibe el error tipado esperado (traducido de la restricción por nombre), también cuando primero espera al bloqueo y luego falla. Casos: una asignación activa por unidad y conductor sin asignaciones incompatibles, un enganche por remolcado sin solapes, placa duplicada (AC-VEH-02), doble finalización de una inspección (AC-INS-04), montajes de llantas en la misma posición, deduplicación de alertas (una sola abierta por clave).
+- **Pirámide**: muchas pruebas de `domain` sin base; pruebas de `service` con base; pocas de API por endpoint; las de extremo a extremo solo para flujos críticos (inspección, entrega y devolución).
+- **Constructores** (`fleet_test_support::fixtures`) en lugar de datos fijos en archivos: uno por entidad, con valores mínimos válidos y métodos para cambiar lo que la prueba necesita (`fixtures::vehicle().plate("PBA-1234").insert(&mut conn).await`). Insertan con SQL directo como `fleet_owner` solo lo que el servicio no puede crear; el resto, a través del servicio.
+- **Pruebas de contrato**: `support::contract` carga `docs/api/openapi.yaml` con `serde-saphyr`, localiza la operación (método y ruta) y valida el código de estado y el cuerpo de cada respuesta con `jsonschema` (JSON Schema 2020-12, el dialecto de OpenAPI 3.1, con las `$ref` resueltas dentro del documento). Un campo, un código de estado o una ruta fuera del contrato hace fallar la prueba.
+- **Meta-prueba de permisos**: compara la tabla de rutas que guarda `core::http::Routes` con las operaciones del contrato: toda operación del contrato tiene una ruta registrada, toda ruta tiene un acceso declarado, las rutas `Public` son exactamente las de la lista permitida (inicio de sesión, salud y las que fije el contrato) y una petición sin sesión a cada ruta no pública responde 401.
+- **Dobles de prueba** para los puertos externos (`FixedClock`, `InMemoryChannel` para los canales de notificación, almacenamiento en un directorio temporal); escritos a mano, sin crates de simulación. Nunca se simula el propio código bajo prueba.
+- **Concurrencia real con dos transacciones**: las invariantes entre filas se prueban con dos conexiones y dos transacciones abiertas a la vez, no con llamadas en serie. Mecánica común: `#[tokio::test(flavor = "multi_thread", worker_threads = 2)]`, dos tareas con su propia conexión del pool de `fleet_app`, sincronizadas con `tokio::sync::Barrier` para que ambas lleguen al punto crítico antes de confirmar. Sin `sleep`. El nombre de la prueba empieza por `concurrency_` (filtro de nextest `test(/concurrency_/)`). Según lo que exija el criterio de aceptación, la prueba comprueba uno de dos resultados:
+  - **Exclusión** (solo una operación puede aplicarse): exactamente una confirma y la otra recibe el error tipado esperado (traducido de la restricción por nombre), también cuando primero espera al bloqueo y luego falla. Casos: una asignación activa por unidad y conductor sin asignaciones incompatibles, un enganche por remolcado sin solapes, placa duplicada (AC-VEH-02), doble finalización de una inspección (AC-INS-04), montajes de llantas en la misma posición, deduplicación de alertas (una sola abierta por clave), dos `worker` que no ejecutan el mismo trabajo.
   - **Serialización** (ambas operaciones deben aplicarse): las dos confirman, ninguna se pierde y el estado final es igual al de **algún orden secuencial** de las dos (se comprueba contra los resultados posibles calculados en serie). Casos: dos cambios de puntos de licencia simultáneos (AC-DRV-10), desenganche simultáneo a una lectura de kilometraje (AC-ENG-09, tercer caso), lecturas de kilometraje simultáneas cuando ambas son válidas.
-  - Son obligatorias desde la Fase 3 (kilometraje, enganche y placa única), en la Fase 5 (puntos de licencia y finalización de inspecciones) y en la Fase 6 (asignaciones), y en la fase de cada invariante nueva de la lista; van en `test_integration` o en las unitarias de `services` de la app.
-- **Objetos creados por `RunSQL`**: prueba de presencia por nombre en `pg_constraint` y `pg_trigger` y prueba de comportamiento de cada uno (`database.md` §1 y §4).
+  - Son obligatorias desde la Fase 3 (kilometraje, enganche y placa única), en la Fase 4 (deduplicación de alertas y cola de trabajos), en la Fase 5 (puntos de licencia y finalización de inspecciones) y en la Fase 6 (asignaciones), y en la fase de cada invariante nueva de la lista; van en las pruebas de `service` del crate o en `test_integration`.
+- **Objetos del esquema con lista cerrada** (FK compuestas, disparadores, función `SECURITY DEFINER`): prueba de presencia por nombre en `pg_constraint`, `pg_trigger` y `pg_proc` y prueba de comportamiento de cada uno (`database.md` §1 y §4).
 
 ## 4. Frameworks de testing
-- Unitarias: backend `pytest` + `pytest-django` + `factory_boy` + `time-machine` + `pytest-cov`, con las pruebas que usan BD contra el servicio `db` de Compose (pytest-django crea la base `test_*` desde las migraciones y la destruye al terminar); frontend Vitest + Testing Library + `jsdom` + MSW → comando `test_unit`. Las herramientas son las de ADR-001; las pruebas de concurrencia usan solo la biblioteca estándar (`threading`), sin dependencias nuevas.
-- Integración: `pytest` + `pytest-django` + `APIClient` de DRF + `openapi-core`, contra PostgreSQL y Redis efímeros del proyecto Compose → comando `test_integration`.
+- Unitarias → comando `test_unit`:
+  - backend: arnés de `cargo test` ejecutado con `cargo nextest run --workspace --exclude fleet-tests` (un proceso por prueba, salida legible), `#[tokio::test]`, `fleet-test-support` sobre el servicio `db` de Compose; cobertura con `cargo llvm-cov`;
+  - frontend: Vitest + Testing Library + `jsdom` + MSW (ADR-001).
+- Integración → comando `test_integration`: `fleet-tests` con el router completo en proceso (`tower::ServiceExt::oneshot` y `http-body-util` para leer cuerpos), `jsonschema` + `serde-saphyr` para el contrato y `reqwest` (con rustls) para la suite `smoke` contra `proxy`. Las pruebas de concurrencia usan solo tokio, sin dependencias nuevas.
 - Extremo a extremo: Playwright en la Fase 8 (requiere ADR y cambio de comandos con aprobación).
-- Ubicación y nomenclatura de archivos: `test_<tema>.py` (pytest) y `<Nombre>.test.ts(x)` (Vitest).
+- Ubicación y nomenclatura de archivos: `<capa>_<tema>.rs` en `crates/<módulo>/tests/`, `<feature>_api.rs` y `<rule>.rs` en `tests/`, y `<Nombre>.test.ts(x)` (Vitest).
 
 ## 5. Convenciones de nomenclatura
 | Elemento | Convención | Ejemplo |
 |---|---|---|
-| Archivos | `test_<capa>_<tema>.py` / `<Nombre>.test.tsx` | `test_services_odometer.py`, `InspectionForm.test.tsx` |
-| Clases / tipos | agrupación opcional `Test<Comportamiento>`; fábricas `<Modelo>Factory` | `TestOdometerCorrection`, `VehicleFactory` |
-| Funciones / variables | `test_<resultado>_when_<condición>` (pytest); `it("<hace algo> cuando <condición>")` (Vitest) | `test_rejects_reading_when_lower_than_last_confirmed` |
-| Marcadores | `@pytest.mark.<tipo>` solo si hacen falta para filtrar | `@pytest.mark.slow` |
+| Archivos | `<capa>_<tema>.rs` / `<feature>_api.rs` / `<Nombre>.test.tsx` | `service_odometer.rs`, `vehicles_api.rs`, `InspectionForm.test.tsx` |
+| Clases / tipos | dobles `Fixed<Puerto>` o `InMemory<Puerto>`; constructores `<Entidad>Builder` creados por `fixtures::<entidad>()` | `FixedClock`, `InMemoryChannel`, `fixtures::vehicle()` |
+| Funciones / variables | `<resultado>_when_<condición>` en `snake_case` (Rust); `it("<hace algo> cuando <condición>")` (Vitest); prefijo `concurrency_` en las de concurrencia | `rejects_reading_when_lower_than_last_confirmed`, `concurrency_only_one_active_assignment` |
+| Agrupación | `mod` por comportamiento dentro del archivo, solo si ayuda a leer | `mod odometer_correction` |
 | Tablas / columnas (BD) | no aplica | — |
 
 ## 6. Herramientas de análisis estático
-- Linter / formateador: el código de prueba pasa por los mismos linters que el código de producción → comando `lint`. Backend: `ruff` y `mypy` en el contenedor `backend` (incluye `apps/*/tests/`). `tests/`: `ruff check`, `ruff format --check` y `mypy` en el servicio `integration-tests` con `tests/pyproject.toml` (§2). Frontend: ESLint y Prettier.
-- Seguridad / dependencias: las herramientas de prueba son dependencias de desarrollo y entran en `pip-audit` y `npm audit` → comando `security_scan`.
-- Cobertura: `pytest-cov` (objetivo 80 % en `domain` y `services` desde la Fase 3) y `vitest --coverage` con el proveedor `@vitest/coverage-v8` (ADR-001) como informe (sin umbral hasta acordarlo).
+- Linter / formateador: el código de prueba pasa por los mismos linters que el de producción → comando `lint`. Backend y `tests/`: `cargo fmt --all --check` y `cargo clippy --workspace --all-targets --locked -- -D warnings` en el servicio `backend-dev` (incluye `crates/*/tests/`, `fleet-test-support`, `schema-tests` y `fleet-tests`; en código de prueba se permiten `unwrap` y `expect`, `backend.md` §1). Frontend: ESLint y Prettier.
+- Seguridad / dependencias: las herramientas de prueba son dependencias de desarrollo y entran en `cargo deny check` y `npm audit` → comando `security_scan`.
+- Cobertura: `cargo llvm-cov` (objetivo 80 % de líneas en `domain` y `service` desde la Fase 3, medido por archivo) y `vitest --coverage` con el proveedor `@vitest/coverage-v8` (ADR-001) como informe (sin umbral hasta acordarlo).

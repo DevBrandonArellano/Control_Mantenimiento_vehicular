@@ -8,7 +8,7 @@ paths:
 # Reglas de stack — Frontend (React 19 · TypeScript 6.0 · Vite 8 · Tailwind CSS 4 · Node.js 26 LTS)
 
 > Especializa las reglas generales (`coding-standards.md`, `testing-policy.md`, `security-policy.md`, `documentation-policy.md`); no las contradice. Si hay conflicto, gana la general salvo un ADR aprobado.
-> Origen: ADR-001. Dueño: software-architect. Cambios: solo con tu aprobación.
+> Origen: ADR-001 (la cabecera CSRF la ajusta ADR-002). Dueño: software-architect. Cambios: solo con tu aprobación.
 
 ## 1. Estándares de programación
 - TypeScript 6.0.x en modo `strict` (más `noUncheckedIndexedAccess`, `noImplicitOverride`, `exactOptionalPropertyTypes`). Prohibido `any` explícito (usa `unknown` y estrecha) y `@ts-ignore` (usa `@ts-expect-error` con motivo y `ISSUE-NNN`). TypeScript 7 (compilador nativo) se adopta con un ADR cuando `typescript-eslint` lo soporte.
@@ -18,7 +18,7 @@ paths:
 - **Permisos**: ocultar o deshabilitar una opción según los permisos de `/me` es solo usabilidad; nunca sustituye la verificación del backend.
 - Tipos de la API generados desde el contrato: `openapi-typescript` produce `src/types/api.gen.ts` a partir de `docs/api/openapi.yaml` (script `npm run gen:api`). El archivo generado no se edita a mano ni se duplican sus tipos.
 - Estado: estado de servidor con TanStack Query (caché, reintentos, invalidación); estado local con `useState`/`useReducer`; sesión y usuario actual en un contexto. Sin librería de estado global.
-- HTTP: un único cliente en `src/services/http.ts` sobre `fetch`, con `credentials: "same-origin"`, envío de la cabecera `X-CSRFToken` en métodos que escriben, y conversión de la respuesta de error del contrato en un `ApiError` tipado (`code`, `message`, `fields`). Ningún componente llama a `fetch` directamente.
+- HTTP: un único cliente en `src/services/http.ts` sobre `fetch`, con `credentials: "same-origin"`, envío de la cabecera `X-CSRF-Token` en métodos que escriben (el token lo entrega el backend como fije el contrato y se guarda solo en memoria, nunca en `localStorage` ni `sessionStorage`; `backend.md` §3), y conversión de la respuesta de error del contrato en un `ApiError` tipado (`code`, `message`, `fields`). Ningún componente llama a `fetch` directamente.
 - Seguridad: sin `dangerouslySetInnerHTML` (si fuese imprescindible, requiere revisión de security-engineer); sin tokens ni datos personales en `localStorage`/`sessionStorage` (la sesión va en cookie `HttpOnly`); URLs construidas con `URL`/`URLSearchParams`, nunca concatenando datos del usuario. La SPA cumple la CSP de producción de `infra.md` §3 (sin `'unsafe-inline'` ni `'unsafe-eval'`): sin `<script>` ni `<style>` en línea en `index.html`, sin `eval` ni `new Function`, fuentes e iconos servidos desde el propio origen; las vistas previas de fotos usan `URL.createObjectURL` (`blob:`).
 - Formularios con `react-hook-form`; tablas con filtros, búsqueda y paginación del lado del servidor mediante un componente compartido `DataTable`.
 - Fechas y moneda: formateo con `Intl` en `src/utils/format.ts`, locale `es-EC`, zona `America/Guayaquil`, moneda USD. La API intercambia fechas ISO 8601.
@@ -50,7 +50,7 @@ src/frontend/
     utils/            # utilidades puras (formato de fechas, moneda, números)
     styles/           # entrada de Tailwind
 ```
-- Módulos: `auth`, `dashboard`, `vehicles` (incluye el enganche), `documents`, `drivers`, `maintenance`, `tires`, `inspections`, `incidents` (si P21 lo confirma), `assignments`, `alerts` (centro de notificaciones), `reports`, `users`, `audit`, `catalogs` (pantalla que agrupa los catálogos de cada app del backend). Se crean cuando su fase llega, no antes.
+- Módulos: `auth`, `dashboard`, `vehicles` (incluye el enganche), `documents`, `drivers`, `maintenance`, `tires`, `inspections`, `incidents` (si P21 lo confirma), `assignments`, `alerts` (centro de notificaciones), `reports`, `users`, `audit`, `catalogs` (pantalla que agrupa los catálogos de cada módulo del backend). Se crean cuando su fase llega, no antes.
 - Coincide con `factory.config.json → paths.frontend` (`src/frontend/*`).
 - Diferencia con la especificación §15: no hay `src/pages` de primer nivel; las páginas viven en `modules/<module>/pages` para que cada funcionalidad quede junta (justificación en `docs/ARCHITECTURE.md` §Estructura de carpetas). Se añade `src/app` para el arranque y `src/styles`.
 - Las pruebas unitarias van junto al código (`*.test.ts(x)`); ver `testing.md`.
