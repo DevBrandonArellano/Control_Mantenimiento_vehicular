@@ -4,7 +4,7 @@
 -- ningún rol de la aplicación tiene CREATEDB.
 -- Requiere 01-roles.sql. Idempotente.
 --
--- Uso: pytest-django inicia sesión con fleet_test, que crea y borra las bases test_*
+-- Uso: el ejecutor de pruebas inicia sesión con fleet_test, que crea y borra las bases test_*
 -- (CREATEDB; se copian de template1). En cada conexión a una base test_* la configuración
 -- de pruebas ejecuta SET ROLE fleet_owner, para que las migraciones creen los objetos con
 -- el mismo propietario que en producción; las pruebas de privilegios usan SET ROLE fleet_app.

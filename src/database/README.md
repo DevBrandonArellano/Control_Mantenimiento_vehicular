@@ -14,6 +14,7 @@
 | `initdb/sql/session-secrets.sql` | Se incluye en las sesiones que fijan credenciales (01 y 02): `session-base.sql`, sin registro de sentencias y `password_encryption = 'scram-sha-256'` |
 | `initdb/sql/query-role-exists.sql` | Consulta de solo lectura que usa el script para saber si existe `fleet_test` |
 | `scripts/verify-roles.sh` + `verify-roles.sql` | Comprueba contra una base real roles, pertenencias y privilegios (`pg_roles`, `pg_auth_members`, `pg_has_role`, `has_*_privilege`, `aclexplode`). Solo lee |
+| `tests/test_review_regressions.sh` | Pruebas de regresión de `database-engineer` para las correcciones de la revisión (ISSUE-048, 050, 051, 052 y 053), con `psql` y `docker` falsos; reutiliza `tests/database/lib.sh`. Sin Docker: `bash src/database/tests/test_review_regressions.sh` |
 
 Los `.sql` están en `initdb/sql/` para que el entrypoint de la imagen no los ejecute por su cuenta: solo procesa el primer nivel del directorio.
 
@@ -52,6 +53,10 @@ Las tablas aún no existen, así que estos privilegios los concede o revoca la m
 | `FLEET_TEST_PASSWORD` | No | Solo en `compose.override.yaml`. Si falta, `fleet_test` no se crea |
 
 - Cada credencial admite `<VARIABLE>_FILE` (ruta de un secreto de Docker), como `POSTGRES_PASSWORD_FILE`. Definir las dos variantes es un error.
+- Nada se recorta en silencio:
+  - la variable se toma tal cual y no admite ningún salto de línea, tampoco al final;
+  - del archivo de `_FILE` se descarta **exactamente un** `\n` final (LF). Dos o más, o un `\r` final (archivo con final CRLF), son un error que nombra la variable `_FILE`;
+  - un `_FILE` que apunta a un archivo vacío (o con solo `\n`) es un error, también `FLEET_TEST_PASSWORD_FILE`. Solo la **variable** vacía (`FLEET_TEST_PASSWORD=""` o `FLEET_TEST_PASSWORD_FILE=""`) significa "sin rol de pruebas".
 - `FLEET_APP_PASSWORD` y `FLEET_TEST_PASSWORD`: mínimo 16 caracteres, distintas entre sí y en claro (un texto con forma de hash de PostgreSQL se rechaza).
 - `db` **nunca** recibe la contraseña en claro de `fleet_owner`: si llega `FLEET_OWNER_PASSWORD` o `FLEET_OWNER_PASSWORD_FILE`, el script falla. Esa contraseña solo la recibe el servicio `migrate` (`database.md` § 1, `infra.md` § 1).
 - Todo se valida antes de cambiar nada; los mensajes de error nombran la variable, nunca su valor.
@@ -74,7 +79,7 @@ Las tablas aún no existen, así que estos privilegios los concede o revoca la m
   - desarrollo: `bash src/database/scripts/verify-roles.sh --compose --expect-test-role`
   - producción: `bash src/database/scripts/verify-roles.sh --compose`
   - fuera de Compose: `bash src/database/scripts/verify-roles.sh --database <base>`, con la conexión en las variables de libpq.
-  Imprime `PASS`/`FAIL` por comprobación y sale con código distinto de 0 si alguna falla. Las comprobaciones que dependen de tablas de la Fase 3 pasan trivialmente mientras no existan; las que necesitan las listas de tablas protegidas, de solo inserción y de columnas son de la prueba de integración de privilegios de la Fase 3.
+  Imprime `PASS`/`FAIL` por comprobación y siempre ejecuta las dos pasadas (base de la aplicación y `template1`). Sale con 0 si todo pasa, con 1 si alguna comprobación falla y con 2 ante un error de uso, sin consultar la base: opción desconocida, `--database` sin valor, `--compose` y `--database` a la vez, ninguna base indicada fuera de Compose, o un servicio `db` sin `POSTGRES_DB` (en ese caso `--compose` solo lee el entorno del contenedor). Las comprobaciones que dependen de tablas de la Fase 3 pasan trivialmente mientras no existan; las que necesitan las listas de tablas protegidas, de solo inserción y de columnas son de la prueba de integración de privilegios de la Fase 3.
 
 ## Seguridad de las sesiones de superusuario
 Los scripts de `initdb/` y `verify-roles.sql` se ejecutan como superusuario en bases cuyo esquema `public` es de `fleet_owner`, que podría haber dejado allí funciones u operadores con el nombre de los de `pg_catalog` (CVE-2018-1058). Por eso toda sesión fija `search_path = pg_catalog, pg_temp` antes de cualquier otra sentencia, las funciones se llaman calificadas (`pg_catalog.`) y las comparaciones de `verify-roles.sql` usan tipos idénticos u operadores calificados (`OPERATOR(pg_catalog.<@)`).

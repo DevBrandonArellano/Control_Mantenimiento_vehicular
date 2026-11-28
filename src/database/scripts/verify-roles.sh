@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Comprueba roles, pertenencias y privilegios de PostgreSQL con verify-roles.sql, en la base
 # de la aplicación (clúster + base) y en template1 (lo que heredan las bases test_*).
-# Solo lee catálogos. Sale con código 0 si todo es PASS y distinto de 0 si algo falla.
+# Solo lee catálogos. Sale con 0 si todo es PASS, con 1 si algo falla y con 2 ante un error
+# de uso (sin consultar la base).
 #
 # Uso:
 #   verify-roles.sh [--compose] [--expect-test-role] [--database <nombre>]
@@ -9,10 +10,12 @@
 #   --compose            ejecuta psql dentro del servicio db de Docker Compose
 #                        (docker compose exec -T db), como su superusuario y contra
 #                        POSTGRES_DB del contenedor. Se lanza desde cualquier directorio del
-#                        repositorio con la pila levantada.
+#                        repositorio con la pila levantada. Si db no define POSTGRES_DB,
+#                        sale con 2 sin consultar la base.
 #   --expect-test-role   desarrollo y pruebas: fleet_test debe existir. Sin esta opción
 #                        (producción) fleet_test no debe existir.
-#   --database <nombre>  sin --compose: base de la aplicación (por defecto PGDATABASE).
+#   --database <nombre>  sin --compose (juntas son un error de uso): base de la aplicación
+#                        (por defecto PGDATABASE).
 #                        La conexión usa las variables estándar de libpq (PGHOST, PGPORT,
 #                        PGUSER, PGPASSWORD o ~/.pgpass); no se pasan contraseñas por
 #                        argumentos.
@@ -28,6 +31,7 @@ readonly TEMPLATE_DATABASE="template1"
 readonly CONTAINER_APP_DATABASE="@app"
 
 use_compose=false
+database_option_given=false
 expect_test_role=off
 app_database="${PGDATABASE:-}"
 
@@ -49,6 +53,7 @@ parse_arguments() {
             --database)
                 (( $# >= 2 )) || die "--database necesita un nombre."
                 app_database="$2"
+                database_option_given=true
                 shift
                 ;;
             -h|--help) usage; exit 0 ;;
@@ -56,6 +61,28 @@ parse_arguments() {
         esac
         shift
     done
+    # En --compose la base es la POSTGRES_DB del contenedor: no se ignora --database en
+    # silencio (ISSUE-051).
+    if [[ "${use_compose}" == true && "${database_option_given}" == true ]]; then
+        die "--compose y --database no se pueden usar a la vez: con --compose la base es la POSTGRES_DB del servicio db."
+    fi
+}
+
+# Antes de las dos pasadas: sin POSTGRES_DB en db no hay base de la aplicación
+# (initdb/10-fleet-roles.sh la exige) y es un error de uso, no un FAIL (CA-13, ISSUE-050).
+# Solo lee el entorno del contenedor; no consulta la base.
+require_compose_app_database() {
+    local answer
+
+    # shellcheck disable=SC2016  # la variable se expande en el contenedor, no aquí
+    answer="$(cd "${REPO_ROOT}" && docker compose exec -T db \
+        sh -c 'if [ -n "${POSTGRES_DB:-}" ]; then echo defined; else echo undefined; fi')" \
+        || { printf 'verify-roles: ERROR: no se pudo consultar el servicio db (¿está levantada la pila?).\n' >&2; exit 1; }
+    case "${answer}" in
+        defined) ;;
+        undefined) die "el servicio db no define POSTGRES_DB." ;;
+        *) printf 'verify-roles: ERROR: respuesta inesperada del servicio db.\n' >&2; exit 1 ;;
+    esac
 }
 
 # run_verify <base> <scope>
@@ -91,6 +118,7 @@ main() {
 
     local target_app_database
     if [[ "${use_compose}" == true ]]; then
+        require_compose_app_database
         target_app_database="${CONTAINER_APP_DATABASE}"
     else
         [[ -n "${app_database}" ]] || die "indica la base con --database o PGDATABASE."

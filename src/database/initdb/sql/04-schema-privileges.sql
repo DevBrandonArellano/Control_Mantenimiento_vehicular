@@ -9,8 +9,8 @@
 \ir session-base.sql
 
 -- btree_gist: restricciones de exclusión con "=" sobre bigint (asignaciones, montajes,
--- enganches). La primera migración que la use la declara además con BtreeGistExtension();
--- como ya existe, ese CREATE EXTENSION IF NOT EXISTS no exige privilegios.
+-- enganches). La primera migración que la use la declara además (CREATE EXTENSION IF NOT
+-- EXISTS); como ya existe, esa sentencia no exige privilegios.
 CREATE EXTENSION IF NOT EXISTS btree_gist WITH SCHEMA public;
 
 -- Desde PostgreSQL 15 public pertenece a pg_database_owner. Las migraciones (SET ROLE

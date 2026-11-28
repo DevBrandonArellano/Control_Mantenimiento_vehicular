@@ -26,9 +26,12 @@
 #                                no se define y el rol no existe.
 #   Cada una admite la variante <VARIABLE>_FILE con la ruta de un secreto de Docker, como
 #   POSTGRES_PASSWORD_FILE en la imagen oficial. Definir las dos variantes es un error.
+#   Nada se recorta en silencio: la variable se toma tal cual (sin saltos de línea) y del
+#   archivo solo se descarta un \n final; un archivo vacío o con \r final es un error.
 #   Todas se validan antes de cambiar nada; los mensajes de error nunca incluyen sus valores.
 #
-# Qué NO hace (queda para las migraciones de Django de la Fase 3, con RunSQL y reverse_sql):
+# Qué NO hace (queda para las migraciones de la Fase 3, escritas con la herramienta de
+# migraciones del proyecto como SQL con su reversión):
 #   - DELETE de fleet_app en las tablas no protegidas y retirada de UPDATE en las de solo
 #     inserción (docs/database/integrity.md §5.1).
 #   - REVOKE del UPDATE de tabla y GRANT UPDATE (<columnas>) de fleet_app en vehicles_vehicle
@@ -38,7 +41,7 @@
 #     voided_at) en vehicles_odometer_reading (más is_confirmed si P5 crea la confirmación).
 #   - GRANT/REVOKE CREATE temporal en public a fleet_odometer_writer para el ALTER FUNCTION
 #     ... OWNER de vehicles_odometer_reading_apply_km_fn, y su REVOKE EXECUTE FROM PUBLIC.
-#   - BtreeGistExtension() en la primera migración que use una restricción de exclusión.
+#   - Declarar también btree_gist en la primera migración que use una restricción de exclusión.
 # Esas tablas aún no existen; concederlo aquí no es posible y ampliaría privilegios a ciegas.
 
 # La imagen oficial "sourcea" los *.sh sin bit de ejecución: en ese caso se relanza en un
@@ -68,6 +71,11 @@ readonly BASE64_TEXT='([A-Za-z0-9+/]{4})*([A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?
 readonly SCRAM_KEY='[A-Za-z0-9+/]{43}='
 readonly SCRAM_VERIFIER_PATTERN='^SCRAM-SHA-256[$]([0-9]{1,9}):('"${BASE64_TEXT}"')[$]'"${SCRAM_KEY}:${SCRAM_KEY}"'$'
 readonly SCRAM_VERIFIER_FORMAT='SCRAM-SHA-256$<iteraciones>:<sal>$<StoredKey>:<ServerKey>'
+readonly LINE_FEED=$'\n'
+readonly CARRIAGE_RETURN=$'\r'
+# Se añade tras leer un archivo para que la sustitución de órdenes no recorte sus saltos de
+# línea finales.
+readonly END_OF_FILE_MARK='.'
 
 log() {
     printf 'fleet-initdb: %s\n' "$1"
@@ -78,21 +86,45 @@ die() {
     exit 1
 }
 
-# Devuelve en stdout el valor de VAR o el contenido del archivo de VAR_FILE.
+# read_secret <VAR> <variable de salida>: guarda en la variable de salida el valor de VAR o
+# el contenido del archivo de VAR_FILE. No se devuelve por $(...) porque eso recortaría en
+# silencio los saltos de línea finales (ISSUE-052, ISSUE-053): la variable se toma tal cual
+# y del archivo se descarta exactamente un \n final, el que deja un editor. Un archivo que
+# queda vacío es un error, no "sin definir" (ISSUE-048).
 read_secret() {
     local var_name="$1"
+    local output_name="$2"
     local file_var_name="${var_name}_FILE"
     local value="${!var_name:-}"
     local file_path="${!file_var_name:-}"
+    local content
 
     if [[ -n "${value}" && -n "${file_path}" ]]; then
         die "${var_name} y ${file_var_name} están definidas a la vez; usa solo una."
     fi
     if [[ -n "${file_path}" ]]; then
-        [[ -r "${file_path}" ]] || die "${file_var_name} apunta a un archivo que no se puede leer."
-        value="$(<"${file_path}")"
+        [[ -f "${file_path}" && -r "${file_path}" ]] \
+            || die "${file_var_name} apunta a un archivo que no se puede leer."
+        # cat y no $(<archivo): el bash de MSYS descarta el \r de un final CRLF con $(<...).
+        content="$(cat -- "${file_path}" && printf '%s' "${END_OF_FILE_MARK}")" \
+            || die "${file_var_name} apunta a un archivo que no se puede leer."
+        content="${content%"${END_OF_FILE_MARK}"}"
+        value="${content%"${LINE_FEED}"}"
+        [[ -n "${value}" ]] || die "falta ${var_name}: ${file_var_name} apunta a un archivo vacío."
     fi
-    printf '%s' "${value}"
+    printf -v "${output_name}" '%s' "${value}"
+}
+
+# Nombre de la variable por la que llegó la credencial, para los mensajes de error.
+secret_source() {
+    local var_name="$1"
+    local file_var_name="${var_name}_FILE"
+
+    if [[ -n "${!file_var_name:-}" ]]; then
+        printf '%s' "${file_var_name}"
+    else
+        printf '%s' "${var_name}"
+    fi
 }
 
 # APP_DATABASE: obligatoria, ni la base de mantenimiento ni una plantilla. La imagen pone
@@ -138,8 +170,16 @@ require_scram_verifier() {
 require_password() {
     local var_name="$1"
     local value="$2"
+    local source_name
 
     [[ -n "${value}" ]] || die "falta ${var_name} (o ${var_name}_FILE)."
+    source_name="$(secret_source "${var_name}")"
+    # Un \r final suele venir de un archivo guardado con final CRLF (Windows): quedaría dentro
+    # de la contraseña y los servicios no podrían iniciar sesión (ISSUE-048).
+    [[ "${value}" != *"${CARRIAGE_RETURN}" ]] \
+        || die "${source_name} termina en un retorno de carro (\\r; p. ej. un archivo con final CRLF): guárdalo con final LF."
+    [[ "${value}" != *["${LINE_FEED}${CARRIAGE_RETURN}"]* ]] \
+        || die "${source_name} contiene saltos de línea: la variable no admite ninguno y el archivo, solo un \\n final."
     if (( ${#value} < MIN_PASSWORD_LENGTH )); then
         die "${var_name} debe tener al menos ${MIN_PASSWORD_LENGTH} caracteres."
     fi
@@ -231,9 +271,9 @@ main() {
     reject_owner_plain_password
 
     local owner_verifier app_password test_password
-    owner_verifier="$(read_secret FLEET_OWNER_PASSWORD_SCRAM)"
-    app_password="$(read_secret FLEET_APP_PASSWORD)"
-    test_password="$(read_secret FLEET_TEST_PASSWORD)"
+    read_secret FLEET_OWNER_PASSWORD_SCRAM owner_verifier
+    read_secret FLEET_APP_PASSWORD app_password
+    read_secret FLEET_TEST_PASSWORD test_password
 
     require_scram_verifier FLEET_OWNER_PASSWORD_SCRAM "${owner_verifier}"
     require_password FLEET_APP_PASSWORD "${app_password}"
