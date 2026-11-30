@@ -20,6 +20,7 @@
 - TASK-011
 - TASK-012
 - TASK-013
+- TASK-014
 <!-- PRIORITY:END -->
 
 ## Tablero
@@ -38,7 +39,8 @@
 | 10 | TASK-010 | Fase 2: esqueleto de Django, DRF y Celery con conexión a PostgreSQL | code | PLANNED | R3 | backend-developer | MILESTONE-02 | TASK-009 |
 | 11 | TASK-011 | Fase 2: esqueleto de React, TypeScript, Vite y Tailwind | code | PLANNED | R2 | frontend-developer | MILESTONE-02 | TASK-009 |
 | 12 | TASK-012 | Fase 2: prueba de humo de la comunicación entre servicios | code | PLANNED | R2 | qa-automation | MILESTONE-02 | TASK-010,TASK-011 |
-| 13 | TASK-013 | Cambiar el backend a Rust: ADR-002, reglas de stack y arquitectura | docs | IN_PROGRESS | R3 | software-architect |  |  |
+| 13 | TASK-013 | Cambiar el backend a Rust: ADR-002, reglas de stack y arquitectura | docs | IN_REVIEW | R3 | software-architect |  |  |
+| 14 | TASK-014 | Rehacer la documentación de base de datos sin Django para el backend en Rust | docs | PLANNED | R3 | database-engineer | MILESTONE-02 | TASK-013 |
 
-_Actualizado: 2026-11-30 09:00_
+_Actualizado: 2026-11-30 10:00_
 <!-- GENERATED:END -->

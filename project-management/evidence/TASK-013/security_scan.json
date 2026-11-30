@@ -4,8 +4,8 @@
   "status": "FAIL",
   "exit_code": 127,
   "command": "bash infra/scripts/ensure-env.sh && docker compose run --rm -T --build --no-deps backend sh -c \"pip-audit --skip-editable && ruff check --select S . && python manage.py check --deploy --settings=config.settings.production --fail-level WARNING\" && docker compose run --rm -T --build --no-deps frontend npm audit --audit-level=high && docker compose --profile tools run --rm -T secret-scan",
-  "commit": "9e009162c5fc4a29a77e594e9bf819686fc26d6e",
+  "commit": "7a3c2d2ac9831686aab5cc6bc18e292f5b754f2d",
   "dirty": false,
   "workdir": "/d/BACSS/PRODUCTOS/Control_Mantenimiento_vehicular/.worktrees/TASK-013",
-  "date": "2026-11-27 19:25"
+  "date": "2026-11-30 09:29"
 }

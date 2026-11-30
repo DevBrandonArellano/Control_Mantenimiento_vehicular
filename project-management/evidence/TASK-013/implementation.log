@@ -1,0 +1,28 @@
+# TASK-013 — implementación
+# rama: task/TASK-013-cambiar-el-backend-a-rust-adr-002-reglas  head: 0e620db39232853abaf031e74dc77e9a08207859
+# fecha: 2026-11-30 09:53
+
+## Commits
+0e620db TASK-013: cerrar MINOR de la 3.ª revisión (resolver 3 y test-fixtures en cadena, pool de fleet_owner para constructores, barrido único antes de nextest, presupuesto de memoria en KiB comprobado y orden de búferes de imagen)
+a608907 TASK-013: constructores de prueba por módulo (test-fixtures), devolución del intento sin permiso de Argon2, factor de memoria de imágenes y correcciones menores de la 2.ª revisión
+7a3c2d2 TASK-013: corregir hallazgos de revisión (time en lugar de chrono, límites de concurrencia, pruebas obligatorias de sesión, perfiles de check-config, suites de shell de TASK-008)
+9e00916 TASK-013: reglas de stack, configuración y arquitectura para backend en Rust
+
+## Archivos cambiados
+.claude/rules/stack/backend.md
+.claude/rules/stack/database.md
+.claude/rules/stack/frontend.md
+.claude/rules/stack/infra.md
+.claude/rules/stack/testing.md
+docs/ARCHITECTURE.md
+factory.config.json
+
+## Diffstat
+ .claude/rules/stack/backend.md  | 304 ++++++++++++++++++++++---------
+ .claude/rules/stack/database.md | 148 ++++++++-------
+ .claude/rules/stack/frontend.md |   6 +-
+ .claude/rules/stack/infra.md    |  67 ++++---
+ .claude/rules/stack/testing.md  | 158 +++++++++++-----
+ docs/ARCHITECTURE.md            | 392 ++++++++++++++++++++++------------------
+ factory.config.json             |  12 +-
+ 7 files changed, 679 insertions(+), 408 deletions(-)

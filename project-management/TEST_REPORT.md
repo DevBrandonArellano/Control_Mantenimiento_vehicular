@@ -1,6 +1,6 @@
 # Test Report
 
-> Generado por los scripts de la fábrica el 2026-11-30 09:00. No editar a mano.
+> Generado por los scripts de la fábrica el 2026-11-30 10:00. No editar a mano.
 > Fuente: `project-management/evidence/`. Estados: PASS · FAIL · PENDING · STALE · NOT_CONFIGURED · EXEMPT · N/A
 
 ## Comandos configurados
@@ -18,7 +18,7 @@
 | Tarea | Estado | Riesgo | Implementación | Build | Unitarias | Integración | Lint | Seguridad | Documentación |
 |---|---|---|---|---|---|---|---|---|---|
 | TASK-008 | IN_PROGRESS | R3 | PENDING | EXEMPT | EXEMPT | EXEMPT | PENDING | EXEMPT | PASS |
-| TASK-013 | IN_PROGRESS | R3 | PASS | PENDING | PENDING | PENDING | PENDING | FAIL | PASS |
+| TASK-013 | IN_REVIEW | R3 | PASS | PENDING | PENDING | PENDING | PENDING | STALE | PASS |
 
 ## Última ejecución registrada por tarea
 
@@ -28,4 +28,4 @@
 - TASK-008 · build · FAIL · commit `99789de3` · 2026-11-25 15:14
 - TASK-008 · test_unit · FAIL · commit `99789de3` · 2026-11-25 15:14
 - TASK-008 · security_scan · FAIL · commit `a5993dde` · 2026-11-27 19:23
-- TASK-013 · security_scan · FAIL · commit `9e009162` · 2026-11-27 19:25
+- TASK-013 · security_scan · FAIL · commit `7a3c2d2a` · 2026-11-30 09:29

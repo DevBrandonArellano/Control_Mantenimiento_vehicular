@@ -2,7 +2,7 @@
 id: TASK-013
 title: Cambiar el backend a Rust: ADR-002, reglas de stack y arquitectura
 kind: docs
-status: IN_PROGRESS
+status: IN_REVIEW
 risk: R3
 milestone: 
 owner: software-architect
@@ -16,7 +16,7 @@ blocked_from:
 blocked_reason:
 risks: 
 created: 2026-11-27
-updated: 2026-11-27
+updated: 2026-11-30
 ---
 
 # TASK-013: Cambiar el backend a Rust: ADR-002, reglas de stack y arquitectura
@@ -57,3 +57,11 @@ _(technical-lead: ISSUE-NNN abiertos por esta tarea)_
 | 2026-11-27 19:20 | IMPLEMENTED → IN_REVIEW | evidencia comprobada por state.sh |
 | 2026-11-27 19:20 | especialistas [] → especialistas [security-engineer] | - |
 | 2026-11-27 19:28 | IN_REVIEW → IN_PROGRESS | Revisión: 5 MAJOR (ISSUE-063, 064, 065 de security-engineer; ISSUE-067, 068 de code-reviewer) y MINOR (ISSUE-066, 069, 070) → software-architect |
+| 2026-11-30 09:25 | IN_PROGRESS → IMPLEMENTED | corrección de ISSUE-063 a ISSUE-070 en 7a3c2d2 y ADR-002 |
+| 2026-11-30 09:25 | IMPLEMENTED → IN_REVIEW | evidencia comprobada por state.sh |
+| 2026-11-30 09:32 | IN_REVIEW → IN_PROGRESS | 2.ª revisión: MAJOR ISSUE-075 (code-reviewer) y MINOR ISSUE-076 e ISSUE-077 → software-architect |
+| 2026-11-30 09:39 | IN_PROGRESS → IMPLEMENTED | corrección de ISSUE-075 a 077 en a608907 y ADR-002 |
+| 2026-11-30 09:39 | IMPLEMENTED → IN_REVIEW | evidencia comprobada por state.sh |
+| 2026-11-30 09:45 | IN_REVIEW → IN_PROGRESS | 3.ª revisión aprobada por code-reviewer, security-engineer y documentation-engineer; se corrigen en la tarea los MINOR ISSUE-079 e ISSUE-080 (redacción de reglas) antes de pedir la aprobación del usuario |
+| 2026-11-30 09:54 | IN_PROGRESS → IMPLEMENTED | ISSUE-079 e ISSUE-080 corregidos en 0e620db |
+| 2026-11-30 09:54 | IMPLEMENTED → IN_REVIEW | evidencia comprobada por state.sh |

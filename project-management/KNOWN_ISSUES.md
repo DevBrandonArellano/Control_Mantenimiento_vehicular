@@ -317,45 +317,45 @@
 - Origen: TASK-008
 - Resolución: _(pendiente)_
 
-## ISSUE-063 [MAJOR] [OPEN] docs/DECISIONS.md:132,141,186 y backend.md:54,57: chrono y chrono-tz están declarados sin mantenimiento en RustSec (RUSTSEC-2026-0543 y RUSTSEC-2026-0555, 2026-09-14), contra security-policy y haciendo fallar cargo deny desde el primer día; sustituir por jiff 1.0.x + jiff-sqlx o time >= 0.3.55 con solución para America/Guayaquil (A06) (TASK-013)
+## ISSUE-063 [MAJOR] [CLOSED] docs/DECISIONS.md:132,141,186 y backend.md:54,57: chrono y chrono-tz están declarados sin mantenimiento en RustSec (RUSTSEC-2026-0543 y RUSTSEC-2026-0555, 2026-09-14), contra security-policy y haciendo fallar cargo deny desde el primer día; sustituir por jiff 1.0.x + jiff-sqlx o time >= 0.3.55 con solución para America/Guayaquil (A06) (TASK-013)
 - Detectado: 2026-11-27
 - Origen: TASK-013
-- Resolución: _(pendiente)_
+- Resolución: 7a3c2d2 y cd4e2a0: confirmado por security-engineer en su 2.ª revisión (2026-11-30)
 
-## ISSUE-064 [MAJOR] [OPEN] backend.md:34,144-145,155: Argon2id (m=19 MiB) en spawn_blocking sin límite de concurrencia ni comprobación previa del límite de intentos permite agotar la memoria de backend con inicios de sesión en paralelo (igual con decodificación de imágenes); fijar reserva del intento antes del hash, semáforos tokio configurables con 503/429 y comprobación en fleet check-config (A04, ASVS V2.2.1) (TASK-013)
+## ISSUE-064 [MAJOR] [CLOSED] backend.md:34,144-145,155: Argon2id (m=19 MiB) en spawn_blocking sin límite de concurrencia ni comprobación previa del límite de intentos permite agotar la memoria de backend con inicios de sesión en paralelo (igual con decodificación de imágenes); fijar reserva del intento antes del hash, semáforos tokio configurables con 503/429 y comprobación en fleet check-config (A04, ASVS V2.2.1) (TASK-013)
 - Detectado: 2026-11-27
 - Origen: TASK-013
-- Resolución: _(pendiente)_
+- Resolución: 7a3c2d2 y cd4e2a0: confirmado por security-engineer en su 2.ª revisión (2026-11-30)
 
-## ISSUE-065 [MAJOR] [OPEN] testing.md:35 y backend.md:135-145: la excepción de sesión y CSRF propios no exige las pruebas que la compensan; añadir lista obligatoria (rotación al iniciar sesión, cierre con cookie caducada, revocación al cambiar contraseña/rol/desactivar, caducidades con FixedClock, atributos __Host-, token nunca en claro, CSRF 403 con Origin null/same-site/sin cabeceras incluido login, límite de intentos por IP y usuario que falla cerrado, hash fijo para usuario inexistente) (A07, ASVS V3) (TASK-013)
+## ISSUE-065 [MAJOR] [CLOSED] testing.md:35 y backend.md:135-145: la excepción de sesión y CSRF propios no exige las pruebas que la compensan; añadir lista obligatoria (rotación al iniciar sesión, cierre con cookie caducada, revocación al cambiar contraseña/rol/desactivar, caducidades con FixedClock, atributos __Host-, token nunca en claro, CSRF 403 con Origin null/same-site/sin cabeceras incluido login, límite de intentos por IP y usuario que falla cerrado, hash fijo para usuario inexistente) (A07, ASVS V3) (TASK-013)
 - Detectado: 2026-11-27
 - Origen: TASK-013
-- Resolución: _(pendiente)_
+- Resolución: 7a3c2d2 y cd4e2a0: confirmado por security-engineer en su 2.ª revisión (2026-11-30)
 
-## ISSUE-066 [MINOR] [OPEN] TASK-013 MINOR de security-engineer: carrera en el límite de intentos (reservar atómicamente con ON CONFLICT y contar por nombre normalizado exista o no); contraseña sin longitud máxima, sin needs_rehash ni contraseña actual para cambiarla; caducidades sin máximo en check-config (propuesta 30 min/12 h, decisión del usuario) y logout sin Set-Cookie caducado; Cache-Control: no-store en /api/; quitar hex 0.4.3; tokio mínimo 1.54.1 (RUSTSEC-2026-0384); deny.toml con yanked=deny, unmaintained como error e ignore con ISSUE; lints clippy indexing_slicing y cast_possible_truncation; endurecer contenedores (read_only, cap_drop ALL, no-new-privileges); bootstrap-admin solo si no hay ADS activo; fleet migrate solo hacia arriba y revertir en producción es destructivo (R3) → software-architect (TASK-013)
+## ISSUE-066 [MINOR] [CLOSED] TASK-013 MINOR de security-engineer: carrera en el límite de intentos (reservar atómicamente con ON CONFLICT y contar por nombre normalizado exista o no); contraseña sin longitud máxima, sin needs_rehash ni contraseña actual para cambiarla; caducidades sin máximo en check-config (propuesta 30 min/12 h, decisión del usuario) y logout sin Set-Cookie caducado; Cache-Control: no-store en /api/; quitar hex 0.4.3; tokio mínimo 1.54.1 (RUSTSEC-2026-0384); deny.toml con yanked=deny, unmaintained como error e ignore con ISSUE; lints clippy indexing_slicing y cast_possible_truncation; endurecer contenedores (read_only, cap_drop ALL, no-new-privileges); bootstrap-admin solo si no hay ADS activo; fleet migrate solo hacia arriba y revertir en producción es destructivo (R3) → software-architect (TASK-013)
 - Detectado: 2026-11-27
 - Origen: TASK-013
-- Resolución: _(pendiente)_
+- Resolución: 7a3c2d2 y cd4e2a0: confirmado por security-engineer en su 2.ª revisión (2026-11-30)
 
-## ISSUE-067 [MAJOR] [OPEN] backend.md:39-40 e infra.md:37: fleet check-config aplica reglas de producción (FLEET_PUBLIC_ORIGIN https://) y security_scan debe pasar en desarrollo sin TLS; o falla siempre o el origen https:// rompe el CSRF de desarrollo; definir con qué valores se ejecuta check-config en security_scan o TLS en el proxy de desarrollo (TASK-013)
+## ISSUE-067 [MAJOR] [CLOSED] backend.md:39-40 e infra.md:37: fleet check-config aplica reglas de producción (FLEET_PUBLIC_ORIGIN https://) y security_scan debe pasar en desarrollo sin TLS; o falla siempre o el origen https:// rompe el CSRF de desarrollo; definir con qué valores se ejecuta check-config en security_scan o TLS en el proxy de desarrollo (TASK-013)
 - Detectado: 2026-11-27
 - Origen: TASK-013
-- Resolución: _(pendiente)_
+- Resolución: 7a3c2d2: perfiles production/development de check-config con --expect-env; confirmado por code-reviewer (2026-11-30)
 
-## ISSUE-068 [MAJOR] [OPEN] docs/DECISIONS.md:213-216 (ADR-002 Impacto): lo dicho sobre TASK-008 está desactualizado (las líneas citadas ya no mencionan Django) y omite sus suites de shell tests/database/ y tests/integration/database/, que ningún comando nuevo (cargo nextest, integration-tests en imagen Rust) ejecuta y que chocan con la estructura de fleet-tests de testing.md §2; decidir dónde viven y cómo entran en test_unit/test_integration (TASK-013)
+## ISSUE-068 [MAJOR] [CLOSED] docs/DECISIONS.md:213-216 (ADR-002 Impacto): lo dicho sobre TASK-008 está desactualizado (las líneas citadas ya no mencionan Django) y omite sus suites de shell tests/database/ y tests/integration/database/, que ningún comando nuevo (cargo nextest, integration-tests en imagen Rust) ejecuta y que chocan con la estructura de fleet-tests de testing.md §2; decidir dónde viven y cómo entran en test_unit/test_integration (TASK-013)
 - Detectado: 2026-11-27
 - Origen: TASK-013
-- Resolución: _(pendiente)_
+- Resolución: 7a3c2d2 y cd4e2a0: suites de shell de TASK-008 en tests/database/ como primer paso de test_unit/test_integration; impacto reescrito; confirmado por code-reviewer (2026-11-30)
 
-## ISSUE-069 [MINOR] [OPEN] TASK-013 MINOR de code-reviewer: ARCHITECTURE.md:108 test-support depende de server por run_pending_jobs; testing.md:33 DROP DATABASE en Drop choca con la prohibición de block_on; backend.md:159 y ARCHITECTURE.md:138,439 firmas de 4 parámetros (usar objeto de entrada); infra.md:45 backend→db sin TLS no justificado frente a security-policy; testing.md:66 cómo añaden dependencias qa-automation y database-engineer; backend.md:24 allow-unwrap-in-tests no cubre fleet-test-support ni support/; backend.md:125 la prueba de arquitectura no tiene montado ARCHITECTURE.md; backend.md:74 fleet healthcheck sin cliente HTTP de producción → software-architect (TASK-013)
+## ISSUE-069 [MINOR] [CLOSED] TASK-013 MINOR de code-reviewer: ARCHITECTURE.md:108 test-support depende de server por run_pending_jobs; testing.md:33 DROP DATABASE en Drop choca con la prohibición de block_on; backend.md:159 y ARCHITECTURE.md:138,439 firmas de 4 parámetros (usar objeto de entrada); infra.md:45 backend→db sin TLS no justificado frente a security-policy; testing.md:66 cómo añaden dependencias qa-automation y database-engineer; backend.md:24 allow-unwrap-in-tests no cubre fleet-test-support ni support/; backend.md:125 la prueba de arquitectura no tiene montado ARCHITECTURE.md; backend.md:74 fleet healthcheck sin cliente HTTP de producción → software-architect (TASK-013)
 - Detectado: 2026-11-27
 - Origen: TASK-013
-- Resolución: _(pendiente)_
+- Resolución: 7a3c2d2: los 8 puntos confirmados por code-reviewer (2026-11-30)
 
-## ISSUE-070 [MINOR] [OPEN] TASK-013 MINOR de documentation-engineer: residuos de Django/pytest/ruff en database.md, backend.md e infra.md; ARCHITECTURE.md:234,420 'puerto' frente a enum en NotificationChannel; ARCHITECTURE.md:495 comparación histórica con Django en texto normativo; DECISIONS.md:110,205 referencias a 'rama de TASK-013'; DECISIONS.md:106 lista de roles sin fleet_test; ADR-001 sin marca de reemplazo parcial (se añade al aprobar ADR-002) → software-architect (TASK-013)
+## ISSUE-070 [MINOR] [CLOSED] TASK-013 MINOR de documentation-engineer: residuos de Django/pytest/ruff en database.md, backend.md e infra.md; ARCHITECTURE.md:234,420 'puerto' frente a enum en NotificationChannel; ARCHITECTURE.md:495 comparación histórica con Django en texto normativo; DECISIONS.md:110,205 referencias a 'rama de TASK-013'; DECISIONS.md:106 lista de roles sin fleet_test; ADR-001 sin marca de reemplazo parcial (se añade al aprobar ADR-002) → software-architect (TASK-013)
 - Detectado: 2026-11-27
 - Origen: TASK-013
-- Resolución: _(pendiente)_
+- Resolución: 7a3c2d2 y cd4e2a0: confirmado por documentation-engineer; la marca de reemplazo parcial de ADR-001 se añade al aceptar ADR-002 (2026-11-30)
 
 ## ISSUE-071 [MINOR] [OPEN] TASK-008 MINOR de software-architect y documentation-engineer: verify-roles.sql:403-409 exige SELECT e INSERT de fleet_app en todas las tablas de public y chocará con _sqlx_migrations solo SELECT (ver ISSUE-061); src/database/README.md:17 cita src/database/tests/test_review_regressions.sh, movida a tests/database/initdb/ en 799a76a; README.md:76 describe el montaje en /docker-entrypoint-initdb.d como hecho (pendiente de TASK-009); 04-schema-privileges.sql:11-13 CREATE EXTENSION IF NOT EXISTS como fleet_owner sin prueba (añadir a I-13 o I-20, integration-engineer); texto Django residual (RunSQL/reverse_sql, BtreeGistExtension(), scheduler) en README.md:31,40,44,52, 10-fleet-roles.sh:23, 01-roles.sql:59,74 y test_static_sql.sh:64, a cambiar al aceptarse ADR-002 → database-engineer (TASK-008)
 - Detectado: 2026-11-27
@@ -375,4 +375,44 @@
 ## ISSUE-074 [MINOR] [OPEN] TASK-008 MINOR de code-reviewer: test_validation.sh:121-123,193-195 printf muerto y roto hacia cr_probe; verify-roles.sh:80,84 ramas de error de require_compose_app_database sin prueba (qa-automation); verify-roles.sh:97-105 comprobación de POSTGRES_DB redundante cuyo 2 se convierte en 1; 10-fleet-roles.sh:180 el mensaje de CR final habla de archivo CRLF también cuando llega por variable (database-engineer) (TASK-008)
 - Detectado: 2026-11-27
 - Origen: TASK-008
+- Resolución: _(pendiente)_
+
+## ISSUE-075 [MAJOR] [CLOSED] .claude/rules/stack/testing.md:87 (con testing.md:39, backend.md:110,145, ARCHITECTURE.md:110): los constructores fleet_test_support::fixtures por entidad crean datos a través del servicio, pero fleet-test-support solo puede depender de fleet-core y la prueba de arquitectura lo hace cumplir; mover los constructores de entidad a cada módulo (feature test-fixtures) o a fleet-tests → software-architect (TASK-013)
+- Detectado: 2026-11-30
+- Origen: TASK-013
+- Resolución: a608907: constructores en crates/<módulo>/src/fixtures.rs tras la feature test-fixtures; confirmado por code-reviewer (3.ª revisión) (2026-11-30)
+
+## ISSUE-076 [MINOR] [CLOSED] TASK-013 MINOR de code-reviewer (2.ª revisión): testing.md:33 Drop de TestDb escribe en stderr con print_stderr en deny y fuera del allow de crates de prueba (backend.md:25); testing.md:30 y database.md:50 test_<uuid> frente a test_<segundos>_<uuid> del barrido, sin decir qué pasa con test_build_* y test_ci; testing.md:77 FLEET_IT_POSTGRES_IMAGE sin mecanismo para llegar al comando; infra.md:35 ejemplo check-config sin --expect-env y backend.md:53 no dice si es obligatoria; DECISIONS.md:195 argumento contra tower-sessions basado en chrono obsoleto → software-architect (TASK-013)
+- Detectado: 2026-11-30
+- Origen: TASK-013
+- Resolución: a608907 y bf5fc1e: los 5 puntos confirmados por code-reviewer (3.ª revisión) (2026-11-30)
+
+## ISSUE-077 [MINOR] [CLOSED] TASK-013 MINOR de security-engineer (2.ª revisión): backend.md:173-174 si run_limited devuelve Unavailable (503) el intento reservado no se devuelve, y saturar Argon2 lleva a usuarios legítimos al bloqueo; descontarlo de ambos contadores y añadir la prueba a testing.md:98. backend.md:51 y :187 el presupuesto de memoria de imágenes (FLEET_IMAGE_MAX_ALLOC_MIB × permisos) no cuenta rotación, recodificación ni bytes del archivo; aplicar un factor con nombre (p. ej. IMAGE_WORK_MEMORY_FACTOR = 3) → software-architect (TASK-013)
+- Detectado: 2026-11-30
+- Origen: TASK-013
+- Resolución: a608907 y bf5fc1e: confirmado por security-engineer en su 3.ª revisión (2026-11-30)
+
+## ISSUE-078 [MINOR] [OPEN] tests/integration/database/lib/harness.sh:15 (rama de TASK-008): si FLEET_IT_POSTGRES_IMAGE no está definida debe tomar la imagen de db con 'docker compose -f compose.yaml config --images db' cuando exista compose.yaml y fallar si no la obtiene (testing.md:83 de ADR-002) → integration-engineer en TASK-009 (TASK-009)
+- Detectado: 2026-11-30
+- Origen: TASK-009
+- Resolución: _(pendiente)_
+
+## ISSUE-079 [MINOR] [CLOSED] MINOR de security-engineer (3.ª revisión de TASK-013), corregir en las reglas antes de TASK-010: (1) backend.md:101,150 fijar resolver = "3" en el workspace y comprobar con cargo tree que test-fixtures no llega al binario fleet; vigilar [features], [workspace.dependencies] y [target.*]; (2) backend.md:51 presupuesto de memoria en KiB u64 con checked_mul/div_ceil y máximo de permisos; (3) testing.md:35,95 conexión explícita de fleet_owner para los constructores, nunca SET ROLE sobre el pool de fleet_app; (4) backend.md:52-53 fijar el orden de liberación de búferes de imagen y medir el peor caso (PNG incompresible con rotación de 90°) en la Fase 8 → software-architect (TASK-013)
+- Detectado: 2026-11-30
+- Origen: TASK-013
+- Resolución: 0e620db y 5c887e1: los 4 puntos confirmados por security-engineer (4.ª revisión) (2026-11-30)
+
+## ISSUE-080 [MINOR] [CLOSED] MINOR de code-reviewer (3.ª revisión de TASK-013): (1) testing.md:94-95 y backend.md:150 test-fixtures = [] frente a constructores que usan los de un módulo inferior: permitir test-fixtures = ["<dep directa>/test-fixtures"] o exigir las dev-dependencies inferiores, y aclarar la redacción de :150; (2) testing.md:35 y :95 cómo reciben los constructores el pool de fleet_owner (coincide con ISSUE-079 punto 3); (3) testing.md:37 barrido con nextest (un proceso por prueba): DROP DATABASE IF EXISTS ... WITH (FORCE), qué hacer si el barrido falla y tokio::sync::OnceCell en lugar de OnceLock sin block_on; (4) backend.md:51-52 KiB/1024 redondea a la baja, liberar el original y los bytes del archivo o justificar el factor 3, y dar nombre a la variable del tamaño máximo de subida de imagen (valor pendiente de P18) → software-architect (TASK-013)
+- Detectado: 2026-11-30
+- Origen: TASK-013
+- Resolución: 0e620db y 5c887e1: los 4 puntos confirmados por code-reviewer (4.ª revisión) (2026-11-30)
+
+## ISSUE-081 [MINOR] [OPEN] MINOR de security-engineer (4.ª revisión de TASK-013), para TASK-010 y la tarea de fotos: (1) backend.md:257 check-release-features.sh puede dar PASS en falso con 'cargo tree | grep -q' dentro de if; capturar la salida en una orden aparte, comprobar que contiene fleet-server y luego grep; (2) testing.md:40 la consulta del barrido depende del orden de evaluación del WHERE (substr(...)::bigint antes de la regex): protegerla con CASE o una CTE MATERIALIZED, o calcular la edad en Rust; (3) backend.md:60,209 limpiar los dos temporales de subida y recodificación en toda salida con error (guardián Drop), con pruebas, y barrido periódico de temporales antiguos en media; notas: referencia en backend.md:92 a la excepción AssertSqlSafe y errores sin URL de conexión → software-architect (regla) / backend-developer (TASK-010)
+- Detectado: 2026-11-30
+- Origen: TASK-010
+- Resolución: _(pendiente)_
+
+## ISSUE-082 [MINOR] [OPEN] MINOR de code-reviewer (4.ª revisión de TASK-013), corregir en las reglas antes de TASK-010 junto con ISSUE-081: (1) testing.md:81 src/bin/sweep_test_databases.rs frente a --bin sweep-test-databases de :40 (renombrar o [[bin]]); (2) testing.md:39 la excepción AssertSqlSafe debe cubrir también CREATE DATABASE de TestDb::new(), citarse en backend.md:92 y comprobar el formato con código propio sin la crate regex; (3) testing.md:40 orden de evaluación del WHERE del barrido (= ISSUE-081.2); (4) backend.md:257 pipefail en check-release-features.sh (= ISSUE-081.1); (5) backend.md:60 frente a :209-210 sha256 y tamaño sobre el archivo recodificado que se guarda y borrado del temporal de subida (también en error) → software-architect (TASK-010)
+- Detectado: 2026-11-30
+- Origen: TASK-010
 - Resolución: _(pendiente)_
