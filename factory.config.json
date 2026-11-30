@@ -7,10 +7,10 @@
 
   "commands": {
     "build": "bash infra/scripts/ensure-env.sh && docker compose -f compose.yaml build && docker compose --profile test run --rm -T --build backend-dev bash scripts/check-sqlx-offline.sh",
-    "test_unit": "bash infra/scripts/ensure-env.sh && docker compose --profile test run --rm -T --build backend-dev cargo nextest run --workspace --exclude fleet-tests --locked && docker compose run --rm -T --build --no-deps frontend npm run test:unit",
-    "test_integration": "bash infra/scripts/ensure-env.sh && docker compose --profile test run --rm -T --build integration-tests",
-    "lint": "bash infra/scripts/ensure-env.sh && docker compose config --quiet && docker compose --profile test run --rm -T --build --no-deps backend-dev sh -c \"cargo fmt --all --check && cargo clippy --workspace --all-targets --locked -- -D warnings && cargo deny check bans licenses sources\" && docker compose run --rm -T --build --no-deps frontend npm run lint",
-    "security_scan": "bash infra/scripts/ensure-env.sh && docker compose --profile test run --rm -T --build --no-deps backend-dev cargo deny check advisories && docker compose run --rm -T --build --no-deps backend check-config && docker compose run --rm -T --build --no-deps frontend npm audit --audit-level=high && docker compose --profile tools run --rm -T secret-scan"
+    "test_unit": "bash infra/scripts/ensure-env.sh && bash tests/database/run.sh && docker compose --profile test run --rm -T --build backend-dev cargo nextest run --workspace --exclude fleet-tests --locked && docker compose run --rm -T --build --no-deps frontend npm run test:unit",
+    "test_integration": "bash infra/scripts/ensure-env.sh && bash tests/integration/database/run-initdb-roles.sh && docker compose --profile test run --rm -T --build integration-tests",
+    "lint": "bash infra/scripts/ensure-env.sh && docker compose config --quiet && docker compose --profile test run --rm -T --build --no-deps backend-dev sh -c \"cargo fmt --all --check && cargo clippy --workspace --all-targets --locked -- -D warnings && cargo deny --locked check bans licenses sources\" && docker compose run --rm -T --build --no-deps frontend npm run lint",
+    "security_scan": "bash infra/scripts/ensure-env.sh && docker compose --profile test run --rm -T --build --no-deps backend-dev cargo deny --locked check advisories && docker compose run --rm -T --build --no-deps backend check-config --expect-env development && docker compose run --rm -T --build --no-deps frontend npm audit --audit-level=high && docker compose --profile tools run --rm -T secret-scan"
   },
 
   "paths": {
