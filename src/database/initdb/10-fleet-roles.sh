@@ -7,7 +7,10 @@
 #     de datos vacío (este directorio se monta en /docker-entrypoint-initdb.d/).
 #   - Se puede repetir sin error (idempotente) dentro del contenedor db, p. ej. tras rotar
 #     una credencial:  docker compose exec db /docker-entrypoint-initdb.d/10-fleet-roles.sh
-#     (el contenedor debe recibir las mismas variables que en el arranque inicial).
+#     (el contenedor debe recibir las mismas variables que en el arranque inicial, con
+#     POSTGRES_DB y POSTGRES_USER como variables normales: exec no resuelve sus _FILE; y
+#     depende de la autenticación local trust de la imagen). Al repetir no crea btree_gist:
+#     si falta, se detiene (sql/04-schema-privileges.sql explica por qué).
 #
 # Variables de entorno (las credenciales nunca se escriben en el repositorio; contrato
 # completo en src/database/README.md):
@@ -127,6 +130,32 @@ secret_source() {
     fi
 }
 
+# Qué hacer con un \r final según por dónde llegó la credencial (secret_source).
+carriage_return_hint() {
+    local source_name="$1"
+
+    if [[ "${source_name}" == *_FILE ]]; then
+        printf 'el archivo tiene final CRLF; guárdalo con final LF.'
+    else
+        printf 'la variable no admite saltos de línea; quítalo (p. ej. un .env guardado con final CRLF).'
+    fi
+}
+
+# Al arrancar, el entrypoint de la imagen resuelve POSTGRES_DB_FILE y POSTGRES_USER_FILE en
+# sus variables (y borra las _FILE); al repetir con docker compose exec no pasa por él. Sin
+# este control, la repetición usaría postgres como superusuario o diría que falta la base
+# sin explicar por qué (ISSUE-072).
+reject_unresolved_image_files() {
+    local var_name file_var_name
+
+    for var_name in POSTGRES_DB POSTGRES_USER; do
+        file_var_name="${var_name}_FILE"
+        if [[ -z "${!var_name:-}" && -n "${!file_var_name:-}" ]]; then
+            die "falta ${var_name}: solo llega ${file_var_name}, que docker compose exec no resuelve; define también ${var_name} como variable normal."
+        fi
+    done
+}
+
 # APP_DATABASE: obligatoria, ni la base de mantenimiento ni una plantilla. La imagen pone
 # POSTGRES_DB=POSTGRES_USER cuando no se define; eso también se rechaza.
 validate_app_database() {
@@ -174,10 +203,11 @@ require_password() {
 
     [[ -n "${value}" ]] || die "falta ${var_name} (o ${var_name}_FILE)."
     source_name="$(secret_source "${var_name}")"
-    # Un \r final suele venir de un archivo guardado con final CRLF (Windows): quedaría dentro
-    # de la contraseña y los servicios no podrían iniciar sesión (ISSUE-048).
+    # Un \r final quedaría dentro de la contraseña y los servicios no podrían iniciar sesión
+    # (ISSUE-048). En un archivo suele ser un final CRLF (Windows); en una variable, un .env
+    # con CRLF o un valor copiado con el retorno (ISSUE-074).
     [[ "${value}" != *"${CARRIAGE_RETURN}" ]] \
-        || die "${source_name} termina en un retorno de carro (\\r; p. ej. un archivo con final CRLF): guárdalo con final LF."
+        || die "${source_name} termina en un retorno de carro (\\r): $(carriage_return_hint "${source_name}")"
     [[ "${value}" != *["${LINE_FEED}${CARRIAGE_RETURN}"]* ]] \
         || die "${source_name} contiene saltos de línea: la variable no admite ninguno y el archivo, solo un \\n final."
     if (( ${#value} < MIN_PASSWORD_LENGTH )); then
@@ -240,7 +270,7 @@ warn_if_test_role_exists() {
         t)
             # No se borra automáticamente: eliminar un rol es una operación manual y aprobada.
             log "AVISO: ${TEST_ROLE} existe pero FLEET_TEST_PASSWORD no está definida; no se modifica."
-            log "AVISO: en producción ${TEST_ROLE} no debe existir (scripts/verify-roles.sh lo detecta)."
+            log "AVISO: en producción ${TEST_ROLE} no debe existir (src/database/scripts/verify-roles.sh lo detecta)."
             ;;
         *) die "respuesta inesperada al comprobar si existe ${TEST_ROLE}." ;;
     esac
@@ -262,6 +292,7 @@ apply_schema_privileges() {
 }
 
 main() {
+    reject_unresolved_image_files
     : "${POSTGRES_USER:=postgres}"
     APP_DATABASE="${POSTGRES_DB:-}"
     readonly APP_DATABASE
