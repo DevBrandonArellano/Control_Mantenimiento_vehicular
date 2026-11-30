@@ -11,7 +11,38 @@
 -- btree_gist: restricciones de exclusión con "=" sobre bigint (asignaciones, montajes,
 -- enganches). La primera migración que la use la declara además (CREATE EXTENSION IF NOT
 -- EXISTS); como ya existe, esa sentencia no exige privilegios.
-CREATE EXTENSION IF NOT EXISTS btree_gist WITH SCHEMA public;
+-- Solo se crea si ningún rol sin SUPERUSER puede crear objetos en public, que es el estado
+-- de la primera inicialización (public de pg_database_owner y base de un superusuario).
+-- Al repetir, public ya es de fleet_owner: el script de la extensión correría como
+-- superusuario en un esquema donde fleet_owner pudo dejar funciones u operadores que lo
+-- suplanten (CVE-2018-1058). Si entonces falta, se detiene sin crearla (ISSUE-062).
+-- has_schema_privilege cuenta propiedad, pertenencias heredadas y lo concedido a PUBLIC;
+-- pg_database_owner se excluye porque su único miembro, el dueño de la base, ya se evalúa.
+DO $btree_gist$
+DECLARE
+    v_public_creators text;
+BEGIN
+    IF EXISTS (SELECT FROM pg_catalog.pg_extension WHERE extname = 'btree_gist') THEN
+        RETURN;
+    END IF;
+
+    SELECT pg_catalog.string_agg(r.rolname, ', ' ORDER BY r.rolname)
+      INTO v_public_creators
+      FROM pg_catalog.pg_roles AS r
+     WHERE NOT r.rolsuper
+       AND r.rolname <> 'pg_database_owner'
+       AND pg_catalog.has_schema_privilege(r.oid, 'public', 'CREATE');
+
+    IF v_public_creators IS NOT NULL THEN
+        RAISE EXCEPTION 'fleet-initdb: falta la extensión btree_gist en la base % y no se crea al repetir: roles sin SUPERUSER pueden crear objetos en public (%)',
+                pg_catalog.current_database(), v_public_creators
+            USING ERRCODE = 'object_not_in_prerequisite_state',
+                  HINT = 'Revisa que public no contenga funciones, operadores ni tipos ajenos y crea la extensión a mano como superusuario (operación manual, fuera de este script).';
+    END IF;
+
+    CREATE EXTENSION btree_gist WITH SCHEMA public;
+END
+$btree_gist$;
 
 -- Desde PostgreSQL 15 public pertenece a pg_database_owner. Las migraciones (SET ROLE
 -- fleet_owner) crean en él tablas, funciones y disparadores, y hacen el GRANT CREATE
