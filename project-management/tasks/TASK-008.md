@@ -2,7 +2,7 @@
 id: TASK-008
 title: Fase 2: roles y extensiones de PostgreSQL (initdb)
 kind: code
-status: IN_PROGRESS
+status: IMPLEMENTED
 risk: R3
 milestone: MILESTONE-02
 owner: database-engineer
@@ -16,7 +16,7 @@ blocked_from:
 blocked_reason:
 risks: Define roles de mínimo privilegio y credenciales
 created: 2026-11-25
-updated: 2026-11-27
+updated: 2026-11-30
 ---
 
 # TASK-008: Fase 2: roles y extensiones de PostgreSQL (initdb)
@@ -312,3 +312,4 @@ _(technical-lead: ISSUE-NNN abiertos por esta tarea)_
 | 2026-11-27 19:10 | IN_PROGRESS → IMPLEMENTED | evidencia comprobada por state.sh |
 | 2026-11-27 19:10 | IMPLEMENTED → IN_REVIEW | evidencia comprobada por state.sh |
 | 2026-11-27 19:31 | IN_REVIEW → IN_PROGRESS | code-reviewer: MAJOR ISSUE-073 (README.md:17 comando inexistente) y MINOR ISSUE-071, 072, 074 → database-engineer y después qa-automation |
+| 2026-11-30 16:51 | IN_PROGRESS → IMPLEMENTED | ISSUE-062 en 887c1d0; ISSUE-072, 073 y 074 (parte de database-engineer) en 90925f4; tests/database/run.sh 486/0/2 |

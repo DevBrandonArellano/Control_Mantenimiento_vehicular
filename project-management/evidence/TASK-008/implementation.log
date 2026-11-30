@@ -1,8 +1,12 @@
 # TASK-008 — implementación
-# rama: task/TASK-008-fase-2-roles-y-extensiones-de-postgresql  head: 4fa40d756f965df03f4334af4790ae224e920a0e
-# fecha: 2026-11-27 19:08
+# rama: task/TASK-008-fase-2-roles-y-extensiones-de-postgresql  head: 90925f41d1228606abe9afe5fbd53517c2bd2a2a
+# fecha: 2026-11-30 16:50
 
 ## Commits
+90925f4 TASK-008: require plain POSTGRES_DB/POSTGRES_USER on repeat, keep exit 2 in compose fallback, fix README paths (ISSUE-072, 073, 074)
+887c1d0 TASK-008: stop instead of creating btree_gist when public is writable by non-superusers (ISSUE-062)
+a5993dd TASK-008: enlazar la guía de base de datos desde README.md
+799a76a TASK-008: integrate regression tests into tests/database and run CR cases on Git Bash
 4fa40d7 TASK-008: fail fast on secret line endings and verify-roles usage errors
 1c23262 TASK-008: add shell tests for initdb validation
 7f05f68 TASK-008: add integration tests for initdb roles
@@ -10,6 +14,7 @@
 99789de TASK-008: add PostgreSQL initdb roles, extensions and verification script
 
 ## Archivos cambiados
+README.md
 docs/database/README.md
 src/database/README.md
 src/database/initdb/10-fleet-roles.sh
@@ -22,11 +27,12 @@ src/database/initdb/sql/session-base.sql
 src/database/initdb/sql/session-secrets.sql
 src/database/scripts/verify-roles.sh
 src/database/scripts/verify-roles.sql
-src/database/tests/test_review_regressions.sh
 tests/database/initdb/test_calls.sh
+tests/database/initdb/test_review_regressions.sh
 tests/database/initdb/test_validation.sh
 tests/database/lib.sh
 tests/database/run.sh
+tests/database/scripts/test_verify_compose.sh
 tests/database/scripts/test_verify_roles.sh
 tests/database/static/test_static_sql.sh
 tests/integration/database/README.md
@@ -42,23 +48,25 @@ tests/integration/database/sql/catalog-snapshot.sql
 tests/integration/database/sql/scram-verifier.sql
 
 ## Diffstat
+ README.md                                          |   3 +
  docs/database/README.md                            |   1 +
- src/database/README.md                             |  85 ++++
- src/database/initdb/10-fleet-roles.sh              | 304 +++++++++++++
+ src/database/README.md                             |  91 ++++
+ src/database/initdb/10-fleet-roles.sh              | 335 ++++++++++++++
  src/database/initdb/sql/01-roles.sql               |  80 ++++
  src/database/initdb/sql/02-test-role.sql           |  37 ++
  src/database/initdb/sql/03-app-database-acl.sql    |  22 +
- src/database/initdb/sql/04-schema-privileges.sql   |  40 ++
+ src/database/initdb/sql/04-schema-privileges.sql   |  71 +++
  src/database/initdb/sql/query-role-exists.sql      |  12 +
  src/database/initdb/sql/session-base.sql           |  11 +
  src/database/initdb/sql/session-secrets.sql        |  17 +
- src/database/scripts/verify-roles.sh               | 139 ++++++
+ src/database/scripts/verify-roles.sh               | 173 +++++++
  src/database/scripts/verify-roles.sql              | 504 +++++++++++++++++++++
- src/database/tests/test_review_regressions.sh      | 131 ++++++
  tests/database/initdb/test_calls.sh                | 187 ++++++++
- tests/database/initdb/test_validation.sh           | 206 +++++++++
- tests/database/lib.sh                              | 228 ++++++++++
+ tests/database/initdb/test_review_regressions.sh   |  88 ++++
+ tests/database/initdb/test_validation.sh           | 210 +++++++++
+ tests/database/lib.sh                              | 226 +++++++++
  tests/database/run.sh                              |  35 ++
+ tests/database/scripts/test_verify_compose.sh      |  45 ++
  tests/database/scripts/test_verify_roles.sh        |  88 ++++
  tests/database/static/test_static_sql.sh           |  69 +++
  tests/integration/database/README.md               |  85 ++++
@@ -72,4 +80,4 @@ tests/integration/database/sql/scram-verifier.sql
  tests/integration/database/run-initdb-roles.sh     | 197 ++++++++
  .../integration/database/sql/catalog-snapshot.sql  |  73 +++
  tests/integration/database/sql/scram-verifier.sql  |  23 +
- 30 files changed, 4072 insertions(+)
+ 32 files changed, 4181 insertions(+)

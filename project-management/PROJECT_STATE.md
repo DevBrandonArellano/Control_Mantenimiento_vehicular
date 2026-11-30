@@ -9,7 +9,7 @@ IN_PROGRESS
 MILESTONE-02
 
 ## Active Task
-TASK-008 (IN_PROGRESS)
+TASK-008 (IMPLEMENTED)
 TASK-013 (IN_REVIEW)
 
 ## Last Completed Task
@@ -22,7 +22,7 @@ Crear en `src/database/initdb/` los scripts que preparan PostgreSQL con los role
 - None
 
 ## In Progress
-- [ ] Fase 2: roles y extensiones de PostgreSQL (initdb) (TASK-008 · IN_PROGRESS)
+- [ ] Fase 2: roles y extensiones de PostgreSQL (initdb) (TASK-008 · IMPLEMENTED)
 - [ ] Cambiar el backend a Rust: ADR-002, reglas de stack y arquitectura (TASK-013 · IN_REVIEW)
 
 ## Blocked
@@ -39,19 +39,19 @@ Crear en `src/database/initdb/` los scripts que preparan PostgreSQL con los role
 
 ## Last Validation
 _TASK-008_
-- Implementation: PENDING
+- Implementation: PASS
 - Build: EXEMPT
 - Unit tests: EXEMPT
 - Integration tests: EXEMPT
 - Security scan: EXEMPT
 - Documentation: PASS
-- Review code-reviewer: CAMBIOS
+- Review code-reviewer: STALE
 - Review test-analyst: APROBADO
 - Review qa-automation: APROBADO
 - Review integration-engineer: APROBADO
 - Review documentation-engineer: APROBADO
-- Review security-engineer: APROBADO
-- Review software-architect: APROBADO
+- Review security-engineer: STALE
+- Review software-architect: STALE
 _TASK-013_
 - Implementation: PASS
 - Documentation: PASS
@@ -60,12 +60,10 @@ _TASK-013_
 - Review security-engineer: APROBADO
 
 ## Next Actions
-1. Abrir la sesión dentro de la carpeta del proyecto con `claude --continue`, que conserva la conversación con la especificación del usuario (si se abre una sesión nueva, pedirle que vuelva a pegarla), y confirmar que el modelo de la sesión es Fable 5.2. TASK-ID: ninguno.
-2. Lanzar a `requirements-analyst` para rellenar `docs/PROJECT.md` con el contenido ya redactado; el usuario lo aprueba en el diálogo de permisos. TASK-ID: ninguno.
-3. Pedir al usuario la respuesta sobre si los camiones circulan por vías públicas o solo dentro de la planta, y preguntarle si quiere el commit de los cambios de modelo de `.claude/agents/`. TASK-ID: ninguno.
-4. Ejecutar `/stack-setup`: `software-architect` genera las reglas de stack y propone `ADR-001`; el usuario lo aprueba con `approve.sh`. TASK-ID: ninguno.
-5. Crear la primera tarea (Fase 1, análisis, sin código) con `state.sh new`, guardar en su worktree `docs/SPEC_ORIGINAL.md` y producir los 12 entregables con requirements-analyst, software-architect y database-engineer: análisis de requerimientos, requerimientos funcionales y no funcionales, reglas de negocio, casos de uso por rol, modelo entidad-relación, tablas y campos de PostgreSQL, diagrama de arquitectura, estructura de carpetas, estrategia de alertas, riesgos, plan por fases y criterios de aceptación por módulo, más la lista de requerimientos faltantes y preguntas al usuario. TASK-ID: el que asigne `state.sh new` (todavía no existe).
-6. No iniciar ninguna tarea de código hasta que `ADR-001` esté aceptado y la Fase 1 esté verificada.
+1. TASK-008: pasar la tarea de IMPLEMENTED a IN_REVIEW, con el informe `reports/TASK-008/1796075460-database-engineer.md` sobre `887c1d0` y `90925f4`, y relanzar a qa-automation (pruebas de ISSUE-072 y 074), a integration-engineer (ISSUE-062) y a code-reviewer, security-engineer y software-architect, cuyos informes están en STALE. Cerrar ISSUE-062, 072, 073 y 074 solo cuando la revisión confirme la corrección.
+2. TASK-013: pedir al usuario, con `approve.sh`, la aceptación de ADR-002 (excepción 1 y dependencias de producción `time`, `chrono`, `chrono-tz` y `hex`) y de los valores pendientes: caducidades de 30 min y 12 h, 512 MiB (P28), `FLEET_IMAGE_MAX_UPLOAD_MIB` (P18) y umbrales del límite de intentos. Pedirle también una decisión sobre los cambios sin commit en `scripts/lib/evidence-lib.sh`, `.claude/skills/testing/SKILL.md` y `docs/FACTORY.md`.
+3. TASK-008 y TASK-013: con la aprobación del usuario, verificar e integrar primero TASK-008 y después TASK-013 (`state.sh integrate`).
+4. TASK-014: tras integrar TASK-013, pulir las reglas (ISSUE-081 y 082; ISSUE-078 con TASK-009), replantear TASK-009 a TASK-012 para Rust (ISSUE-056), actualizar ROADMAP.md (ISSUE-055 y 058; project-manager, con aprobación del usuario) e iniciar TASK-014.
 
 ## Last Updated
 2026-11-30
