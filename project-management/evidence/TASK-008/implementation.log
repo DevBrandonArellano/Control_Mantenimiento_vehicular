@@ -1,27 +1,75 @@
 # TASK-008 — implementación
-# rama: task/TASK-008-fase-2-roles-y-extensiones-de-postgresql  head: 99789de3471452e034e17cf40d3c69e827c0a226
-# fecha: 2026-11-25 15:38
+# rama: task/TASK-008-fase-2-roles-y-extensiones-de-postgresql  head: 4fa40d756f965df03f4334af4790ae224e920a0e
+# fecha: 2026-11-27 19:08
 
 ## Commits
+4fa40d7 TASK-008: fail fast on secret line endings and verify-roles usage errors
+1c23262 TASK-008: add shell tests for initdb validation
+7f05f68 TASK-008: add integration tests for initdb roles
+09f3de2 TASK-008: harden initdb and verify-roles after review
 99789de TASK-008: add PostgreSQL initdb roles, extensions and verification script
 
 ## Archivos cambiados
+docs/database/README.md
 src/database/README.md
 src/database/initdb/10-fleet-roles.sh
 src/database/initdb/sql/01-roles.sql
 src/database/initdb/sql/02-test-role.sql
 src/database/initdb/sql/03-app-database-acl.sql
 src/database/initdb/sql/04-schema-privileges.sql
+src/database/initdb/sql/query-role-exists.sql
+src/database/initdb/sql/session-base.sql
+src/database/initdb/sql/session-secrets.sql
 src/database/scripts/verify-roles.sh
 src/database/scripts/verify-roles.sql
+src/database/tests/test_review_regressions.sh
+tests/database/initdb/test_calls.sh
+tests/database/initdb/test_validation.sh
+tests/database/lib.sh
+tests/database/run.sh
+tests/database/scripts/test_verify_roles.sh
+tests/database/static/test_static_sql.sh
+tests/integration/database/README.md
+tests/integration/database/compose-shim/docker
+tests/integration/database/lib/cases-bootstrap.sh
+tests/integration/database/lib/cases-credentials.sh
+tests/integration/database/lib/cases-idempotence.sh
+tests/integration/database/lib/cases-privileges.sh
+tests/integration/database/lib/clusters.sh
+tests/integration/database/lib/harness.sh
+tests/integration/database/run-initdb-roles.sh
+tests/integration/database/sql/catalog-snapshot.sql
+tests/integration/database/sql/scram-verifier.sql
 
 ## Diffstat
- src/database/README.md                           |  56 +++
- src/database/initdb/10-fleet-roles.sh            | 186 +++++++++
- src/database/initdb/sql/01-roles.sql             |  66 ++++
- src/database/initdb/sql/02-test-role.sql         |  41 ++
- src/database/initdb/sql/03-app-database-acl.sql  |  21 ++
- src/database/initdb/sql/04-schema-privileges.sql |  32 ++
- src/database/scripts/verify-roles.sh             | 106 ++++++
- src/database/scripts/verify-roles.sql            | 457 +++++++++++++++++++++++
- 8 files changed, 965 insertions(+)
+ docs/database/README.md                            |   1 +
+ src/database/README.md                             |  85 ++++
+ src/database/initdb/10-fleet-roles.sh              | 304 +++++++++++++
+ src/database/initdb/sql/01-roles.sql               |  80 ++++
+ src/database/initdb/sql/02-test-role.sql           |  37 ++
+ src/database/initdb/sql/03-app-database-acl.sql    |  22 +
+ src/database/initdb/sql/04-schema-privileges.sql   |  40 ++
+ src/database/initdb/sql/query-role-exists.sql      |  12 +
+ src/database/initdb/sql/session-base.sql           |  11 +
+ src/database/initdb/sql/session-secrets.sql        |  17 +
+ src/database/scripts/verify-roles.sh               | 139 ++++++
+ src/database/scripts/verify-roles.sql              | 504 +++++++++++++++++++++
+ src/database/tests/test_review_regressions.sh      | 131 ++++++
+ tests/database/initdb/test_calls.sh                | 187 ++++++++
+ tests/database/initdb/test_validation.sh           | 206 +++++++++
+ tests/database/lib.sh                              | 228 ++++++++++
+ tests/database/run.sh                              |  35 ++
+ tests/database/scripts/test_verify_roles.sh        |  88 ++++
+ tests/database/static/test_static_sql.sh           |  69 +++
+ tests/integration/database/README.md               |  85 ++++
+ tests/integration/database/compose-shim/docker     |  24 +
+ tests/integration/database/lib/cases-bootstrap.sh  | 189 ++++++++
+ .../integration/database/lib/cases-credentials.sh  | 151 ++++++
+ .../integration/database/lib/cases-idempotence.sh  | 269 +++++++++++
+ tests/integration/database/lib/cases-privileges.sh | 240 ++++++++++
+ tests/integration/database/lib/clusters.sh         | 147 ++++++
+ tests/integration/database/lib/harness.sh          | 478 +++++++++++++++++++
+ tests/integration/database/run-initdb-roles.sh     | 197 ++++++++
+ .../integration/database/sql/catalog-snapshot.sql  |  73 +++
+ tests/integration/database/sql/scram-verifier.sql  |  23 +
+ 30 files changed, 4072 insertions(+)

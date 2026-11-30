@@ -69,7 +69,7 @@ Separación de funciones (misma decisión): quien solicita una operación críti
 ## Restricciones
 - Funciona localmente dentro de la infraestructura de la empresa, mediante Docker.
 - Seguridad operativa: no se inventan reglas de negocio que puedan afectarla; las decisiones dudosas se identifican y las confirma el usuario antes de implementarlas.
-- Integridad de la información como prioridad: validaciones en la aplicación y en la base de datos, transacciones y migraciones de Django.
+- Integridad de la información como prioridad: validaciones en la aplicación y en la base de datos, transacciones y migraciones versionadas.
 - Seguridad y calidad: autenticación segura y gestión de sesiones, protección contra CSRF y XSS, gestión segura de secretos, logs, manejo centralizado de errores, pruebas unitarias y de integración.
 - Acceso (decisión del usuario del 2026-11-25, `CHANGE:respuestas-lote1-flota-ampliada-roles`): usuarios locales con contraseña robusta de al menos 12 caracteres, **sin segundo factor de autenticación (2FA)**, sin directorio corporativo, acceso solo desde la red interna, HTTPS con certificado interno y bloqueo temporal tras intentos fallidos. **(pendiente de confirmar)** número de intentos, duración del bloqueo y tiempos de sesión.
 - Interfaz moderna y sobria para uso en navegador dentro de la red de la empresa (on-premise). Sin versión para celular ni modo sin conexión (decisión del usuario del 2026-11-24, `CHANGE:p34-p18-docs-legales-offline`): todas las operaciones, incluidas las inspecciones, requieren conexión al servidor.
@@ -82,15 +82,15 @@ Separación de funciones (misma decisión): quien solicita una operación críti
 - Reparto de modelos (indicación del usuario, no figura en la especificación): los agentes de razonamiento (análisis, arquitectura, datos, seguridad, contratos, revisión) trabajan con `fable`; la programación la hace un modelo más económico.
 
 ## Stack
-> Lo declaras tú. Con esta sección rellena, `software-architect` ejecuta el skill `stack-setup`, que genera las reglas de stack y el `ADR-001`. Hasta que apruebes `ADR-001` no se inicia ninguna tarea de código.
+> Lo declaras tú. Con esta sección rellena, `software-architect` ejecuta el skill `stack-setup`, que genera las reglas de stack y el ADR del stack. `ADR-001` fijó el stack inicial; `ADR-002` lo reemplaza en el backend (decisión del usuario del 2026-11-27, `CHANGE:stack-backend-rust`). Hasta que apruebes `ADR-002` no se inicia ninguna tarea de código de backend.
 
 | Área | Tecnología y versión |
 |---|---|
-| Backend | Python + Django + Django REST Framework, arquitectura modular por aplicaciones |
+| Backend | Rust (frameworks y versiones en `ADR-002`, que reemplaza a `ADR-001` en backend), arquitectura modular por dominios; decisión del usuario del 2026-11-27 (`CHANGE:stack-backend-rust`) |
 | Frontend | React + TypeScript + Vite + Tailwind CSS |
 | Base de datos | PostgreSQL |
-| Infraestructura | Docker + Docker Compose: contenedores independientes para frontend, backend y base de datos, volúmenes, variables de entorno en `.env`, servicio de tareas programadas. Celery + Redis permitidos "cuando sea necesario" (lo decide `ADR-001`) |
+| Infraestructura | Docker + Docker Compose: contenedores independientes para frontend, backend y base de datos, volúmenes, variables de entorno en `.env`, servicio de tareas programadas (su tecnología la decide `ADR-002`) |
 | Datos | No aplica: la especificación no pide canalizaciones de datos |
 | Testing | Pruebas unitarias y de integración; sin herramienta preferida en la especificación |
 
-Versiones: la especificación no fija ninguna. Las propone `software-architect` en `ADR-001`.
+Versiones: la especificación no fija ninguna. Las propone `software-architect`: las del backend y del servicio de tareas programadas en `ADR-002`; las del resto del stack siguen en `ADR-001`.

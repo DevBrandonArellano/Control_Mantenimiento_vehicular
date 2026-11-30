@@ -1,0 +1,9 @@
+# TASK-013 — security_scan
+# cwd: /d/BACSS/PRODUCTOS/Control_Mantenimiento_vehicular/.worktrees/TASK-013
+# commit: 9e009162c5fc4a29a77e594e9bf819686fc26d6e (dirty=false)
+# fecha: 2026-11-27 19:25
+# comando: bash infra/scripts/ensure-env.sh && docker compose run --rm -T --build --no-deps backend sh -c "pip-audit --skip-editable && ruff check --select S . && python manage.py check --deploy --settings=config.settings.production --fail-level WARNING" && docker compose run --rm -T --build --no-deps frontend npm audit --audit-level=high && docker compose --profile tools run --rm -T secret-scan
+
+bash: infra/scripts/ensure-env.sh: No such file or directory
+
+# exit_code: 127
