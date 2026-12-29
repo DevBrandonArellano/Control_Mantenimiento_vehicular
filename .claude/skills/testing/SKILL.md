@@ -45,6 +45,7 @@ El resultado queda en `project-management/evidence/TASK-NNN/` y en `TEST_REPORT.
 
 ## 6. Casos especiales
 - **`NOT_CONFIGURED`**: el comando no existe en `factory.config.json`. Bloquea `VERIFIED`. Opciones: configurarlo (cambio protegido, con aprobación del usuario) o que el usuario lo exima: `bash scripts/approve.sh TASK-NNN:exempt:<criterio> "<motivo>"`.
+- **No ejecutable en este equipo** (comando configurado, falta Docker u otra herramienta): el `FAIL`/`STALE` bloquea igual. El usuario puede eximirlo con el mismo `approve.sh … :exempt:<criterio>`; el criterio pasa a `EXEMPT`. Anota en la tarea que la ejecución real queda pendiente y repítela con `evidence.sh run` cuando haya entorno.
 - **`FAIL`**: lee `project-management/evidence/TASK-NNN/<criterio>.log`, registra el issue (`state.sh issue … --task TASK-NNN`) y devuelve la tarea al dueño.
 - **Prueba inestable**: es un defecto. Se registra como issue `MAJOR`; no se reintenta hasta que pase.
 

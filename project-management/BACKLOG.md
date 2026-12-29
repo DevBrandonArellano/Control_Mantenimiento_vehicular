@@ -42,5 +42,5 @@
 | 13 | TASK-013 | Cambiar el backend a Rust: ADR-002, reglas de stack y arquitectura | docs | IN_REVIEW | R3 | software-architect |  |  |
 | 14 | TASK-014 | Rehacer la documentación de base de datos sin Django para el backend en Rust | docs | PLANNED | R3 | database-engineer | MILESTONE-02 | TASK-013 |
 
-_Actualizado: 2026-11-30 16:52_
+_Actualizado: 2026-11-30 16:54_
 <!-- GENERATED:END -->

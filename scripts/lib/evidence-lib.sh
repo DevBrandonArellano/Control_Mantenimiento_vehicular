@@ -129,11 +129,11 @@ crit_status() {   # crit_status <TASK> <criterio>  → REPLY
       REPLY="PENDING" ;;
     *)
       is_runnable_criterion "$crit" || { REPLY="N/A"; return 0; }
+      # Una exención aprobada por el usuario vale también con el comando configurado
+      # (p. ej. un equipo sin Docker); la evidencia real puede registrarse después.
+      if exempted "$task" "$crit"; then REPLY="EXEMPT"; return 0; fi
       cfg "commands.${crit}"
-      if [ -z "$REPLY" ]; then
-        if exempted "$task" "$crit"; then REPLY="EXEMPT"; else REPLY="NOT_CONFIGURED"; fi
-        return 0
-      fi
+      if [ -z "$REPLY" ]; then REPLY="NOT_CONFIGURED"; return 0; fi
       ev_read "${EVIDENCE_DIR}/${task}/${crit}.json" || { REPLY="PENDING"; return 0; }
       if [ "$EV_status" != "PASS" ] && [ "$EV_status" != "FAIL" ]; then REPLY="PENDING"; return 0; fi
       if task_uses_branch "$task"; then

@@ -46,7 +46,7 @@ Ningún agente marca un estado. Lo **solicita**, y `scripts/state.sh` lo concede
 Tres garantías:
 - **La evidencia se ata al commit.** Si el código cambia después, la evidencia y las revisiones caducan (`STALE`) y la tarea vuelve sola a `IMPLEMENTED`.
 - **Los informes de los agentes se capturan automáticamente** en `project-management/reports/`; el orquestador no puede transcribirlos a su manera.
-- **Un comando sin configurar bloquea** (`NOT_CONFIGURED`) hasta que lo configures o lo eximas.
+- **Un comando sin configurar bloquea** (`NOT_CONFIGURED`) hasta que lo configures o lo eximas. La exención (`approve.sh TASK-NNN:exempt:<criterio>`) también cubre un comando configurado que no puede ejecutarse en el equipo actual (p. ej. sin Docker); el criterio queda `EXEMPT` y la ejecución real sigue pendiente.
 
 ## 4. Riesgo y especialistas
 
